@@ -3,7 +3,7 @@ import CustomButton from "./CustomButton"
 
 const NotificationHeader = ({ unread, onMarkAll }) => {
     return (
-        <header className="border-b border-[#DCD7CF] pb-8">
+        <header className="border-b border-[#DCD7CF]">
             {/* <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#6B6159]">
                 — Activity / Field log
             </p> */}
@@ -15,7 +15,7 @@ const NotificationHeader = ({ unread, onMarkAll }) => {
                         Read in your own time — nothing here is urgent.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                     {unread > 0 && (
                         <span className="inline-flex items-center gap-2 rounded-full border border-[#DCD7CF] bg-[#FFFDFA] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#201914] shadow-soft">
                             <span className="relative inline-flex h-1.5 w-1.5">
@@ -31,7 +31,7 @@ const NotificationHeader = ({ unread, onMarkAll }) => {
                     <CustomButton variant="ghost" size="icon" className="text-[#6B6159] hover:text-[#201914]" aria-label="Notification settings">
                         <Settings2 className="h-4 w-4" />
                     </CustomButton>
-                </div>
+                </div> */}
             </div>
         </header>
     );

@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import { Circle, Trophy, Lightbulb, Compass, AlertTriangle, Rocket, Heart, MessageCircle, Share2, ArrowUpRight } from "lucide-react";
 
-const typeMeta = {
-    journal: { label: "Journal", Icon: Circle, color: "text-[#71717a]", bg: "bg-[#71717a]/15" },
-    milestone: { label: "Milestone", Icon: Trophy, color: "text-[#ff5c35]", bg: "bg-[#ff5c35]/10" },
-    lesson: { label: "Lesson", Icon: Lightbulb, color: "text-[#f5a524]", bg: "bg-[#f5a524]/10" },
-    decision: { label: "Decision", Icon: Compass, color: "text-[#007aff]", bg: "bg-[#007aff]/10" },
-    failure: { label: "Failure", Icon: AlertTriangle, color: "text-[#ef4444]", bg: "bg-[#ef4444]/10" },
-    launch: { label: "Launch", Icon: Rocket, color: "text-[#32d74b]", bg: "bg-[#32d74b]/10" },
+export const typeMeta = {
+    journal: { label: "Journal", Icon: Circle, color: "text-[#71717a]", bg: "bg-[#71717a]/15", bg2: "#71717a" },
+    milestone: { label: "Milestone", Icon: Trophy, color: "text-[#ff5c35]", bg: "bg-[#ff5c35]/10", bg2: "#ff5c35" },
+    lesson: { label: "Lesson", Icon: Lightbulb, color: "text-[#f5a524]", bg: "bg-[#f5a524]/10", bg2: "#f5a524" },
+    decision: { label: "Decision", Icon: Compass, color: "text-[#007aff]", bg: "bg-[#007aff]/10", bg2: "#007aff" },
+    failure: { label: "Failure", Icon: AlertTriangle, color: "text-[#ef4444]", bg: "bg-[#ef4444]/10", bg2: "#ef4444" },
+    launch: { label: "Launch", Icon: Rocket, color: "text-[#32d74b]", bg: "bg-[#32d74b]/10", bg2: "#32d74b" },
 };
 
 const fmtDateTime = (iso) => {

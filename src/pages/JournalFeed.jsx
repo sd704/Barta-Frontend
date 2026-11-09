@@ -47,7 +47,7 @@ const JournalFeed = () => {
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 sm:flex sm:flex-wrap sm:justify-between sm:items-end">
                         <div className="min-w-0">
                             <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-balance">Journal</h1>
-                            
+
                             {/* 6 journeys · 443 entries logged · 3 currently active. */}
                             <p className="mt-2 text-sm sm:text-base text-[#71717A] max-w-xl">
                                 {demoJourneys.length} journeys · {demoJourneys.reduce((n, j) => n + j.entryCount, 0)} entries
@@ -137,7 +137,7 @@ const JournalFeed = () => {
     );
 }
 
-function EmptyState() {
+const EmptyState = () => {
     return (
         <div className="mx-auto max-w-md text-center py-64">
             <h3 className="text-xl font-medium tracking-tight">Start your first journey</h3>

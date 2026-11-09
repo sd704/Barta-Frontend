@@ -8,6 +8,7 @@ import { journeyBySlug, author } from "../components/journeyComponents/JourneyDa
 import PrevNextCard from "../components/journeyComponents/PrevNextCard";
 import CommentsSection from "../components/journeyComponents/CommentsSection";
 import FloatingDock from "../components/journeyComponents/FloatingDock";
+import { typeMeta } from "../components/journeyComponents/TimelineEntry"
 
 const visibilityMeta = {
     public: { Icon: Globe, label: "Public" },
@@ -15,7 +16,7 @@ const visibilityMeta = {
     private: { Icon: Lock, label: "Private" },
 };
 
-function fmt(iso) {
+const fmt = (iso) => {
     const d = new Date(iso);
     return {
         date: d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
@@ -74,14 +75,23 @@ const JournalEntry = () => {
 
                     <header className="mb-12 animate-fade-up">
                         <div className="flex items-center gap-2 flex-wrap mb-6">
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-[#18181b] text-[#f4f3f0] px-2 py-1">{entry.type}</span>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{date} · {time}</span>
-                            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm border border-zinc-400 px-2 py-1 text-[#71717a] inline-flex items-center gap-1.5">
+                            {entry.type in typeMeta && (
+                                <span
+                                    className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm text-[#f4f3f0] px-2 py-1"
+                                    style={{ backgroundColor: typeMeta[entry.type].bg2 }}
+                                >
+                                    {entry.type}
+                                </span>
+                            )}
+                            {/* <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-[#18181b] text-[#f4f3f0] px-2 py-1">{entry.type}</span> */}
+                            <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-zinc-200 border border-zinc-400 px-2 py-1 text-zinc-500 inline-flex items-center gap-1.5">
                                 <VisIcon className="size-3" />
                                 {visibilityMeta[entry.visibility].label}
                             </span>
                         </div>
+
                         <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-balance leading-[1.1]">{entry.title}</h1>
+                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{date} · {time}</span>
                         <p className="mt-5 text-lg text-[#71717a] leading-snug text-pretty">{entry.preview}</p>
 
                         <div className="mt-8 pt-6 border-t border-[rgba(0, 0, 0, 0.08)] flex items-center gap-3">

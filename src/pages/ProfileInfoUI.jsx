@@ -1,5 +1,5 @@
 import { motion } from "motion/react"
-import { useState, useRef } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useNavigate } from 'react-router-dom'
 import { SquarePen, X, Check, User, Camera, ArrowLeft } from "lucide-react"
 import InputBox from "../components/InputBox"
@@ -34,6 +34,7 @@ const ProfileInfoUI = ({ user, isEditAllowed }) => {
     const [gender, setGender] = useState(user?.gender)
     const [pfp, setPfp] = useState(user?.pfp)
     const email = user?.email
+    const [index, setIndex] = useState(2)
 
     const handleImageUpload = async (e) => {
         try {
@@ -97,6 +98,16 @@ const ProfileInfoUI = ({ user, isEditAllowed }) => {
             setError("Something went wrong!")
         }
     }
+
+    useEffect(() => {
+        if (!isSaving) return;
+
+        const interval = setInterval(() => {
+            setIndex(prev => (prev + 1) % 3); // rotates 0 → 1 → 2 → 0
+        }, 500);
+
+        return () => clearInterval(interval); // cleanup
+    }, [isSaving])
 
     return (
         <div className="size-full flex items-center justify-center p-4">
@@ -185,7 +196,7 @@ const ProfileInfoUI = ({ user, isEditAllowed }) => {
                     <div className="flex flex-row-reverse justify-between items-center px-4 mt-6">
                         <div className="flex gap-2">
                             {[0, 1, 2].map((num) => {
-                                const activeDot = num === 2
+                                const activeDot = num === index
                                 return <div key={num}
                                     className={`w-2 h-2 rounded-full ${activeDot ? "bg-orange-600" : "bg-zinc-200"}`}
                                     style={{

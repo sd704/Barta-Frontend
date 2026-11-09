@@ -18,7 +18,7 @@ const NotifRowConnectionRequest = ({ n }) => {
                         </blockquote>
                     )}
                     <div className="mt-4 flex items-center gap-2">
-                        <CustomButton size="sm" className="rounded-full bg-[#201914] text-[#FDFAF4] hover:bg-[#201914]/90">Accept</CustomButton>
+                        <CustomButton size="sm" className="rounded-full bg-orange-600 text-[#FDFAF4] hover:bg-orange-500">Accept</CustomButton>
                         <CustomButton size="sm" variant="ghost" className="rounded-full text-[#6B6159] hover:text-[#201914]">Later</CustomButton>
                         <CustomButton size="sm" variant="ghost" className="rounded-full text-[#6B6159] hover:text-[#201914]">View profile</CustomButton>
                     </div>

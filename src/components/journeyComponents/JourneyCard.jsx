@@ -15,7 +15,7 @@ const VisibilityIcon = ({ v }) => {
     return <Globe className="size-3" />;
 };
 
-function fmtDate(iso) {
+const fmtDate = (iso) => {
     return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 

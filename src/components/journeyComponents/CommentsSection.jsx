@@ -15,7 +15,7 @@ const CommentsSection = ({ comments }) => {
             </div>
 
             {/* Comment Box */}
-            <div className="rounded-lg bg-zinc-300 border border-black/8 p-1 mb-12">
+            <div className="rounded-lg bg-zinc-200 border border-zinc-300 shadow-md p-1 mb-12">
                 <textarea
                     placeholder="Share your thoughts…"
                     className="w-full bg-zinc-100 rounded-md p-4 text-sm focus:outline-none min-h-27.5 resize-none"

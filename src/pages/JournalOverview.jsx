@@ -57,8 +57,8 @@ const JournalOverview = () => {
               {/* Project · Product, Status · active, Public */}
               <div className="mt-8 flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-[#18181b] text-zinc-100 px-2 py-1">Project · {journey.category}</span>
-                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm border border-zinc-400 px-2 py-1 text-zinc-500">Status · {journey.status}</span>
-                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm border border-zinc-400 px-2 py-1 text-zinc-500 inline-flex items-center gap-1.5">
+                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-zinc-200 border border-zinc-400 px-2 py-1 text-zinc-500">Status · {journey.status}</span>
+                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-zinc-200 border border-zinc-400 px-2 py-1 text-zinc-500 inline-flex items-center gap-1.5">
                   <VisibilityIcon className="size-3" />
                   {visibilityMeta[journey.visibility].label}
                 </span>
@@ -163,7 +163,7 @@ const JournalOverview = () => {
           <Timeline journey={journey} />
         </section>
 
-        {/* SHARE CARD */}
+        {/* SHARE CARD - Bottom of the page*/}
         <section className="mb-24">
           <div className="rounded-[10px] bg-[#18181b] text-[#f4f3f0] p-8 sm:p-12 overflow-hidden relative">
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-8 items-end">

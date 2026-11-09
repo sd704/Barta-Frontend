@@ -1,5 +1,6 @@
 import { Search } from "lucide-react";
 import cn from "../../utils/cn"
+import SearchBar from "../SearchBar";
 
 const FILTERS = [
     { key: "all", label: "All" },
@@ -12,10 +13,24 @@ const FILTERS = [
 ];
 
 const FilterBar = ({ filter, setFilter, counts, query, setQuery, }) => {
+
     return (
         <div className="sticky top-0 z-10 border-b border-[#DCD7CF] bg-[#FDFAF4]/85 py-3 backdrop-blur supports-backdrop-filter:bg-zinc-200/70">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1">
+            <div className="">
+
+                <SearchBar value={query} placeholder="Search activity..." onChange={setQuery} />
+
+                {/* <div className="relative w-full max-w-xs">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B6159]" />
+                    <input
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Search activity..."
+                        className="h-9 w-full rounded-full border border-[#DCD7CF] bg-[#FFFDFA] pl-9 pr-3 text-[13px] text-[#201914] placeholder:text-[#6B6159]/70 focus:outline-none focus:ring-1 focus:ring-zinc-400"
+                    />
+                </div> */}
+
+                <div className="-mx-1 flex flex-1 items-center gap-1 overflow-x-auto px-1 mt-3">
                     {FILTERS.map((f) => {
                         const active = filter === f.key;
                         const count = counts[f.key];
@@ -36,15 +51,7 @@ const FilterBar = ({ filter, setFilter, counts, query, setQuery, }) => {
                         );
                     })}
                 </div>
-                {/* <div className="relative w-full max-w-xs">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B6159]" />
-                    <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search activity"
-                        className="h-9 w-full rounded-full border border-[#DCD7CF] bg-[#FFFDFA] pl-9 pr-3 text-[13px] text-[#201914] placeholder:text-[#6B6159]/70 focus:outline-none focus:ring-2 focus:ring-ring/40"
-                    />
-                </div> */}
+
             </div>
         </div>
     );
