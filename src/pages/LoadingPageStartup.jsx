@@ -53,7 +53,9 @@ const LoadingPageStartup = () => {
                                 style={{ boxShadow: "6px 6px 12px #BFC4CF, -6px -6px 12px #F2F3F7" }}>
                                 <motion.div className="w-14 h-14 rounded-xl bg-orange-600 flex items-center justify-center"
                                     animate={{ rotate: [0, 90, 90, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
-                                    <span className="text-zinc-200 text-2xl font-bold tracking-tighter">XX</span>
+                                    <motion.div animate={{ rotate: [0, -90, -90, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
+                                        <img src="/icon.svg" alt="" className="h-8 w-8 brightness-0 invert" />
+                                    </motion.div>
                                 </motion.div>
                             </div>
                             {/* Status LED */}

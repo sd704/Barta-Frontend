@@ -1,30 +1,26 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Plus, Search, ChevronDown } from "lucide-react";
+import { motion } from "motion/react"
 import JourneyCard from "../components/journeyComponents/JourneyCard"
 import { demoJourneys } from "../components/journeyComponents/JourneyData"
-import { motion } from "motion/react"
+import { STATUS_FILTERS } from "../components/journeyComponents/journeyMeta";
+import { useEditedJourneys } from "../hooks/useEditedJourney";
 
-const FILTERS = [
-    { label: "All", value: "all" },
-    { label: "Active", value: "active" },
-    { label: "Completed", value: "completed" },
-    { label: "Paused", value: "paused" },
-    { label: "Archived", value: "archived" },
-];
-
-// type Sort = "updated" | "alpha" | "created" | "manual";
+// sort: "updated" | "alpha" | "created" | "manual"
 
 const JournalFeed = () => {
+    const journeys = useEditedJourneys(demoJourneys);
     const [filter, setFilter] = useState("all");
     const [sort, setSort] = useState("updated");
     const [query, setQuery] = useState("");
 
     const visible = useMemo(() => {
-        let list = [...demoJourneys];
+        let list = [...journeys];
         if (filter !== "all") list = list.filter((j) => j.status === filter);
         if (query.trim()) {
             const q = query.toLowerCase();
-            list = list.filter((j) => j.title.toLowerCase().includes(q) || j.description.toLowerCase().includes(q) || j.category.toLowerCase().includes(q),);
+            list = list.filter((j) => j.title.toLowerCase().includes(q) || j.description.toLowerCase().includes(q) || j.category.toLowerCase().includes(q) || (j.tags ?? []).some((t) => t.toLowerCase().includes(q)));
         }
         list.sort((a, b) => {
             if (sort === "alpha") return a.title.localeCompare(b.title);
@@ -35,7 +31,7 @@ const JournalFeed = () => {
         // pinned first
         list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
         return list;
-    }, [filter, sort, query]);
+    }, [journeys, filter, sort, query]);
 
     return (
         <div className="h-screen w-screen overflow-y-scroll">
@@ -50,21 +46,21 @@ const JournalFeed = () => {
 
                             {/* 6 journeys · 443 entries logged · 3 currently active. */}
                             <p className="mt-2 text-sm sm:text-base text-[#71717A] max-w-xl">
-                                {demoJourneys.length} journeys · {demoJourneys.reduce((n, j) => n + j.entryCount, 0)} entries
-                                logged · {demoJourneys.filter((j) => j.status === "active").length} currently active.
+                                {journeys.length} journeys · {journeys.reduce((n, j) => n + j.entryCount, 0)} entries
+                                logged · {journeys.filter((j) => j.status === "active").length} currently active.
                             </p>
                         </div>
-                        <button className="shrink-0 inline-flex items-center gap-2 rounded-sm bg-[#18181B] py-2 pl-2 pr-3 text-[#f4f3f0] ring-1 ring-[#18181B] hover:bg-[#18181B]/90 transition-colors">
+                        <Link to="/journal/new" className="shrink-0 inline-flex items-center gap-2 rounded-sm bg-[#18181B] py-2 pl-2 pr-3 text-[#f4f3f0] ring-1 ring-[#18181B] hover:bg-[#18181B]/90 transition-colors">
                             <Plus className="size-4" strokeWidth={2.25} />
                             <span className="text-sm font-medium">Create Journey</span>
-                        </button>
+                        </Link>
                     </div>
                 </motion.header>
 
                 {/* Controls bar */}
                 <div className="mb-8 grid grid-cols-1 lg:grid-cols-[1fr_auto_auto] gap-3 items-center">
                     {/* Search */}
-                    <div className="flex items-center gap-2 rounded-sm bg-zinc-100 px-3 py-2 border border-zinc-300 hover:border-zinc-500 focus-within:border-zinc-500 transition-colors">
+                    <div className="flex h-[39px] items-center gap-2 rounded-sm bg-zinc-100 px-3 border border-zinc-300 hover:border-zinc-500 focus-within:border-zinc-500 transition-colors">
                         {/* Search Icon */}
                         <Search className="size-4 text-zinc-400 shrink-0" />
                         <input
@@ -77,14 +73,14 @@ const JournalFeed = () => {
                     </div>
 
                     {/* Filter Tabs */}
-                    <div className="flex items-center gap-1 rounded-sm bg-zinc-100 p-1 border border-zinc-300 overflow-x-auto">
-                        {FILTERS.map((f) => (
+                    <div className="flex h-[39px] items-center gap-1 rounded-sm bg-zinc-100 p-1 border border-zinc-300 overflow-x-auto">
+                        {STATUS_FILTERS.map((f) => (
                             <button
                                 key={f.value}
                                 onClick={() => setFilter(f.value)}
                                 className={`font-mono text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 px-3 py-1.5 rounded-xs transition-colors cursor-pointer ${filter === f.value
-                                    ? "bg-[#ffffff] text-[#18181b] shadow-sm border border-[rgba(0, 0, 0, 0.08)]"
-                                    : "text-[#71717a] hover:text-[#18181b]"
+                                    ? "bg-white text-[#18181b] shadow-sm border border-black/8"
+                                    : "border border-transparent text-[#71717a] hover:text-[#18181b]"
                                     }`}
                             >
                                 {f.label}
@@ -93,7 +89,7 @@ const JournalFeed = () => {
                     </div>
 
                     {/* Sort dropdown */}
-                    <div className="relative inline-flex items-center rounded-sm bg-zinc-100 px-3 py-2.5 border border-zinc-300 hover:border-zinc-500 transition-colors cursor-pointer">
+                    <div className="relative inline-flex h-[39px] items-center rounded-sm bg-zinc-100 px-3 border border-zinc-300 hover:border-zinc-500 transition-colors cursor-pointer">
                         <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{"Sort:"}</span>
                         <select
                             value={sort}
@@ -114,9 +110,9 @@ const JournalFeed = () => {
                 {visible.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                         {visible.map((j, i) => (
-                            // className="animate-fade-up"
-                            <motion.div key={j.slug} style={{ animationDelay: `${i * 60}ms` }}
-                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+                            <motion.div key={j.slug}
+                                initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}>
                                 <JourneyCard journey={j} />
                             </motion.div>
                         ))}
@@ -126,9 +122,8 @@ const JournalFeed = () => {
                 )}
             </main>
 
-            <footer className="mx-auto max-w-7xl px-5 sm:px-8 py-12 mt-12 border-t border-[rgba(0, 0, 0, 0.08)]">
+            <footer className="mx-auto max-w-7xl px-5 sm:px-8 py-12 mt-12 border-t border-black/8">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    {/* <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">Field.Operator · A quiet place for long-form progress.</span> */}
                     <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">A quiet place for long-form progress.</span>
                     <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">v0.1 · 2026</span>
                 </div>

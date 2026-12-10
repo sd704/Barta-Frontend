@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { notifications as seedNotifications, filterCounts } from "../utils/notificationDummyData"
+import { notifications as seedNotifications, filterCounts, JOURNAL_TYPES } from "../utils/notificationDummyData"
 import NotificationHeader from "../components/notificationComponents/NotificationHeader";
 import FilterBar from "../components/notificationComponents/FilterBar";
 import GroupHeading from "../components/notificationComponents/GroupHeading";
@@ -14,7 +14,7 @@ const matchesFilter = (n, f) => {
         case "all": return true;
         case "unread": return n.unread;
         case "connections": return n.type === "connection_request" || n.type === "connection_accepted";
-        case "journals": return (n.type === "journey_entry" || n.type === "journey_followed" || n.type === "journal_comment");
+        case "journals": return JOURNAL_TYPES.includes(n.type);
         case "posts": return n.type === "post_likes" || n.type === "post_comment";
         case "comments": return (n.type === "post_comment" || n.type === "comment_reply" || n.type === "journal_comment");
         case "mentions": return n.type === "mention";

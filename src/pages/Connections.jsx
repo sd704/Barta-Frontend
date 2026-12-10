@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react"
-import { useSelector } from "react-redux"
+import { useEffect, useMemo, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
 import { motion, AnimatePresence } from "motion/react"
 import SearchBar from "../components/SearchBar"
 import TabButtonAccent from "../components/TabButtonAccent"
@@ -22,8 +22,18 @@ const Connections = () => {
     const { data: loggedInUser } = useGetLoggedInUserQuery()
     const loggedInUserId = loggedInUser?._id
     const [search, setSearch] = useState("") // Search String
-    const [activeTabIndex, setActiveTabIndex] = useState(0) // Tab Index in Filters array
-    const activeTab = TABS[activeTabIndex]
+
+    // The tab lives in the URL hash: /people#discover, #received, #pending, #connected, #blocked
+    const { hash } = useLocation()
+    const navigate = useNavigate()
+    const validHash = TABS.includes(hash.slice(1))
+    const activeTab = validHash ? hash.slice(1) : TABS[0]
+    const activeTabIndex = TABS.indexOf(activeTab) // Tab Index in Filters array
+
+    // A bare /people (or an unknown hash) becomes /people#discover
+    useEffect(() => {
+        if (!validHash) navigate({ hash: `#${TABS[0]}` }, { replace: true })
+    }, [validHash, navigate])
 
     // Fetch All
     const skip = !loggedInUserId
@@ -78,7 +88,7 @@ const Connections = () => {
                         label={CONNECTION_TABS[tab].label}
                         count={tabsObj[tab].length}
                         isActive={i === activeTabIndex}
-                        onClick={() => setActiveTabIndex(i)}
+                        onClick={() => navigate({ hash: `#${tab}` })}
                     />)}
                 </div>
 

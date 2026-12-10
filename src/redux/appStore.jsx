@@ -5,10 +5,12 @@ import chatApi from "./api/chatApi" // Intentional side-effect import
 import connectionsApi from "./api/connectionsApi" // Intentional side-effect import
 import requestsApi from "./api/requestsApi" // Intentional side-effect import
 import presenceReducer from "./presenceSlice"
+import journalReducer from "./journalSlice"
 
 const appStore = configureStore({
     reducer: {
         presence: presenceReducer,
+        journal: journalReducer,
         [baseApi.reducerPath]: baseApi.reducer
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware)

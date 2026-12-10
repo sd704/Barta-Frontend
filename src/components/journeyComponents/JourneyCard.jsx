@@ -1,32 +1,38 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "motion/react"
-import { Pin, Lock, Users, Globe, MoreHorizontal } from "lucide-react";
+import { Pin, Lock, Users, Globe, MoreHorizontal, BadgeDollarSign, UserCheck } from "lucide-react";
+import { author } from "./JourneyData";
+import { fmtDate } from "./journeyMeta";
+import useJourneyAccess from "../../hooks/useJourneyAccess";
+
+// Created once, creating it inside render remounts the link on every render
+const MotionLink = motion.create(Link)
 
 const statusStyle = {
-    active: { label: "Active", dot: "bg-orange-500", text: "text-orange-500" },
-    completed: { label: "Completed", dot: "bg-green-600", text: "text-green-600" },
-    paused: { label: "Paused", dot: "bg-[#f5a524]", text: "text-[#f5a524]" },
-    archived: { label: "Archived", dot: "bg-[#71717a]", text: "text-[#71717a]" },
+    active: { label: "Active", dot: "bg-orange-500", text: "text-orange-500", bar: "bg-orange-500" },
+    completed: { label: "Completed", dot: "bg-green-600", text: "text-green-600", bar: "bg-green-600" },
+    paused: { label: "Paused", dot: "bg-[#f5a524]", text: "text-[#f5a524]", bar: "bg-[#f5a524]" },
+    archived: { label: "Archived", dot: "bg-[#71717a]", text: "text-[#71717a]", bar: "bg-[#71717a]" },
 };
 
 const VisibilityIcon = ({ v }) => {
     if (v === "private") return <Lock className="size-3" />;
     if (v === "friends") return <Users className="size-3" />;
+    if (v === "subscribed") return <span className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#ff5c35]"><BadgeDollarSign className="size-3" /> $5</span>;
+    if (v === "selected") return <span className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#007aff]"><UserCheck className="size-3" /> Approval</span>;
     return <Globe className="size-3" />;
 };
 
-const fmtDate = (iso) => {
-    return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-const JourneyCard = ({ journey }) => {
+const JourneyCard = ({ journey, showAuthor = false }) => {
 
     const s = statusStyle[journey.status];
-    const MotionLink = motion.create(Link)
+    const { access } = useJourneyAccess(journey);
+    const { pathname, hash } = useLocation(); // remembered so the journey page can link back to where you came from
+    const by = journey.owner ?? author;
 
     return (
-        <MotionLink to={`/journal/${journey.slug}`} className="group block bg-zinc-100 rounded-[10px] p-1.5 relative"
-            whileHover={{ y: -2, boxShadow: "0 2px 0 rgba(0, 0, 0, 0.02), 0 12px 28px -12px rgba(24, 24, 27, 0.18)", borderColor: "rgba(0, 0, 0, 0.14)" }}
+        <MotionLink to={`/journal/${journey.slug}`} state={{ backTo: pathname + hash }} className="group block bg-zinc-100 rounded-[10px] p-1.5 relative"
+            whileHover={{ y: -2, boxShadow: "0 2px 0 rgba(0, 0, 0, 0.02), 0 12px 28px -12px rgba(24, 24, 27, 0.18)" }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1], }}
         >
             {journey.pinned && (
@@ -59,9 +65,18 @@ const JourneyCard = ({ journey }) => {
                     </button>
                 </div>
                 <h3 className="text-base font-medium tracking-tight text-[#18181b]">{journey.title}</h3>
+
+                {/* by Mira Okafor -> Library / Discover cards */}
+                {showAuthor && (
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-[#71717a]">
+                        <span className="grid size-4 place-items-center rounded-full bg-zinc-200 border border-black/8 font-mono text-[7px]">{by.initials}</span>
+                        by <span className="font-medium text-[#18181b]/80">{by.fullName}</span>
+                    </p>
+                )}
+
                 <p className="mt-1.5 min-h-12 text-sm text-[#71717a] line-clamp-2 leading-relaxed">{journey.description}</p>
 
-                <div className="mt-5 pt-4 border-t border-[rgba(0, 0, 0, 0.08)] flex items-center justify-between">
+                <div className="mt-5 pt-4 border-t border-black/8 flex items-center justify-between">
                     <div className="flex gap-4">
                         <div>
                             <div className="font-mono text-[13px] font-semibold tabular-nums">{journey.entryCount}</div>
@@ -78,18 +93,18 @@ const JourneyCard = ({ journey }) => {
                     </div>
                 </div>
 
-                <div className="mt-4 flex items-center gap-3">
-                    <div className="h-1 flex-1 rounded-full bg-zinc-200 overflow-hidden">
-                        <div
-                            className={`h-full ${journey.status === "completed" ?
-                                "bg-green-600" : journey.status === "paused" ?
-                                    "bg-[#f5a524]" : journey.status === "archived" ?
-                                        "bg-[#71717a]" : "bg-orange-500"}`}
-                            style={{ width: `${journey.progress}%` }}
-                        />
+                {access !== "full" ? (
+                    <div className="mt-4 flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">
+                        <Lock className="size-3" /> {journey.visibility === "subscribed" ? "Progress for subscribers" : "Progress for approved followers"}
                     </div>
-                    <span className="font-mono text-[11px] font-semibold tabular-nums w-9 text-right">{journey.progress}%</span>
-                </div>
+                ) : (
+                    <div className="mt-4 flex items-center gap-3">
+                        <div className="h-1 flex-1 rounded-full bg-zinc-200 overflow-hidden">
+                            <div className={`h-full ${s.bar}`} style={{ width: `${journey.progress}%` }} />
+                        </div>
+                        <span className="font-mono text-[11px] font-semibold tabular-nums w-9 text-right">{journey.progress}%</span>
+                    </div>
+                )}
 
                 <div className="mt-3 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]/90">Updated {fmtDate(journey.lastUpdated)}</div>
             </div>

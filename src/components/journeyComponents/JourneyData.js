@@ -101,8 +101,8 @@ function scheduler() {
                 replies: [
                     {
                         id: "c-01-r1",
-                        author: "Sagar Pradhan",
-                        initials: "SP",
+                        author: author.fullName,
+                        initials: author.initials,
                         timeAgo: "1h ago",
                         body: "Next on the roadmap. Currently sorting out cross-browser WASM support first.",
                     },
@@ -219,7 +219,7 @@ const musicJourney = {
     entryCount: 84,
     milestoneCount: 17,
     lastUpdated: "2024-10-22",
-    aiSummary: "Over 287 days, Sagar has moved a music platform from a single notebook sketch to a working beta with 100 listeners. The arc tracks a deliberate shift in attention — from infrastructure and audio plumbing in the early chapters, to user perception and product polish in the later ones.",
+    aiSummary: "Over 287 days, John has moved a music platform from a single notebook sketch to a working beta with 100 listeners. The arc tracks a deliberate shift in attention — from infrastructure and audio plumbing in the early chapters, to user perception and product polish in the later ones.",
     chapters: [
         { id: "c1", number: "01", title: "Planning", entries: ["m-01", "m-02"] },
         { id: "c2", number: "02", title: "Building MVP", entries: ["m-03", "m-04", "m-05"] },
@@ -263,7 +263,7 @@ const kanjiJourney = {
     entryCount: 90,
     milestoneCount: 4,
     lastUpdated: "2024-10-20",
-    aiSummary: "A steady, almost meditative practice. Sagar has been showing up nearly every day for 142 days, working through the Jōyō list in small, deliberate sets.",
+    aiSummary: "A steady, almost meditative practice. John has been showing up nearly every day for 142 days, working through the Jōyō list in small, deliberate sets.",
     chapters: [
         { id: "k1", number: "01", title: "First 300", entries: ["k-01", "k-02"] },
         { id: "k2", number: "02", title: "Radicals as scaffolding", entries: ["k-03"] },
@@ -361,6 +361,143 @@ const reactJourney = {
     entries: [simpleEntry("r-01", "lesson", "useEffect is a lifecycle escape hatch", "Most of my useEffect calls in 2022 should have been event handlers. Took me a year to admit it.", "2023-06-20T10:00:00Z", "r1")],
 };
 
+// Journeys owned by the signed-in user (no `owner` field = mine)
 export const demoJourneys = [musicJourney, kanjiJourney, porscheJourney, bookJourney, fitnessJourney, reactJourney];
 
-export const journeyBySlug = (slug) => demoJourneys.find((j) => j.slug === slug)
+// ---------------- Community journeys (other people) ----------------
+
+// chapters: [{ title, entries: [[id, type, title, preview, date], ...] }]
+const community = (slug, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated, chapters, extra = {}) => {
+    const all = chapters.flatMap((c, i) => c.entries.map((e) => ({ e, chapterId: `${slug}-c${i + 1}` })));
+    return {
+        slug, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated,
+        status: "active", pinned: false, startedAt: "2024-01-15", durationDays: 180, progress: 45,
+        followers: 120 + title.length * 7,
+        entryCount: all.length,
+        milestoneCount: all.filter(({ e }) => e[1] === "milestone").length,
+        aiSummary: `${owner.fullName} has been documenting ${title.toLowerCase()} with steady, honest entries.`,
+        chapters: chapters.map((c, i) => ({ id: `${slug}-c${i + 1}`, number: String(i + 1).padStart(2, "0"), title: c.title, entries: c.entries.map((e) => e[0]) })),
+        entries: all.map(({ e: [id, type, t, preview, date], chapterId }) => simpleEntry(id, type, t, preview, date, chapterId, { tags: tags.slice(0, 2), visibility })),
+        ...extra,
+    };
+};
+
+const MO = { fullName: "Mira Okafor", initials: "MO" };
+const KW = { fullName: "Ken Watanabe", initials: "KW" };
+const LP = { fullName: "Leo Park", initials: "LP" };
+const AC = { fullName: "Aria Chen", initials: "AC" };
+const DR = { fullName: "Dev Raman", initials: "DR" };
+const NL = { fullName: "Nora Lindqvist", initials: "NL" };
+const SO = { fullName: "Sam Ortiz", initials: "SO" };
+const PN = { fullName: "Priya Nair", initials: "PN" };
+const TH = { fullName: "Tomas Hale", initials: "TH" };
+
+export const communityJourneys = [
+    community("indie-synth", "Designing a pocket synth", "From breadboard to a 4-voice handheld synthesizer.", "Hardware", coverMusic, MO, ["Audio", "Hardware", "Design"], ["Aria Chen"], "public", "2024-10-12", [
+        {
+            title: "Breadboard", entries: [
+                ["s-01", "journal", "Ordering too many parts", "Three oscillators, one very patient partner.", "2024-09-02T09:00:00Z"],
+                ["s-02", "milestone", "First sound out of the DAC", "A sawtooth, ugly and perfect.", "2024-09-20T09:00:00Z"],
+            ]
+        },
+        { title: "Enclosure", entries: [["s-03", "decision", "Aluminium over plastic", "It costs more, but it feels like an instrument.", "2024-10-12T10:00:00Z"]] },
+    ]),
+    community("japanese-n3", "Road to JLPT N3", "Grammar, listening and 2,000 kanji in one year.", "Learning", coverKanji, KW, ["Kanji", "Language"], ["Leo Park", "Aria Chen"], "friends", "2024-10-10", [
+        {
+            title: "Listening", entries: [
+                ["j-01", "lesson", "Shadowing changed my listening", "Repeating podcasts out loud, three weeks in.", "2024-09-28T08:00:00Z"],
+                ["j-02", "milestone", "Watched a drama without subtitles", "Understood maybe 60%. Cried anyway.", "2024-10-10T08:00:00Z"],
+            ]
+        },
+    ]),
+    community("marathon-sub4", "Sub-4 marathon", "A beginner's 20-week plan, logged honestly.", "Health", coverFitness, AC, ["Fitness", "Running"], ["Mira Okafor"], "public", "2024-10-09", [
+        {
+            title: "Base building", entries: [
+                ["r2-01", "journal", "Week one: everything hurts", "Bought proper shoes. Should have done that first.", "2024-09-01T06:30:00Z"],
+                ["r2-02", "failure", "Hit the wall at km 28", "Fueling matters more than I thought.", "2024-10-05T06:30:00Z"],
+                ["r2-03", "lesson", "Easy runs should feel easy", "Slowing down made me faster.", "2024-10-09T06:30:00Z"],
+            ]
+        },
+    ], { status: "completed" }),
+    community("first-saas", "Bootstrapping a tiny SaaS", "Shipping an invoicing tool for freelancers, in public.", "Startup", coverReact, DR, ["Launch", "Architecture"], [], "public", "2024-10-07", [
+        {
+            title: "Shipping", entries: [
+                ["sa-01", "decision", "Postgres and nothing else", "Boring stack, fast weekends.", "2024-09-15T12:00:00Z"],
+                ["sa-02", "launch", "Launched on a Tuesday", "Twelve signups and one very kind email.", "2024-10-07T12:00:00Z"],
+            ]
+        },
+    ], { status: "paused" }),
+    community("vintage-bmw", "Rebuilding a 1988 E30", "A slow, careful restomod in a one-car garage.", "Craft", coverPorsche, LP, ["Restoration", "Cars"], [], "public", "2024-09-20", [
+        { title: "Teardown", entries: [["e-01", "decision", "Keeping the original engine", "Character over horsepower.", "2024-09-20T17:00:00Z"]] },
+    ]),
+    // Paid: $5 one-time to subscribe
+    community("modular-masterclass", "Modular synthesis, patch by patch", "Every patch I build for a year, with diagrams and audio.", "Audio", coverMusic, NL, ["Audio", "Design"], [], "subscribed", "2024-10-11", [
+        {
+            title: "Foundations", entries: [
+                ["mm-01", "lesson", "Voltage is just a number", "Why thinking in volts unlocks everything.", "2024-07-01T09:00:00Z"],
+                ["mm-02", "journal", "The first self-patching drone", "Two LFOs modulating each other.", "2024-07-15T09:00:00Z"],
+                ["mm-03", "milestone", "First generative piece", "Ran for 6 hours without repeating.", "2024-08-01T09:00:00Z"],
+                ["mm-04", "lesson", "Attenuators are underrated", "Small numbers, big feelings.", "2024-08-20T09:00:00Z"],
+                ["mm-05", "decision", "Selling the sequencer", "Constraints over options.", "2024-09-02T09:00:00Z"],
+            ]
+        },
+        {
+            title: "Performance", entries: [
+                ["mm-06", "launch", "First live set", "Forty people, one broken cable.", "2024-09-30T20:00:00Z"],
+                ["mm-07", "failure", "Clock drift on stage", "Always bring a backup clock.", "2024-10-11T20:00:00Z"],
+            ]
+        },
+    ]),
+    community("founder-letters", "Founder letters: year one", "Monthly, unfiltered letters from building a hardware startup.", "Startup", coverReact, TH, ["Launch", "Hardware"], [], "subscribed", "2024-10-08", [
+        {
+            title: "Q1", entries: [
+                ["fl-01", "journal", "Letter 01 — why hardware", "Everyone told me not to.", "2024-01-31T09:00:00Z"],
+                ["fl-02", "decision", "Letter 02 — the first hire", "Hiring for taste.", "2024-02-28T09:00:00Z"],
+                ["fl-03", "failure", "Letter 03 — the tooling disaster", "$40k and a lesson.", "2024-03-31T09:00:00Z"],
+                ["fl-04", "lesson", "Letter 04 — cash is oxygen", "Runway math, honestly.", "2024-04-30T09:00:00Z"],
+            ]
+        },
+        { title: "Q2", entries: [["fl-05", "milestone", "Letter 05 — first 1,000 units", "Shipped, finally.", "2024-10-08T09:00:00Z"]] },
+    ]),
+    // Approval-only: the author approves follow requests one by one
+    community("kintsugi-studio", "Learning kintsugi", "Repairing broken ceramics with lacquer and gold.", "Craft", coverKanji, PN, ["Restoration", "Design"], ["Leo Park"], "selected", "2024-10-06", [
+        {
+            title: "First bowl", entries: [
+                ["ks-01", "journal", "Breaking a bowl on purpose", "Harder than it sounds.", "2024-08-10T09:00:00Z"],
+                ["ks-02", "lesson", "Urushi needs humidity", "A cardboard box became a drying room.", "2024-09-01T09:00:00Z"],
+                ["ks-03", "milestone", "The first gold seam", "Imperfect and beautiful.", "2024-10-06T09:00:00Z"],
+            ]
+        },
+    ]),
+    community("ultra-trail", "Training for my first ultra", "A private log of 100km training, shared with close friends.", "Health", coverFitness, SO, ["Running", "Fitness"], ["Aria Chen"], "selected", "2024-10-04", [
+        {
+            title: "Mileage", entries: [
+                ["ut-01", "journal", "Back-to-back long runs", "Saturday 30k, Sunday 20k.", "2024-09-14T07:00:00Z"],
+                ["ut-02", "failure", "Rolled an ankle", "Two weeks off. Patience.", "2024-10-04T07:00:00Z"],
+            ]
+        },
+    ]),
+];
+
+// Journal-level discussion threads, keyed by journey slug
+export const journalComments = {
+    "music-platform": [
+        {
+            id: "jc-m1", author: "Aria Chen", initials: "AC", timeAgo: "3d ago", body: "The curation-circles idea is the part I keep thinking about. Small groups whose signals actually compound.",
+            replies: [{ id: "jc-m1r1", author: author.fullName, initials: author.initials, timeAgo: "2d ago", body: "Exactly — taste scales better in rooms of twenty than in feeds of millions." }],
+        },
+        { id: "jc-m2", author: "Leo Park", initials: "LP", timeAgo: "1d ago", body: "Following this one closely. If the Sunday-morning record test passes, I'm in." },
+    ],
+    "learning-kanji": [
+        {
+            id: "jc-k1", author: "Mira Okafor", initials: "MO", timeAgo: "5d ago", body: "The shadowing-entry convinced me to restart my own listening practice. Thank you for logging the ugly middle parts.",
+            replies: [{ id: "jc-k1r1", author: "Ken Watanabe", initials: "KW", timeAgo: "4d ago", body: "The ugly middle parts are the whole journey, honestly." }],
+        },
+    ],
+    "indie-synth": [
+        { id: "jc-s1", author: "Tomas Hale", initials: "TH", timeAgo: "2d ago", body: "That first sawtooth photo is perfect. What DAC did you settle on?" },
+        { id: "jc-s2", author: "Priya Nair", initials: "PN", timeAgo: "18h ago", body: "Aluminium over plastic is the right call. Instruments should feel like instruments." },
+    ],
+};
+
+export const journeyBySlug = (slug) => demoJourneys.find((j) => j.slug === slug) ?? communityJourneys.find((j) => j.slug === slug)

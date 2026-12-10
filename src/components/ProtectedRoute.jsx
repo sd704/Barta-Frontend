@@ -6,7 +6,8 @@ const ProtectedRoute = ({ children }) => {
     if (isLoading) return null
 
     if (!loggedInUser?._id) {
-        return <Navigate to="/auth" replace />
+        // Logged-out visitors land on the landing page, its Sign in button leads to /auth#login
+        return <Navigate to="/" replace />
     }
 
     // return children

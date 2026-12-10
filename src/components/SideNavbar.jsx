@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { motion } from "motion/react"
-import { Newspaper, NotebookPen, Users, MessageCircle, Bell, User, LogOut } from "lucide-react"
+import { Newspaper, NotebookPen, Library, Users, MessageCircle, Bell, User, LogOut } from "lucide-react"
 import SideNavbarButton from './SideNavbarButton'
 import useSocket from '../hooks/useSocket'
 import { useGetLoggedInUserQuery } from "../redux/api/userApi"
@@ -8,6 +8,7 @@ import { useGetLoggedInUserQuery } from "../redux/api/userApi"
 const navItems = [
     { route: "feed", icon: Newspaper, label: "Feed" },
     { route: "journal", icon: NotebookPen, label: "Journal" },
+    { route: "library", icon: Library, label: "Library" },
     { route: "messages", icon: MessageCircle, label: "Messages" },
     { route: "notification", icon: Bell, label: "Notifications" },
     { route: "people", icon: Users, label: "People" },
