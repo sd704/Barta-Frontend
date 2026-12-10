@@ -3,11 +3,12 @@ import { ArrowLeft, Phone, Video, MoreVertical, User } from "lucide-react"
 import { useNavigate } from 'react-router-dom'
 import getLastSeenTime from "../utils/getLastSeenTime"
 
-const ChatHeader = ({ userExists, isConnectionOk, isConnected, isBlocked, hasBlockedMe, name, uid, isOnline, lastSeen, avatar, onBack }) => {
+const ChatHeader = ({ userExists, isUnknown, isConnectionOk, isConnected, isBlocked, fullName, uid, isOnline, lastSeen, avatar, onBack }) => {
     const navigate = useNavigate()
 
     const getStatus = () => {
-        if (isBlocked || hasBlockedMe) return "BLOCKED"
+        if (isUnknown) return ""
+        if (isBlocked) return "BLOCKED"
         if (!isConnected) return ""
         if (isOnline) return "ONLINE"
         if (lastSeen) return `Last seen ${getLastSeenTime(lastSeen)}`
@@ -26,14 +27,18 @@ const ChatHeader = ({ userExists, isConnectionOk, isConnected, isBlocked, hasBlo
                     </motion.button>
 
                     {/* Avatar and Info */}
-                    {userExists && <div className="flex items-center gap-3 flex-1 min-w-0 group cursor-pointer"
-                        onClick={() => { navigate(`/people/${uid}`) }}>
+                    {userExists && <div className={`flex items-center gap-3 flex-1 min-w-0 group ${isUnknown ? "" : "cursor-pointer"}`}
+                        onClick={() => {
+                            if (!isUnknown) {
+                                navigate(`/people/${uid}`)
+                            }
+                        }}>
                         <div className="relative shrink-0">
 
                             {/* Avatar */}
                             <div className={`w-11 h-11 bg-zinc-200 rounded-full flex items-center justify-center overflow-hidden ${avatar ? "" : "text-orange-600"}`}
                                 style={{ boxShadow: "inset 4px 4px 8px rgba(0,0,0,0.15), inset -3px -3px 6px rgba(255,255,255,0.7)" }}>
-                                {avatar && <img src={avatar} alt={name} className="w-full h-full object-cover" />}
+                                {avatar && <img src={avatar} alt={fullName} className="w-full h-full object-cover" />}
                                 {!avatar && <User />}
                             </div>
 
@@ -45,7 +50,7 @@ const ChatHeader = ({ userExists, isConnectionOk, isConnected, isBlocked, hasBlo
 
                         {/* Info */}
                         <div className="min-w-0">
-                            <h2 className="font-mono font-bold text-sm tracking-wider text-zinc-900 group-hover:text-orange-600 truncate">{name}</h2>
+                            <h2 className="font-mono font-bold text-sm tracking-wider text-zinc-900 group-hover:text-orange-600 truncate">{fullName}</h2>
                             <p className="text-xs font-mono text-zinc-500">{getStatus()}</p>
                         </div>
                     </div>}

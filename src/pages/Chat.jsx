@@ -20,24 +20,32 @@ const Chat = () => {
     const { data: loggedInUser } = useGetLoggedInUserQuery()
     const loggedInUserId = loggedInUser?._id
 
-    const { currentData: person, isFetching: userIsLoading } = useGetUserByIdQuery(targetUserId, {
+    const { currentData: person, isFetching: userIsLoading, isError: personMissing } = useGetUserByIdQuery(targetUserId, {
         skip: (!targetUserId || !loggedInUser)
     })
     const { currentData: chat, isFetching: msgsIsLoading } = useGetChatsQuery(targetUserId, {
         skip: (!targetUserId || !loggedInUser)
     })
-    const loading = (userIsLoading && !person) || (msgsIsLoading && !chat)
+    const loading = userIsLoading || msgsIsLoading
 
     const messages = chat?.messages ?? []
+    const hasHistory = messages.length > 0
+    const isUnknown = !loading && personMissing && hasHistory // Profile 404 means they blocked us, or the account is gone. History still opens as Unknown User.
+    const userNotFound = !loading && personMissing && !hasHistory
+    const isBlocked = Boolean(person?.connectionData?.blockedByMe)
+    const isConnected = person?.connectionData?.status === "accepted"
+    const isConnectionOk = Boolean(person) && isConnected && !isBlocked
+    const fullName = isUnknown ? "Unknown User" : person?.fullName
+    const connectPrompt = person && !isBlocked && !isConnected
+        ? `Connect with ${person.firstName} to ${hasHistory ? "continue this conversation" : "start a conversation"}`
+        : ""
+
     const timeLine = useMemo(() => addDateSeparators(messages), [messages])
     const messagesEndRef = useRef(null)
 
     const chatId = chat?.chatId
     const EMPTY = {}
     const chatUserPresence = useSelector(s => s.presence[targetUserId] ?? EMPTY)
-
-    const isConnected = person?.connectionData?.status === 'accepted'
-    const isConnectionOk = isConnected && !person?.connectionData?.blockedByMe && !person?.connectionData?.blockedMe
 
     const handleSendMessage = (text) => {
         const socket = getSocket()
@@ -60,14 +68,14 @@ const Chat = () => {
 
             {/* Header */}
             <ChatHeader
-                userExists={!!person}
+                userExists={Boolean(person) || isUnknown}
+                isUnknown={isUnknown}
                 isConnectionOk={isConnectionOk}
                 isConnected={isConnected}
-                isBlocked={person?.connectionData?.blockedByMe}
-                hasBlockedMe={person?.connectionData?.blockedMe}
-                name={person?.name}
+                isBlocked={isBlocked}
+                fullName={fullName}
                 uid={targetUserId}
-                isOnline={chatUserPresence?.isOnline}
+                isOnline={!isUnknown && chatUserPresence?.isOnline}
                 lastSeen={chatUserPresence?.lastSeen}
                 avatar={person?.pfp}
                 onBack={() => navigate("/messages")}
@@ -78,7 +86,7 @@ const Chat = () => {
 
                 {loading
                     ? <LoadingDots />
-                    : !person
+                    : userNotFound
                         ? <div className="size-full flex flex-col items-center justify-center ">
                             <h1 className="mb-2 text-xl uppercase font-mono tracking-widest text-zinc-900">User Not Found!</h1>
                             <p className="text-xs leading-relaxed tracking-wide font-mono text-zinc-500 text-center px-40">
@@ -105,9 +113,9 @@ const Chat = () => {
                                     })
                                 }
 
-                                {/* Typing Indicator (optional) */}
+                                {/* Typing Indicator. Same rule as the input box: the profile exists, they are friends, and nobody is blocked */}
                                 <AnimatePresence mode="wait">
-                                    {isTyping &&
+                                    {isTyping && isConnectionOk && person?.firstName &&
                                         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3 }} className="mb-4 flex items-center gap-2">
                                             <div className="flex items-center gap-2">
                                                 <div className="px-4 py-3 bg-zinc-200 rounded-xl rounded-bl-none inline-flex gap-1 items-center"
@@ -118,30 +126,35 @@ const Chat = () => {
                                                     <motion.div className="w-2 h-2 bg-orange-600 rounded-full" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }} />
                                                 </div>
                                             </div>
-
                                         </motion.div>}
                                 </AnimatePresence>
 
                                 <div ref={messagesEndRef} />
                             </motion.div>
                             : <div className="size-full flex flex-col items-center justify-center ">
-                                {!isConnected && <h1 className="mb-2 text-l font-mono tracking-widest text-zinc-900">
-                                    Connect with {person?.firstName} to start a conversation
+                                {connectPrompt && <h1 className="mb-2 text-l font-mono tracking-widest text-zinc-900">
+                                    {connectPrompt}
                                 </h1>}
                             </div>
                 }
 
                 {/* 
-                    Show <LoadingDots /> if loading == true
-                    else if person is null or undefined -> Show "User Not Found!"
-                    else if messages array length > 0 -> Show messages
-                    else if messages length == 0 and user is not connected -> Show "Connect"
+                    Show <LoadingDots /> if loading == true 
+                    profile 404 and no history -> User Not Found
+                    profile 404 and history -> Unknown User, messages, no status
+                    I blocked them -> BLOCKED, messages, no input
+                    not accepted, no history -> "start a conversation"
+                    not accepted, with history -> messages plus "continue this conversation"
+                    accepted -> messages and the input
                 */}
 
             </div>
 
             {/* Input Area */}
             {isConnectionOk && <ChatInputBox onSend={handleSendMessage} targetUserId={targetUserId} />}
+            {!loading && hasHistory && connectPrompt && (
+                <div className="px-6 py-4 text-center text-sm font-mono tracking-wide text-zinc-600">{connectPrompt}</div>
+            )}
 
         </motion.div>
         //</div>

@@ -7,7 +7,6 @@ const transformTabResponse = (res, tab, loggedInUserId) => {
     const users = res?.data ?? []
     return users.map(user => ({
         ...user,
-        name: `${user.firstName} ${user.lastName}`,
         connectionData: CONNECTION_TABS[tab].connectionData(user, loggedInUserId)
     }))
 }

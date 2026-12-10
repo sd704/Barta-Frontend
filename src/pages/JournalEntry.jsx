@@ -99,7 +99,7 @@ const JournalEntry = () => {
                                 <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">{author.initials}</span>
                             </div>
                             <div>
-                                <div className="text-sm font-medium">{author.name}</div>
+                                <div className="text-sm font-medium">{author.fullName}</div>
                                 <div className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{entry.readingTime} min read</div>
                             </div>
                         </div>

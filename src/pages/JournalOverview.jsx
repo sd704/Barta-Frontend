@@ -172,7 +172,7 @@ const JournalOverview = () => {
                 {/* Title and Stats */}
                 <h3 className="text-2xl sm:text-3xl font-medium tracking-tight">{journey.title}</h3>
                 <p className="mt-2 text-[#f4f3f0]/70 text-sm max-w-md">
-                  By {author.name} · {journey.durationDays} days · {journey.progress}% complete
+                  By {author.fullName} · {journey.durationDays} days · {journey.progress}% complete
                 </p>
 
                 {/* Days, Entries, Milestones, Followers */}

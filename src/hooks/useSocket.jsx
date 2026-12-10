@@ -29,7 +29,7 @@ const useSocket = (loggedInUserId) => {
         // Receiving msg from server
         const addMsgHandler = ({ chatId, lastMessage, receiver, connectionData }) => {
             const peerId = receiver._id
-            const peer = { ...receiver, name: `${receiver.firstName} ${receiver.lastName}`, connectionData }
+            const peer = { ...receiver, connectionData }
             dispatch(appendMsg({ peerId, chatId, lastMessage, loggedInUserId }))
             dispatch(updateMsgInInbox({ peerId, peer, chatId, lastMessage, loggedInUserId }))
         }

@@ -101,7 +101,7 @@ const Messages = () => {
                                 message={text}
                                 time={getDateLabel(lastMessage.createdAt, false)}
                                 unread={chat.unread}
-                                isOnline={presence[chat.peerId]?.isOnline}
+                                isOnline={!chat.peer?.isUnknown && presence[chat.peerId]?.isOnline}
                                 onClick={() => navigate(`/messages/${chat.peerId}`)}
                             />
                         })}

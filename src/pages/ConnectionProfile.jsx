@@ -80,7 +80,8 @@ const ConnectionProfile = () => {
     }
 
     if (loading) return (<LoadingDots />)
-    if (notFound || person?.connectionData?.blockedMe) return (<UserNotFound />)
+    // if (notFound || person?.connectionData?.blockedMe) return (<UserNotFound />)
+    if (notFound) return (<UserNotFound />)
     return (
         <div className="h-screen p-6 md:p-12 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <div className="max-w-6xl mx-auto">
@@ -102,7 +103,7 @@ const ConnectionProfile = () => {
                         <div className="flex-1">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                                 <div>
-                                    <h1 className="text-zinc-900 mb-1 font-mono">{person?.name}</h1>
+                                    <h1 className="text-zinc-900 mb-1 font-mono">{person?.fullName}</h1>
                                     <p className="text-zinc-500 text-sm font-mono">{person?.about}</p>
                                 </div>
 

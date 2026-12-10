@@ -45,12 +45,12 @@ const Connections = () => {
     }
 
     const activeList = useMemo(() => (
-        [...(tabsObj[activeTab] ?? [])].sort((a, b) => a.name.localeCompare(b.name))
+        [...(tabsObj[activeTab] ?? [])].sort((a, b) => a.fullName.localeCompare(b.fullName))
     ), [tabsObj, activeTab])
 
     // Filter for search
     const filteredList = useMemo(() => (
-        activeList.filter(person => person.name.toLowerCase().includes(search.toLowerCase()))
+        activeList.filter(person => person.fullName.toLowerCase().includes(search.toLowerCase()))
     ), [activeList, search])
 
     const connectionActions = useConnectionActions(triggerToast)

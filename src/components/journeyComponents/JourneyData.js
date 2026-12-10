@@ -5,7 +5,7 @@ const coverBook = "https://images.unsplash.com/photo-1473186505569-9c61870c11f9?
 const coverFitness = "https://images.unsplash.com/photo-1562771242-a02d9090c90c?w=1280&h=720&fit=crop&q=80"
 const coverReact = "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1280&h=720&fit=crop&q=80"
 
-export const author = { name: "John Doe", handle: "johndoe", initials: "JD" };
+export const author = { fullName: "John Doe", handle: "johndoe", initials: "JD" };
 
 // ---------------- Music platform entries ----------------
 

@@ -2,11 +2,8 @@ import baseApi from "./baseApi"
 import { GET_USER, LOGIN, SIGNUP, GET_USER_BY_ID, UPDATE_USER, LOGOUT } from "../../utils/ApiRoutes"
 import { clearPresence } from "../presenceSlice"
 
-const transformResData = (res) => {
-    const user = res?.data
-    if (!user) return null
-    return { ...user, name: `${user.firstName} ${user.lastName}` }
-}
+const transformResData = (res) => res?.data ?? null
+
 const syncLoggedInUser = async (dispatch, queryFulfilled) => {
     try {
         const { data: user } = await queryFulfilled
@@ -53,10 +50,7 @@ const userApi = baseApi.injectEndpoints({
                     // But we have the changes, so better merge and avoid api call
 
                     dispatch(baseApi.util.updateQueryData('getLoggedInUser', undefined, (draft) => {
-                        Object.assign(draft, updatedFields)
-                        if (updatedFields.firstName || updatedFields.lastName) {
-                            draft.name = `${draft.firstName} ${draft.lastName}` // Update 'name'
-                        }
+                        Object.assign(draft, updatedFields) // fullName is included when first or last name changed
                     }))
                 } catch (err) { }
             }

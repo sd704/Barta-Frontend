@@ -5,7 +5,7 @@ const UserAndAction = ({ p, action }) => {
 
     return (
         <p className="text-[15px] leading-relaxed">
-            <span className="font-medium text-zinc-900">{p.name}</span>{" "}
+            <span className="font-medium text-zinc-900">{p.fullName}</span>{" "}
             <span className="text-zinc-700">{action}</span>
         </p>
     )

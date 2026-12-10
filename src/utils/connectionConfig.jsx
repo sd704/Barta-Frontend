@@ -4,56 +4,56 @@ export const CONNECTION_ACTIONS = {
     connect: {
         type: "connect", label: "Connect", icon: UserPlus, variant: "primary",
         toast: {
-            success: (name) => `Request sent to ${name}`,
+            success: (fullName) => `Request sent to ${fullName}`,
             error: "Failed to send request!"
         }
     },
     ignore: {
         type: "ignore", label: "Ignore", icon: X, variant: "muted",
         toast: {
-            success: (name) => `Ignored ${name}`,
+            success: (fullName) => `Ignored ${fullName}`,
             error: ""
         }
     },
     accept: {
         type: "accept", label: "Accept", icon: UserPlus, variant: "primary",
         toast: {
-            success: (name) => `You're now connected to ${name}`,
+            success: (fullName) => `You're now connected to ${fullName}`,
             error: "Failed to accept request!"
         }
     },
     reject: {
         type: "reject", label: "Reject", icon: UserX, variant: "muted",
         toast: {
-            success: (name) => `Connection request from ${name} rejected`,
+            success: (fullName) => `Connection request from ${fullName} rejected`,
             error: "Failed to reject request!"
         }
     },
     withdraw: {
         type: "withdraw", label: "Withdraw", icon: Hourglass, variant: "muted",
         toast: {
-            success: (name) => `Connection request to ${name} withdrawn`,
+            success: (fullName) => `Connection request to ${fullName} withdrawn`,
             error: "Failed to withdraw request!"
         }
     },
     remove: {
         type: "remove", label: "Remove", icon: UserMinus, variant: "muted",
         toast: {
-            success: (name) => `Removed ${name} from your connections`,
+            success: (fullName) => `Removed ${fullName} from your connections`,
             error: "Failed to remove connection!"
         }
     },
     block: {
         type: "block", label: "Block", icon: Ban, variant: "muted",
         toast: {
-            success: (name) => `${name} blocked successfully`,
+            success: (fullName) => `${fullName} blocked successfully`,
             error: "Failed to block user!"
         }
     },
     unblock: {
         type: "unblock", label: "Unblock", icon: Undo2, variant: "muted",
         toast: {
-            success: (name) => `${name} un-blocked successfully`,
+            success: (fullName) => `${fullName} un-blocked successfully`,
             error: "Failed to unblock user!"
         }
     }
@@ -64,31 +64,31 @@ export const CONNECTION_TABS = {
         label: "DISCOVER",
         actions: ["connect", "ignore"],
         filter: (user, myUid) => ([null, '', 'withdraw', 'rejected', 'remove'].includes(user.connectionData.status) && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: false, blockedMe: false } }
+        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: false, } }
     },
     received: {
         label: "RECEIVED",
         actions: ["accept", "reject"],
         filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId !== myUid && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'interested', senderId: user._id, blockedByMe: false, blockedMe: false } }
+        connectionData: (user, myUid) => { return { status: 'interested', senderId: user._id, blockedByMe: false, } }
     },
     pending: {
         label: "PENDING",
         actions: ["withdraw"],
         filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId === myUid && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'interested', senderId: myUid, blockedByMe: false, blockedMe: false } }
+        connectionData: (user, myUid) => { return { status: 'interested', senderId: myUid, blockedByMe: false, } }
     },
     connected: {
         label: "CONNECTED",
         actions: ["remove", "block"],
         filter: (user, myUid) => (user.connectionData.status === 'accepted' && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'accepted', senderId: null, blockedByMe: false, blockedMe: false } }
+        connectionData: (user, myUid) => { return { status: 'accepted', senderId: null, blockedByMe: false, } }
     },
     blocked: {
         label: "BLOCKED",
         actions: ["unblock"],
         filter: (user, myUid) => (user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: true, blockedMe: false } }
+        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: true, } }
     }
 }
 

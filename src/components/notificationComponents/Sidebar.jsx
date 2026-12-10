@@ -12,7 +12,7 @@ const Sidebar = () => {
                         <SidebarCardStat label="New connections" value={s.connectionsThisWeek.length} />
                         <div className="flex -space-x-2">
                             {s.connectionsThisWeek.map((p) => (
-                                <img key={p.handle} src={p.avatar} alt={p.name} className="h-8 w-8 rounded-full border-2 border-[#FFFDFA] object-cover" />
+                                <img key={p.handle} src={p.avatar} alt={p.fullName} className="h-8 w-8 rounded-full border-2 border-[#FFFDFA] object-cover" />
                             ))}
                         </div>
                         <div className="h-px bg-[#DCD7CF]" />
@@ -30,10 +30,10 @@ const Sidebar = () => {
                     <ul className="space-y-4">
                         {s.recentMentions.map((m, i) => (
                             <li key={i} className="flex items-start gap-3">
-                                <img src={m.from.avatar} alt={m.from.name} className="h-8 w-8 rounded-full border border-[#DCD7CF] object-cover" />
+                                <img src={m.from.avatar} alt={m.from.fullName} className="h-8 w-8 rounded-full border border-[#DCD7CF] object-cover" />
                                 <div className="min-w-0">
                                     <p className="text-[13.5px] text-[#201914]">
-                                        <span className="font-medium">{m.from.name}</span>
+                                        <span className="font-medium">{m.from.fullName}</span>
                                     </p>
                                     <p className="truncate text-[12.5px] text-[#6B6159]">{m.where}</p>
                                 </div>

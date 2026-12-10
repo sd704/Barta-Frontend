@@ -10,7 +10,7 @@ const NotifRowPostLikes = ({ n }) => {
             <div className="mt-4 flex items-start gap-4">
                 <div className="flex -space-x-2">
                     {visible.map((p) => (
-                        <img key={p.handle} src={p.avatar} alt={p.name} className="h-9 w-9 rounded-full border-2 border-[#FFFDFA] object-cover" />
+                        <img key={p.handle} src={p.avatar} alt={p.fullName} className="h-9 w-9 rounded-full border-2 border-[#FFFDFA] object-cover" />
                     ))}
                     {extras > 0 && (
                         <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDFA] bg-[#F2EEE6] font-mono text-[11px] text-[#201914]">
@@ -20,7 +20,7 @@ const NotifRowPostLikes = ({ n }) => {
                 </div>
                 <div className="min-w-0 flex-1">
                     <p className="text-[15px] leading-relaxed text-[#201914]">
-                        <span className="font-medium">{visible[0].name}</span>
+                        <span className="font-medium">{visible[0].fullName}</span>
                         <span className="text-[#6B6159]">{" "}and {n.totalCount - 1} others responded to{" "}</span>
                         <span className="font-serif italic text-[#201914]">“{n.postTitle}”</span>
                     </p>

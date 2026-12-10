@@ -3,7 +3,9 @@ import { User } from "lucide-react"
 
 const ChatItem = ({ userData, message, time, unread, isOnline, onClick }) => {
 
-    const avatar = userData.pfp
+    const unknown = userData?.isUnknown
+    const fullName = unknown ? "Unknown User" : userData.fullName
+    const avatar = unknown ? null : userData.pfp
     const variants = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } }
 
     return (
@@ -21,7 +23,7 @@ const ChatItem = ({ userData, message, time, unread, isOnline, onClick }) => {
                 <div className="relative shrink-0">
                     <div className={`w-12 h-12 bg-zinc-200 rounded-full flex items-center justify-center overflow-hidden ${avatar ? "" : "text-orange-600"}`}
                         style={{ boxShadow: "inset 4px 4px 8px rgba(0,0,0,0.15), inset -3px -3px 6px rgba(255,255,255,0.7)" }}>
-                        {avatar && <img src={avatar} alt={userData.name} className="w-full h-full object-cover" />}
+                        {avatar && <img src={avatar} alt={fullName} className="w-full h-full object-cover" />}
                         {!avatar && <User />}
                     </div>
                     {isOnline && (
@@ -33,7 +35,7 @@ const ChatItem = ({ userData, message, time, unread, isOnline, onClick }) => {
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
-                        <h3 className="font-mono text-sm tracking-wider text-zinc-900 group-hover:text-orange-600 truncate">{userData.name}</h3>
+                        <h3 className="font-mono text-sm tracking-wider text-zinc-900 group-hover:text-orange-600 truncate">{fullName}</h3>
                         <span className="text-xs font-mono text-zinc-500 ml-2">{time}</span>
                     </div>
                     <p className="text-xs font-mono text-zinc-500 truncate">{message}</p>

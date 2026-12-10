@@ -46,7 +46,7 @@ const useConnectionActions = (triggerToast) => {
             const toastProps = {
                 hasPfp: Boolean(user.pfp),
                 pfp: user.pfp ?? '',
-                text: action.toast.success(user.name)
+                text: action.toast.success(user.fullName)
             }
             triggerToast(toastProps)
 

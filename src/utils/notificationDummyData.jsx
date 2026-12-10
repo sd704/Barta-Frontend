@@ -1,6 +1,6 @@
 // export type TimeGroup = "Today" | "Yesterday" | "This Week" | "Earlier";
 
-const p = (name, handle, seed) => ({ name, handle, avatar: `https://i.pravatar.cc/120?u=${seed}`, });
+const p = (fullName, handle, seed) => ({ fullName, handle, avatar: `https://i.pravatar.cc/120?u=${seed}`, });
 
 const maya = p("Maya Lindgren", "mayal", "maya-l");
 const idris = p("Idris Okafor", "idris", "idris-o");

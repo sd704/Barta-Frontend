@@ -16,7 +16,7 @@ const Profile = () => {
     const [activeTab, setActiveTab] = useState('grid')
 
     const path = location.pathname.split("/")[1]
-    const name = path == "profile" ? user?.name : ""
+    const fullName = path == "profile" ? user?.fullName : ""
     const pfp = path == "profile" ? user?.pfp : ""
     const about = path == "profile" ? user?.about : ""
     const description = path == "profile" ? user?.description : ""
@@ -42,7 +42,7 @@ const Profile = () => {
                         <div className="flex-1">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                                 <div>
-                                    <h1 className="text-zinc-900 mb-1 font-mono">{name}</h1>
+                                    <h1 className="text-zinc-900 mb-1 font-mono">{fullName}</h1>
                                     <p className="text-zinc-500 text-sm font-mono">{about}</p>
                                 </div>
 
