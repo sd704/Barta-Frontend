@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit"
 
-// Demo session state for journals. Seed data in JourneyData.js is never changed,
+// Demo session state for journals. Seed data in mockData/journals.js is never changed,
 // edited copies live here and override the seed by slug / comment scope.
 const journalSlice = createSlice({
     name: 'journal',

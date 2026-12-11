@@ -1,5 +1,5 @@
 import { useState, useRef } from "react"
-import Toast from "../components/Toast"
+import Toast from "../components/common/Toast"
 import { AnimatePresence } from "motion/react"
 
 const useToast = () => {

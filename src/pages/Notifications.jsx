@@ -1,11 +1,10 @@
 import { useMemo, useState } from "react";
-import { notifications as seedNotifications, filterCounts, JOURNAL_TYPES } from "../utils/notificationDummyData"
-import NotificationHeader from "../components/notificationComponents/NotificationHeader";
-import FilterBar from "../components/notificationComponents/FilterBar";
-import GroupHeading from "../components/notificationComponents/GroupHeading";
-import Sidebar from "../components/notificationComponents/Sidebar";
-import NotificationRow from "../components/notificationComponents/NotificationRow"
-import NotifEmptyState from "../components/notificationComponents/NotifEmptyState"
+import { notifications as seedNotifications, filterCounts, JOURNAL_TYPES } from "../mockData/notifications"
+import NotificationsLayout from "../components/notifications/NotificationsLayout";
+import NotificationHeader from "../components/notifications/NotificationHeader";
+import FilterBar from "../components/notifications/FilterBar";
+import NotificationGroups from "../components/notifications/NotificationGroups";
+import NotificationSidebar from "../components/notifications/NotificationSidebar";
 
 const GROUP_ORDER = ["Today", "Yesterday", "This Week", "Earlier"];
 
@@ -47,40 +46,11 @@ const Notifications = () => {
     const markRead = (id) => setItems((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
 
     return (
-        // bg-[#FDFAF4]
-        <div className="h-screen text-[#201914] overflow-y-scroll">
-            <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8 lg:px-12">
-
-                <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-                    <main>
-                        <NotificationHeader unread={counts.unread} onMarkAll={markAllRead} />
-
-                        <FilterBar filter={filter} setFilter={setFilter} counts={counts} query={query} setQuery={setQuery} />
-
-                        {grouped.length === 0 ? (
-                            <NotifEmptyState />
-                        ) : (
-                            <div className="mt-8 space-y-14">
-                                {grouped.map(([group, list]) => (
-                                    <section key={group}>
-                                        <GroupHeading label={group} count={list.length} />
-                                        <ul className="mt-5 space-y-3">
-                                            {list.map((n, i) => (
-                                                <li key={n.id} className="animate-notif-enter" style={{ animationDelay: `${Math.min(i * 40, 240)}ms` }}>
-                                                    <NotificationRow n={n} onRead={markRead} />
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </section>
-                                ))}
-                            </div>
-                        )}
-                    </main>
-
-                    <Sidebar />
-                </div>
-            </div>
-        </div>
+        <NotificationsLayout sidebar={<NotificationSidebar />}>
+            <NotificationHeader unread={counts.unread} onMarkAll={markAllRead} />
+            <FilterBar filter={filter} setFilter={setFilter} counts={counts} query={query} setQuery={setQuery} />
+            <NotificationGroups groups={grouped} onRead={markRead} />
+        </NotificationsLayout>
     )
 }
 

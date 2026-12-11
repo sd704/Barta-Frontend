@@ -1,4 +1,4 @@
-import { author } from "../components/journeyComponents/JourneyData";
+import { author } from "../mockData/journals";
 
 // Pure comment-tree operations, every function returns a new list
 

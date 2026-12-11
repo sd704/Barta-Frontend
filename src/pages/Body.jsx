@@ -1,9 +1,11 @@
-import { createBrowserRouter, RouterProvider, Navigate, useParams } from "react-router-dom"
+import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import { useGetLoggedInUserQuery } from "../redux/api/userApi"
-import SideNavbar from "../components/SideNavbar"
-import ProtectedRoute from "../components/ProtectedRoute"
-import PublicRoute from "../components/PublicRoute"
-import Login from "./Login"
+import SideNavbar from "../components/layout/SideNavbar"
+import ProtectedRoute from "../components/layout/ProtectedRoute"
+import PublicRoute from "../components/layout/PublicRoute"
+import FeedTabRedirect from "../components/layout/FeedTabRedirect"
+import AppLoadingScreen from "../components/layout/AppLoadingScreen"
+import Auth from "./Auth"
 import Messages from "./Messages"
 import Chat from "./Chat"
 import Notifications from "./Notifications"
@@ -15,22 +17,15 @@ import ProfileInfo from "./ProfileInfo"
 import Logout from "./Logout"
 import NotFound from "./NotFound"
 import Landing from "./Landing"
-import JournalFeed from "./JournalFeed"
+import MyJournals from "./MyJournals"
 import JournalOverview from "./JournalOverview"
 import JournalEntry from "./JournalEntry"
-import JournalLibrary from "./JournalLibrary"
-import FollowingFeed from "./FollowingFeed"
-import NewJourney from "./NewJourney"
+import Library from "./Library"
+import Feed from "./Feed"
+import NewJournal from "./NewJournal"
 import NewEntry from "./NewEntry"
 import DeleteConfirmation from "./DeleteConfirmation"
-import JourneySubscribe from "./JourneySubscribe"
-import LoadingDots from "../components/LoadingDots"
-
-// Feed tabs used to be paths (/feed/discover), they are hashes now (/feed#discover)
-const FeedTabRedirect = () => {
-  const { tab } = useParams()
-  return <Navigate to={{ pathname: "/feed", hash: `#${tab}` }} replace />
-}
+import JournalSubscribe from "./JournalSubscribe"
 
 const appRouter = createBrowserRouter([
   {
@@ -38,7 +33,7 @@ const appRouter = createBrowserRouter([
     element: <PublicRoute />,
     children: [
       { index: true, element: <Landing /> }, // /
-      { path: "auth", element: <Login /> } // /auth#login, /auth#signup
+      { path: "auth", element: <Auth /> } // /auth#login, /auth#signup
     ],
   }, {
     element: <ProtectedRoute />,
@@ -49,23 +44,23 @@ const appRouter = createBrowserRouter([
           {
             path: "feed",
             children: [
-              { index: true, element: <FollowingFeed /> }, //feed#myfeed, feed#discover
+              { index: true, element: <Feed /> }, //feed#myfeed, feed#discover
               { path: ":tab", element: <FeedTabRedirect /> } //old links: feed/discover -> feed#discover
             ]
           },
-          { path: "library", element: <JournalLibrary /> }, //library
+          { path: "library", element: <Library /> }, //library
           {
             path: "journal",
             children: [
-              { index: true, element: <JournalFeed /> }, //journal
-              { path: "new", element: <NewJourney /> }, //journal/new
+              { index: true, element: <MyJournals /> }, //journal
+              { path: "new", element: <NewJournal /> }, //journal/new
               { path: "deleted", element: <DeleteConfirmation /> }, //journal/deleted (after deleting a journal or an entry)
               {
                 path: ":jid",
                 children: [
                   { index: true, element: <JournalOverview /> }, //journal/123
                   { path: "new-entry", element: <NewEntry /> }, //journal/123/new-entry
-                  { path: "subscribe", element: <JourneySubscribe /> }, //journal/123/subscribe
+                  { path: "subscribe", element: <JournalSubscribe /> }, //journal/123/subscribe
                   { path: "entry/:eid", element: <JournalEntry /> } //journal/123/entry/6853
                 ]
               }
@@ -110,24 +105,10 @@ const appRouter = createBrowserRouter([
 const Body = () => {
   const { isLoading } = useGetLoggedInUserQuery()
 
-  let content = null
+  // Preventing Auth hydration race condition
+  if (isLoading) return <AppLoadingScreen />
 
-  if (isLoading) {
-    // Preventing Auth hydration race condition
-    content = <div
-      className='h-screen w-screen bg-zinc-200'
-      style={{
-        backgroundImage: `linear-gradient(to right, rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.04) 1px, transparent 1px)`,
-        backgroundSize: '20px 20px'
-      }}
-    >
-      <LoadingDots />
-    </div>
-  } else {
-    content = <RouterProvider router={appRouter} />
-  }
-
-  return content
+  return <RouterProvider router={appRouter} />
 }
 
 export default Body
