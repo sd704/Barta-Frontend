@@ -1,0 +1,143 @@
+/* Named colours point at Tailwind's own palette, so a [data-theme="dark"] block only has to re-point these --c-* variables. */
+
+:root,
+[data-theme="light"] {
+    --c-page: var(--color-zinc-200);
+    --c-card: var(--color-zinc-100);
+    --c-divider: var(--color-zinc-300);
+
+    --c-ink: var(--color-zinc-900);
+    --c-ink-2: var(--color-zinc-700);
+    --c-ink-hover: var(--color-zinc-800);
+    --c-muted: var(--color-zinc-500);
+    --c-faint: var(--color-zinc-400);
+    --c-on-ink: var(--color-zinc-100);
+    --c-on-accent: var(--color-zinc-200);
+
+    --c-accent: var(--color-orange-600);
+    --c-accent-hi: var(--color-orange-500);
+
+    --c-online: var(--color-green-500);
+    --c-success: var(--color-green-600);
+    --c-warning: var(--color-amber-500);
+    --c-info: var(--color-blue-500);
+    --c-danger: var(--color-red-500);
+    --c-danger-strong: var(--color-red-600);
+
+    /* Shell: --nav-w is the rail width, --tabbar-h the phone bottom strip (one of the two is always 0) */
+    --gutter: clamp(1rem, 2.5vw + 0.5rem, 4rem);
+    --nav-w: 0px;
+    --tabbar-h: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (width >= 37.5rem) {
+    :root {
+        --nav-w: 4rem;
+        --tabbar-h: 0px;
+    }
+}
+
+@media (width >= 56.25rem) {
+    :root {
+        --nav-w: 4.5rem;
+    }
+}
+
+@media (width >= 75rem) {
+    :root {
+        --nav-w: 5rem;
+    }
+}
+
+/* Phones in landscape: the bottom strip becomes a slim rail */
+@media (max-height: 30rem) {
+    :root {
+        --nav-w: 3.5rem;
+        --tabbar-h: 0px;
+    }
+}
+
+/* An open chat on a phone hides the bottom strip */
+:root[data-strip="hidden"] {
+    --tabbar-h: 0px;
+}
+
+/* Height variants. Width size classes are the breakpoints below */
+@custom-variant short (@media (max-height: 45rem));
+@custom-variant xshort (@media (max-height: 30rem));
+
+@theme inline {
+    --color-page: var(--c-page);
+    --color-card: var(--c-card);
+    --color-divider: var(--c-divider);
+    --color-ink: var(--c-ink);
+    --color-ink-2: var(--c-ink-2);
+    --color-ink-hover: var(--c-ink-hover);
+    --color-muted: var(--c-muted);
+    --color-faint: var(--c-faint);
+    --color-on-ink: var(--c-on-ink);
+    --color-on-accent: var(--c-on-accent);
+    --color-accent: var(--c-accent);
+    --color-accent-hi: var(--c-accent-hi);
+    --color-online: var(--c-online);
+    --color-success: var(--c-success);
+    --color-warning: var(--c-warning);
+    --color-info: var(--c-info);
+    --color-danger: var(--c-danger);
+    --color-danger-strong: var(--c-danger-strong);
+
+    --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Inconsolata", ui-monospace, Consolas, monospace;
+    --font-serif: "Gelasio", Georgia, ui-serif, serif;
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* The LoadingDots key bob in plain CSS, for AppLoadingScreen (it renders before motion has loaded) */
+    --animate-key-bob: key-bob 0.6s ease-in-out infinite;
+
+    @keyframes key-bob {
+        0%, 100% { transform: translateY(-2px); }
+        50% { transform: translateY(2px); }
+    }
+}
+
+@theme {
+    /* Size classes (Tailwind defaults off): compact < 600, medium, expanded, large, xlarge, ultra */
+    --breakpoint-*: initial;
+    --breakpoint-medium: 37.5rem;
+    --breakpoint-expanded: 56.25rem;
+    --breakpoint-large: 75rem;
+    --breakpoint-xlarge: 100rem;
+    --breakpoint-ultra: 150rem;
+
+    /* Width units: 1 unit = the old Messages column. Gives max-w-unit-1 / w-unit-1 etc. */
+    --container-unit-1: 42rem;
+    --container-unit-2: 84rem;
+}
+
+/* static: emitted on :root even when no utility uses them, so Motion can animate to var(--shadow-*) */
+@theme static {
+    --shadow-raised-lg: 12px 12px 24px rgb(0 0 0 / 0.2), -12px -12px 24px rgb(255 255 255 / 0.8);
+    --shadow-raised: 8px 8px 16px rgb(197 197 200 / 0.8), -8px -8px 16px rgb(255 255 255 / 0.9);
+    --shadow-raised-hover: 12px 12px 24px rgb(197 197 200 / 0.9), -12px -12px 24px rgb(255 255 255 / 0.9);
+    --shadow-raised-sm: 3px 3px 6px rgb(184 184 184), -3px -3px 6px rgb(245 245 245);
+    --shadow-key: 2px 2px 4px rgb(121 121 122), -2px -2px 4px rgb(255 255 255);
+    --shadow-knob: 4px 4px 8px rgb(0 0 0 / 0.2), -2px -2px 6px rgb(255 255 255 / 0.9), inset 1px 1px 2px rgb(255 255 255 / 0.5);
+    --shadow-inset: inset 4px 4px 8px rgb(0 0 0 / 0.08), inset -3px -3px 6px rgb(255 255 255 / 0.8);
+    --shadow-inset-focus: inset 6px 6px 12px rgb(0 0 0 / 0.12), inset -4px -4px 10px rgb(255 255 255 / 0.9);
+    --shadow-inset-deep: inset 4px 4px 8px rgb(0 0 0 / 0.15), inset -4px -4px 8px rgb(255 255 255 / 0.7);
+    --shadow-ink: 8px 8px 16px rgb(0 0 0 / 0.4), -4px -4px 12px rgb(60 60 60 / 0.3), inset 1px 1px 2px rgb(255 255 255 / 0.5);
+    --shadow-ink-edge: inset 1px 1px 2px rgb(255 255 255 / 0.5);
+    --shadow-ink-sm: 4px 4px 10px rgb(0 0 0 / 0.3), -2px -2px 8px rgb(255 255 255 / 0.6), inset 1px 1px 2px rgb(255 255 255 / 0.4);
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+    --shadow-lift: 0 2px 0 rgb(0 0 0 / 0.02), 0 12px 28px -12px rgb(24 24 27 / 0.18);
+    --shadow-dot: 3px 3px 6px rgb(0 0 0 / 0.2), -2px -2px 4px rgb(255 255 255 / 0.7), inset 1px 1px 2px rgb(255 100 0 / 0.3);
+    --shadow-glow-accent: 0 0 4px rgb(249 115 22 / 0.6);
+    --shadow-glow-online: 0 0 8px rgb(34 197 94 / 0.6);
+    --shadow-overlay: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+    --shadow-led-on: 3px 3px 6px rgb(255 100 0 / 0.4), -2px -2px 4px rgb(255 150 50 / 0.3);
+    --shadow-led-off: inset 2px 2px 4px rgb(0 0 0 / 0.15), inset -1px -1px 2px rgb(255 255 255 / 0.7);
+
+    /* Embossed 404 digits */
+    --text-shadow-emboss: 4px 4px 8px rgb(0 0 0 / 0.2), -2px -2px 6px rgb(255 255 255 / 0.9);
+}

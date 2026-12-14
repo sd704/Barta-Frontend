@@ -11,7 +11,7 @@ const ReadingProgress = ({ containerRef }) => {
 
     return (
         <div className="sticky top-0 z-40 h-0.5 w-full overflow-hidden">
-            <motion.div className="h-full origin-left bg-[#ff5c35]" style={{ scaleX }} />
+            <motion.div className="h-full origin-left bg-accent" style={{ scaleX }} />
         </div>
     );
 }

@@ -1,0 +1,118 @@
+/* Repeated property bundles. Single-property Tailwind classes placed next to these (e.g. text-accent) override them. */
+
+/* Field, stat and toggle labels */
+@utility label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--c-muted);
+    user-select: none;
+}
+
+/* Dense metadata only: card dates, breadcrumbs, counts */
+@utility micro {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--c-muted);
+}
+
+@utility page-title {
+    font-family: var(--font-sans);
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--c-ink);
+}
+
+@utility page-caption {
+    margin-top: 0.5rem;
+    max-width: 36rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--c-muted);
+}
+
+@utility canvas-grid {
+    background-color: var(--c-page);
+    background-image:
+        linear-gradient(to right, rgb(0 0 0 / 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(0 0 0 / 0.04) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* Pages are centred on the full viewport with the nav on top: equal padding on both sides, never less than the nav */
+@utility page-x {
+    padding-inline: max(var(--gutter), calc(var(--nav-w) + 1rem));
+}
+
+/* Page top padding below the status bar (viewport-fit=cover); pt-16 from medium */
+@utility page-pt {
+    padding-top: calc(2rem + env(safe-area-inset-top));
+
+    @media (width >= 37.5rem) {
+        padding-top: calc(4rem + env(safe-area-inset-top));
+    }
+}
+
+/* Page bottom padding that also clears the phone bottom strip */
+@utility page-pb {
+    padding-bottom: calc(6rem + var(--tabbar-h));
+}
+
+/* Fixed elements pinned to the bottom sit above the phone strip */
+@utility above-strip {
+    bottom: calc(1.5rem + var(--tabbar-h));
+}
+
+/* page-x plus a 4rem lane on each side for controls floating beside the column (Feed arrows) */
+@utility page-x-lane {
+    padding-inline: max(var(--gutter), calc(var(--nav-w) + 5rem));
+}
+
+/* Scroll containers keep the same centre whether or not a scrollbar shows; phones skip it, the gutter would eat into their narrow page */
+@utility scroll-stable {
+    @media (width >= 37.5rem) {
+        scrollbar-gutter: stable both-edges;
+    }
+}
+
+/* Two-column page layouts inside a 2-unit box */
+@utility cols-2-1 {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+@utility cols-3-1 {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+@utility scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@utility safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility safe-top {
+    padding-top: env(safe-area-inset-top);
+}
+
+@utility focus-ring {
+    &:focus-visible {
+        outline: 2px solid var(--c-accent);
+        outline-offset: 2px;
+    }
+}

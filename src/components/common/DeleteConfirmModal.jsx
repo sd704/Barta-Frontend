@@ -1,21 +1,18 @@
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, Trash2 } from "lucide-react";
 import Modal from "./Modal";
-import DialogFooter from "./DialogFooter";
-import DangerButton from "./DangerButton";
+import StatusPanel from "./StatusPanel";
+import Button from "./Button";
 
-// "Delete this …?" dialog: red warning (children), Keep (focused) and the red confirm button
+// "Delete this …?" dialog: the status panel with the red warning (children), the red confirm pill and Keep (focused)
 const DeleteConfirmModal = ({ open, onClose, title, confirmLabel, onConfirm, children }) => {
     return (
-        <Modal open={open} onClose={onClose} title={title} className="max-w-md">
-            <div className="space-y-4">
-                <p className="flex items-start gap-2 text-sm font-medium leading-relaxed text-red-600">
-                    <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={2.25} />
-                    <span>{children}</span>
-                </p>
-                <DialogFooter onCancel={onClose} cancelLabel="Keep" focusCancel>
-                    <DangerButton onClick={onConfirm}>{confirmLabel}</DangerButton>
-                </DialogFooter>
-            </div>
+        <Modal open={open} onClose={onClose} title={title} bare>
+            <StatusPanel titleAs="h2" title={title} initial={false} className="shadow-none"
+                icon={<TriangleAlert className="size-8 text-danger" strokeWidth={1.75} aria-hidden="true" />}
+                message={<p className="text-danger-strong">{children}</p>}>
+                <Button variant="danger" icon={Trash2} onClick={onConfirm} full>{confirmLabel}</Button>
+                <Button variant="ghost" onClick={onClose} autoFocus full>Keep</Button>
+            </StatusPanel>
         </Modal>
     );
 }

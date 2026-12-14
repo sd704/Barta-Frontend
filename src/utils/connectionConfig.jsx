@@ -61,31 +61,31 @@ export const CONNECTION_ACTIONS = {
 
 export const CONNECTION_TABS = {
     discover: {
-        label: "DISCOVER",
+        label: "Discover",
         actions: ["connect", "ignore"],
         filter: (user, myUid) => ([null, '', 'withdraw', 'rejected', 'remove'].includes(user.connectionData.status) && !user.connectionData.blockedByMe),
         connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: false, } }
     },
     received: {
-        label: "RECEIVED",
+        label: "Received",
         actions: ["accept", "reject"],
         filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId !== myUid && !user.connectionData.blockedByMe),
         connectionData: (user, myUid) => { return { status: 'interested', senderId: user._id, blockedByMe: false, } }
     },
     pending: {
-        label: "PENDING",
+        label: "Pending",
         actions: ["withdraw"],
         filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId === myUid && !user.connectionData.blockedByMe),
         connectionData: (user, myUid) => { return { status: 'interested', senderId: myUid, blockedByMe: false, } }
     },
     connected: {
-        label: "CONNECTED",
+        label: "Connected",
         actions: ["remove", "block"],
         filter: (user, myUid) => (user.connectionData.status === 'accepted' && !user.connectionData.blockedByMe),
         connectionData: (user, myUid) => { return { status: 'accepted', senderId: null, blockedByMe: false, } }
     },
     blocked: {
-        label: "BLOCKED",
+        label: "Blocked",
         actions: ["unblock"],
         filter: (user, myUid) => (user.connectionData.blockedByMe),
         connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: true, } }

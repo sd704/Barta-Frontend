@@ -5,13 +5,13 @@ import TextField from "../journalForm/TextField";
 import TextAreaField from "../journalForm/TextAreaField";
 import SelectField from "../journalForm/SelectField";
 import CoverField from "../journalForm/CoverField";
-import CommentsField from "../journalForm/CommentsField";
 import TagsField from "../journalForm/TagsField";
 import BodyField from "../journalForm/BodyField";
 import ProgressField from "../journalForm/ProgressField";
 import FormError from "../journalForm/FormError";
 import DialogFormActions from "../journalForm/DialogFormActions";
-import { MOODS, ENTRY_TYPES, VISIBILITY_OPTIONS } from "../../utils/journalMeta";
+import SharingFields from "../newEntry/SharingFields";
+import { MOODS, ENTRY_TYPES } from "../../utils/journalMeta";
 import { applyJournalChanges, applyEntryChanges } from "../../utils/journalEdits";
 import { journeySaved } from "../../redux/journalSlice";
 
@@ -51,22 +51,24 @@ const EntryEditForm = ({ journey, entry, close }) => {
     };
 
     return (
-        <form className="space-y-5" onSubmit={onSubmit}>
-            <TextField label="Title" required value={draft.title} onChange={(title) => set({ title })} />
-            <SelectField label="Chapter" value={draft.chapterId} onChange={(chapterId) => set({ chapterId })} options={chapterOptions} />
-            {draft.chapterId === "new" && <TextField label="New chapter title" required value={newChapter} onChange={setNewChapter} />}
-            <TextAreaField label="Preview" rows={2} maxLength={240} value={draft.preview} onChange={(preview) => set({ preview })} />
-            <CoverField value={draft.cover ?? null} onChange={(cover) => set({ cover: cover ?? undefined })} />
-            <FieldRow className="gap-5">
-                <SelectField label="Mood" value={draft.mood} onChange={(mood) => set({ mood })} options={Array.from(new Set([...MOODS, draft.mood]))} />
-                <SelectField label="Entry type" value={draft.type} onChange={(type) => set({ type })} options={ENTRY_TYPES} capitalize />
-                <SelectField label="Visibility" value={draft.visibility} onChange={(visibility) => set({ visibility })} options={VISIBILITY_OPTIONS} />
-                <CommentsField value={draft.commentsAllowed} onChange={(commentsAllowed) => set({ commentsAllowed })} />
-            </FieldRow>
-            <TagsField tags={draft.tags} onChange={(tags) => set({ tags })} />
-            <BodyField value={draft.body} onChange={(body) => set({ body })} />
-            <ProgressField value={progress} onChange={setProgress} />
-            <FormError message={error} />
+        <form onSubmit={onSubmit}>
+            <div className="flex flex-col gap-6">
+                <TextField label="Title" required value={draft.title} onChange={(title) => set({ title })} />
+                <SelectField label="Chapter" value={draft.chapterId} onChange={(chapterId) => set({ chapterId })} options={chapterOptions} />
+                {draft.chapterId === "new" && <TextField label="New chapter title" required value={newChapter} onChange={setNewChapter} />}
+                <TextAreaField label="Preview" rows={2} maxLength={240} value={draft.preview} onChange={(preview) => set({ preview })} />
+                <CoverField value={draft.cover ?? null} onChange={(cover) => set({ cover: cover ?? undefined })} />
+                <FieldRow>
+                    <SelectField label="Mood" value={draft.mood} onChange={(mood) => set({ mood })} options={Array.from(new Set([...MOODS, draft.mood]))} />
+                    <SelectField label="Entry type" value={draft.type} onChange={(type) => set({ type })} options={ENTRY_TYPES} capitalize />
+                </FieldRow>
+                <SharingFields visibility={draft.visibility} onVisibility={(visibility) => set({ visibility })}
+                    comments={draft.commentsAllowed} onComments={(commentsAllowed) => set({ commentsAllowed })} />
+                <TagsField tags={draft.tags} onChange={(tags) => set({ tags })} />
+                <BodyField value={draft.body} onChange={(body) => set({ body })} />
+                <ProgressField value={progress} onChange={setProgress} />
+                <FormError message={error} />
+            </div>
             <DialogFormActions onCancel={close} />
         </form>
     );

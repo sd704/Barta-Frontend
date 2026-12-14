@@ -3,18 +3,16 @@ import { motion } from "motion/react"
 // Spinning neumorphic clock above "AUTHENTICATE"
 const AuthHeader = () => {
     return (
-        <div className="mb-12 text-center">
-            <motion.div className="inline-block mb-8 relative" animate={{ rotate: [0, 360] }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }}>
-                <div className="w-16 h-16 bg-zinc-200 rounded-full relative flex items-center justify-center"
-                    style={{ boxShadow: "8px 8px 16px rgba(0,0,0,0.2), -8px -8px 16px rgba(255,255,255,0.8)" }}>
-                    <div className="w-12 h-12 bg-zinc-200 rounded-full"
-                        style={{ boxShadow: "inset 4px 4px 8px rgba(0,0,0,0.15), inset -4px -4px 8px rgba(255,255,255,0.7)" }}>
-                        <div className="absolute top-3 left-1/2 w-0.5 h-4 bg-orange-600 origin-bottom" />
+        <div className="mb-12 text-center short:mb-3">
+            <motion.div className="relative mb-8 inline-block short:hidden" animate={{ rotate: [0, 360] }} transition={{ duration: 10, repeat: Infinity, ease: "linear" }}>
+                <div className="relative flex size-16 items-center justify-center rounded-full bg-page shadow-raised">
+                    <div className="size-12 rounded-full bg-page shadow-inset-deep">
+                        <div className="absolute top-3 left-1/2 h-4 w-0.5 origin-bottom bg-accent" />
                     </div>
                 </div>
             </motion.div>
-            <h1 className="text-2xl font-mono tracking-widest text-zinc-900 mb-2">AUTHENTICATE</h1>
-            <p className="text-xs font-mono text-zinc-500 tracking-wider">SYSTEM ACCESS CONTROL</p>
+            <h1 className="mb-2 font-mono text-2xl tracking-widest text-ink">AUTHENTICATE</h1>
+            <p className="font-mono text-xs tracking-wider text-muted">SYSTEM ACCESS CONTROL</p>
         </div>
     )
 }

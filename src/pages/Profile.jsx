@@ -24,8 +24,10 @@ const Profile = () => {
         <ProfileLayout>
             <ProfileHeader fullName={fullName} about={about} description={description} pfp={pfp}
                 actions={<OwnProfileActions onInfo={() => navigate("/profile/info")} />} />
-            <PostViewTabs view={activeTab} onChange={setActiveTab} />
-            <PostGrid posts={POSTDATA} />
+            <section>
+                <PostViewTabs view={activeTab} onChange={setActiveTab} />
+                <PostGrid posts={POSTDATA} />
+            </section>
         </ProfileLayout>
     )
 }

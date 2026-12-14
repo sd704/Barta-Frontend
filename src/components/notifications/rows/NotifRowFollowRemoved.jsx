@@ -8,9 +8,9 @@ import VisibilityChange from "./VisibilityChange";
 const NotifRowFollowRemoved = ({ n }) => {
     return (
         <NotifRowFrame icon={<UserMinus className="h-3 w-3" />} label="Access removed" timestamp={n.timestamp} lead={<Avatar p={n.from} />}>
-            <UserAndAction p={n.from} action={<>changed who can see <span className="font-serif italic text-[#201914]">“{n.journeyTitle}”</span>. You no longer follow this journal.</>} />
+            <UserAndAction p={n.from} action={<>changed who can see <span className="font-serif italic text-ink">“{n.journeyTitle}”</span>. You no longer follow this journal.</>} />
             <VisibilityChange change={n.change} />
-            <p className="mt-3 border-l-2 border-[#DCD7CF] pl-4 text-[13.5px] leading-relaxed text-[#6B6159]">
+            <p className="mt-3 border-l-2 border-divider pl-4 text-sm leading-relaxed text-muted">
                 If the author opens it up again you can follow it from their profile.
             </p>
         </NotifRowFrame>

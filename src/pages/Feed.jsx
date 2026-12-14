@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { Compass, Rss, Search } from "lucide-react";
 import { feedEntries, discoverJourneys } from "../mockData/library";
 import PageShell from "../components/common/PageShell";
@@ -8,11 +9,17 @@ import EmptyState from "../components/common/EmptyState";
 import FeedToolbar from "../components/feed/FeedToolbar";
 import FeedCarousel from "../components/feed/FeedCarousel";
 import DiscoverGrid from "../components/feed/DiscoverGrid";
+import { STATE } from "../utils/animations";
 
 const FEED_TABS = [
     { value: "myfeed", label: "For you", Icon: Rss },
     { value: "discover", label: "Discover", Icon: Compass },
 ];
+
+const CAPTIONS = {
+    myfeed: "Entries from the journeys you follow.",
+    discover: "Journeys worth following, based on your taste.",
+};
 
 const Feed = () => {
     // The tab lives in the URL hash: /feed#myfeed or /feed#discover
@@ -33,9 +40,17 @@ const Feed = () => {
 
     const nothing = <EmptyState icon={Search} title="Nothing matches" message="Try another search." />;
 
+    const caption = (
+        <AnimatePresence mode="wait" initial={false}>
+            <motion.span key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={STATE}>
+                {CAPTIONS[tab]}
+            </motion.span>
+        </AnimatePresence>
+    );
+
     return (
-        <PageShell>
-            <PageHeader title="Feed" className="mb-8" />
+        <PageShell width="unit-2" lane>
+            <PageHeader title="Feed" caption={caption} />
 
             <FeedToolbar tabs={FEED_TABS} tab={tab} onTab={(value) => navigate({ hash: `#${value}` })} query={query} onQuery={setQuery} />
 

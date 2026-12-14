@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { ease } from "./primitives";
 
-// Animated milestone path behind the hero and the final CTA
+// Animated milestone path behind the hero and the final CTA; drawn in currentColor (accent)
 const BackgroundTimeline = ({ finale = false }) => {
     const milestones = [
         { x: 6, y: 78 },
@@ -11,12 +11,12 @@ const BackgroundTimeline = ({ finale = false }) => {
         { x: 92, y: 26 },
     ];
     return (
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <svg className="pointer-events-none absolute inset-0 h-full w-full text-accent" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
             <defs>
                 <linearGradient id={finale ? "tlg-finale" : "tlg"} x1="0" x2="1" y1="0" y2="0">
-                    <stop offset="0%" stopColor="#ea580c" stopOpacity="0.15" />
-                    <stop offset="50%" stopColor="#ea580c" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#ea580c" stopOpacity="0.9" />
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.15" />
+                    <stop offset="50%" stopColor="currentColor" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.9" />
                 </linearGradient>
             </defs>
             <motion.path
@@ -31,10 +31,10 @@ const BackgroundTimeline = ({ finale = false }) => {
             />
             {milestones.map((m, i) => (
                 <g key={i} transform={`translate(${m.x} ${m.y})`}>
-                    <motion.circle r="0.9" fill="#ea580c"
+                    <motion.circle r="0.9" fill="currentColor"
                         initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                         transition={{ delay: 0.4 + i * 0.55, duration: 0.4, ease }} />
-                    <motion.circle r="2.4" fill="#ea580c" opacity={0.18}
+                    <motion.circle r="2.4" fill="currentColor" opacity={0.18}
                         initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }}
                         transition={{ delay: 0.4 + i * 0.55, duration: 1.2, ease }} />
                 </g>

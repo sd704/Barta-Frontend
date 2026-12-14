@@ -1,6 +1,5 @@
-import FieldLabel from "../journalForm/FieldLabel";
 import CommentsField from "../journalForm/CommentsField";
-import TabBar from "../common/TabBar";
+import VisibilityField from "../journalForm/VisibilityField";
 
 const VISIBILITY = [
     { value: "public", label: "Public" },
@@ -14,10 +13,7 @@ const VISIBILITY = [
 const SharingFields = ({ visibility, onVisibility, comments, onComments }) => {
     return (
         <div className="flex flex-wrap gap-6">
-            <div>
-                <FieldLabel>Visibility</FieldLabel>
-                <TabBar options={VISIBILITY} value={visibility} onChange={onVisibility} label="Visibility" className="inline-flex flex-wrap" />
-            </div>
+            <VisibilityField options={VISIBILITY} value={visibility} onChange={onVisibility} />
             <CommentsField value={comments} onChange={onComments} />
         </div>
     );

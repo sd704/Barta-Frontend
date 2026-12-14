@@ -1,21 +1,23 @@
-import SearchInput from "../common/SearchInput";
-import TabBar from "../common/TabBar";
+import SearchField from "../common/SearchField";
+import Segmented from "../common/Segmented";
 import SortSelect from "../common/SortSelect";
 
 // Label + count, then search / filter / sort for the active view
 const LibraryControls = ({ bookmarks, count, query, onQuery, filters, filter, onFilter, sorts, sort, onSort }) => {
     return (
         <>
-            <h2 className="mb-3 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]" aria-live="polite">
-                {bookmarks ? "Bookmarked entries" : "Followed journeys"} <span className="ml-2 text-[#18181b]">{String(count).padStart(2, "0")}</span>
+            <h2 className="micro mb-3 select-none" aria-live="polite">
+                {bookmarks ? "Bookmarked entries" : "Followed journeys"} <span className="ml-2 text-ink">{String(count).padStart(2, "0")}</span>
             </h2>
 
-            <div className="mb-6 grid grid-cols-1 items-center gap-3 lg:grid-cols-[1fr_auto_auto]">
-                <SearchInput value={query} onChange={onQuery} label="Search library"
-                    placeholder={bookmarks ? "Search bookmarked entries…" : "Search followed journeys…"} />
-                <TabBar options={filters} value={filter} onChange={onFilter} label={bookmarks ? "Filter by entry type" : "Filter by status"}
-                    className="flex h-[39px] overflow-x-auto" />
-                <SortSelect options={sorts} value={sort} onChange={onSort} />
+            {/* Search takes its own row when the column is narrow */}
+            <div className="@container mb-8">
+                <div className="flex flex-wrap items-center gap-3">
+                    <SearchField value={query} onChange={onQuery} label="Search library" className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1"
+                        placeholder={bookmarks ? "Search bookmarked entries…" : "Search followed journeys…"} />
+                    <Segmented options={filters} value={filter} onChange={onFilter} label={bookmarks ? "Filter by entry type" : "Filter by status"} className="min-w-0" />
+                    <SortSelect options={sorts} value={sort} onChange={onSort} className="max-w-full [&_select]:min-w-0" />
+                </div>
             </div>
         </>
     );

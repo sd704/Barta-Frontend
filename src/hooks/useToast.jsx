@@ -17,7 +17,7 @@ const useToast = () => {
         setTimeout(() => { removeToast(id) }, duration)
     }
 
-    const ToastComponent = (<div className="fixed bottom-6 right-6 z-60 flex flex-col-reverse gap-3">
+    const ToastComponent = (<div className="fixed above-strip inset-x-4 z-60 flex items-center medium:inset-x-auto medium:right-6 medium:items-end flex-col-reverse gap-3">
         <AnimatePresence>
             {toasts.map(toast => (
                 <Toast key={toast.id} {...toast} onClose={() => removeToast(toast.id)} />

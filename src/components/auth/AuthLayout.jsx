@@ -1,11 +1,12 @@
 import { motion } from "motion/react"
 import GridBackground from "../common/GridBackground"
+import { panelEnter } from "../../utils/animations"
 
 // Full-screen graph-paper background with the auth column centered on it
 const AuthLayout = ({ children }) => {
     return (
-        <GridBackground className="min-h-screen flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-md">
+        <GridBackground className="grid min-h-dvh place-items-center px-(--gutter) safe-top safe-bottom">
+            <motion.div {...panelEnter} className="my-8 w-full max-w-md short:my-3">
                 {children}
             </motion.div>
         </GridBackground>

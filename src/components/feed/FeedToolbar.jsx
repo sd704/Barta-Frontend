@@ -1,13 +1,15 @@
-import TabBar from "../common/TabBar";
-import SearchInput from "../common/SearchInput";
+import Segmented from "../common/Segmented";
+import SearchField from "../common/SearchField";
 
-// For you / Discover, Search
+// For you / Discover, Search; two rows when the column is narrow
 const FeedToolbar = ({ tabs, tab, onTab, query, onQuery }) => {
     return (
-        <div className="mb-8 flex flex-col gap-4 border-y border-black/8 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <TabBar options={tabs} value={tab} onChange={onTab} label="Feed view" className="inline-flex h-[39px] self-start" />
-            <SearchInput value={query} onChange={onQuery} className="sm:w-80"
-                placeholder={tab === "myfeed" ? "Search your feed…" : "Search journeys, tags, people…"} />
+        <div className="@container mb-8 border-y border-divider py-4">
+            <div className="flex flex-col items-start gap-3 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+                <Segmented options={tabs} value={tab} onChange={onTab} label="Feed" className="min-w-0" />
+                <SearchField value={query} onChange={onQuery} className="w-full @2xl:w-80"
+                    placeholder={tab === "myfeed" ? "Search your feed…" : "Search journeys, tags, people…"} />
+            </div>
         </div>
     );
 }

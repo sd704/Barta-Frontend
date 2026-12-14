@@ -3,12 +3,12 @@ const AvatarStack = ({ people, total = people.length }) => {
     const visible = people.slice(0, 4);
     const extras = Math.max(0, total - visible.length);
     return (
-        <div className="flex -space-x-2">
+        <div className="flex shrink-0 -space-x-2">
             {visible.map((p) => (
-                <img key={p.handle} src={p.avatar} alt={p.fullName} className="h-9 w-9 rounded-full border-2 border-[#FFFDFA] object-cover" />
+                <img key={p.handle} src={p.avatar} alt={p.fullName} className="size-9 rounded-full border-2 border-card object-cover" />
             ))}
             {extras > 0 && (
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#FFFDFA] bg-[#F2EEE6] font-mono text-[11px] text-[#201914]">
+                <div className="micro flex size-9 items-center justify-center rounded-full border-2 border-card bg-page text-ink">
                     +{extras}
                 </div>
             )}

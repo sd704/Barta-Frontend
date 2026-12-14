@@ -13,9 +13,9 @@ const DiscoverCard = ({ journey, reason, shared }) => {
     return (
         <>
             <div className="mb-2 flex items-center justify-between gap-2 px-1">
-                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">Suggested</span>
-                <span className="flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#007aff]">
-                    <Icon className="size-3" /> {why}
+                <span className="micro">Suggested</span>
+                <span className="micro flex items-center gap-1 text-info">
+                    <Icon className="size-3" aria-hidden="true" /> {why}
                 </span>
             </div>
             <JournalCard journey={journey} showAuthor />

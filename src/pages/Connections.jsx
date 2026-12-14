@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import SearchBar from "../components/common/SearchBar"
-import LoadingDots from '../components/common/LoadingDots'
+import SearchField from "../components/common/SearchField"
+import PageShell from "../components/common/PageShell"
+import PageLoader from '../components/common/PageLoader'
 import PeopleHeader from "../components/connections/PeopleHeader"
 import ConnectionTabs from "../components/connections/ConnectionTabs"
 import TabStatusBar from "../components/connections/TabStatusBar"
@@ -63,18 +64,19 @@ const Connections = () => {
 
     const connectionActions = useConnectionActions(triggerToast)
 
-    if (loading) return (<LoadingDots />)
+    if (loading) return (<PageLoader />)
     return (
-        <div className="h-screen p-4 sm:p-8 overflow-y-scroll">
-            <div className="max-w-4xl mx-auto">
-                <PeopleHeader />
-                <SearchBar className="mb-6" value={search} placeholder="Search People..." onChange={setSearch} />
-                <ConnectionTabs tabs={TABS} counts={tabsObj} active={activeTab} onChange={(tab) => navigate({ hash: `#${tab}` })} />
-                <TabStatusBar label={CONNECTION_TABS[activeTab].label} resultCount={activeList.length} tabCount={TABS.length} activeIndex={activeTabIndex} />
-                <PeopleList activeTab={activeTab} people={filteredList} connectionActions={connectionActions} />
+        <PageShell width="unit-1" footer={ToastComponent}>
+            <PeopleHeader />
+            <div className="sticky top-0 z-10 mb-8 border-b border-divider bg-page/85 backdrop-blur safe-top xshort:static">
+                <div className="flex flex-col gap-3 py-3">
+                    <SearchField value={search} placeholder="Search People..." onChange={setSearch} />
+                    <ConnectionTabs tabs={TABS} counts={tabsObj} active={activeTab} onChange={(tab) => navigate({ hash: `#${tab}` })} />
+                    <TabStatusBar label={CONNECTION_TABS[activeTab].label} resultCount={activeList.length} tabCount={TABS.length} activeIndex={activeTabIndex} />
+                </div>
             </div>
-            {ToastComponent}
-        </div>
+            <PeopleList activeTab={activeTab} people={filteredList} searching={search.trim() !== ""} connectionActions={connectionActions} />
+        </PageShell>
     )
 }
 

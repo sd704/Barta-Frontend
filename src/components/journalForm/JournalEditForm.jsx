@@ -7,11 +7,12 @@ import TextAreaField from "./TextAreaField";
 import CategoryField from "./CategoryField";
 import SelectField from "./SelectField";
 import CommentsField from "./CommentsField";
+import VisibilityField from "./VisibilityField";
 import ChapterListEditor from "./ChapterListEditor";
 import ProgressField from "./ProgressField";
 import FormError from "./FormError";
 import DialogFormActions from "./DialogFormActions";
-import { CATEGORIES, CUSTOM_CATEGORY, STATUSES, VISIBILITY_OPTIONS } from "../../utils/journalMeta";
+import { CATEGORIES, CUSTOM_CATEGORY, STATUSES } from "../../utils/journalMeta";
 import { applyJournalChanges } from "../../utils/journalEdits";
 import { journeySaved } from "../../redux/journalSlice";
 
@@ -49,20 +50,24 @@ const JournalEditForm = ({ journey, close }) => {
     };
 
     return (
-        <form className="space-y-5" onSubmit={onSubmit}>
-            <CoverField value={cover} onChange={setCover} />
-            <TextField label="Title" required value={title} onChange={setTitle} />
-            <TextAreaField label="Description" value={description} onChange={setDescription} />
-            <FieldRow className="gap-5">
-                <CategoryField category={category} onCategory={setCategory} custom={custom} onCustom={setCustom} />
-                <SelectField label="Status" value={status} onChange={setStatus} options={STATUSES} capitalize />
-                <SelectField label="Visibility" value={visibility} onChange={setVisibility} options={VISIBILITY_OPTIONS} />
-                <CommentsField value={comments} onChange={setComments} />
-            </FieldRow>
-            <TextField label="Tags (comma separated)" value={tags} onChange={setTags} />
-            <ChapterListEditor chapters={chapters} onChange={setChapters} />
-            <ProgressField value={progress} onChange={setProgress} />
-            <FormError message={error} />
+        <form onSubmit={onSubmit}>
+            <div className="flex flex-col gap-6">
+                <CoverField value={cover} onChange={setCover} />
+                <TextField label="Title" required value={title} onChange={setTitle} />
+                <TextAreaField label="Description" value={description} onChange={setDescription} />
+                <FieldRow>
+                    <CategoryField category={category} onCategory={setCategory} custom={custom} onCustom={setCustom} />
+                    <SelectField label="Status" value={status} onChange={setStatus} options={STATUSES} capitalize />
+                </FieldRow>
+                <div className="flex flex-wrap gap-6">
+                    <VisibilityField value={visibility} onChange={setVisibility} />
+                    <CommentsField value={comments} onChange={setComments} />
+                </div>
+                <TextField label="Tags (comma separated)" value={tags} onChange={setTags} />
+                <ChapterListEditor chapters={chapters} onChange={setChapters} />
+                <ProgressField value={progress} onChange={setProgress} />
+                <FormError message={error} />
+            </div>
             <DialogFormActions onCancel={close} />
         </form>
     );

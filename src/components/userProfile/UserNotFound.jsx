@@ -1,6 +1,6 @@
 import { UserX, ArrowLeft } from "lucide-react"
 import { useNavigate } from 'react-router-dom'
-import SubmitButton from "../common/SubmitButton"
+import Button from "../common/Button"
 import StatusScreen from "../common/StatusScreen"
 
 const UserNotFound = () => {
@@ -15,9 +15,9 @@ const UserNotFound = () => {
     }
 
     return (
-        <StatusScreen icon={<UserX className="h-8 w-8 text-zinc-700" strokeWidth={1.5} />} title="User Not Found!"
+        <StatusScreen icon={<UserX className="size-8 text-ink-2" strokeWidth={1.5} aria-hidden="true" />} title="User Not Found!"
             message="The profile you're looking for doesn't exist or may have been removed.">
-            <SubmitButton onClick={handleBack}><ArrowLeft size={16} />GO BACK</SubmitButton>
+            <Button icon={ArrowLeft} full onClick={handleBack}>Go Back</Button>
         </StatusScreen>
     )
 }

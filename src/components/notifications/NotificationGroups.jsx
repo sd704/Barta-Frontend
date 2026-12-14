@@ -5,7 +5,7 @@ import NotifEmptyState from "./NotifEmptyState";
 const NotificationGroups = ({ groups, onRead }) => {
     if (groups.length === 0) return <NotifEmptyState />;
     return (
-        <div className="mt-8 space-y-14">
+        <div className="mt-8 flex flex-col gap-12">
             {groups.map(([label, list]) => <NotificationGroup key={label} label={label} items={list} onRead={onRead} />)}
         </div>
     );

@@ -1,10 +1,13 @@
-import TabButton from "./TabButton"
+import FilterPills from "../common/FilterPills"
 
+const toLabel = (value) => value.charAt(0) + value.slice(1).toLowerCase()
+
+// "All", "Unread", "Groups", "Archive" on the Messages page
 const ChatFilterTabs = ({ filters, active, onChange }) => {
     return (
-        <div className="flex gap-3 mb-6 px-6">
-            {filters.map(tab => <TabButton key={tab} label={tab} isActive={active === tab} onClick={() => onChange(tab)} />)}
-        </div>
+        <FilterPills className="mb-6 px-5 @md:px-8 xshort:mb-3" label="Filter chats"
+            options={filters.map(tab => ({ value: tab, label: toLabel(tab) }))}
+            value={active} onChange={onChange} />
     )
 }
 

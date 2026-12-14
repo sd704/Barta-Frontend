@@ -7,8 +7,8 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
     return (
         <div className="relative">
 
-            {/* Line connecting the nodes */}
-            <div className="absolute left-6.5 top-2 bottom-0 w-px bg-zinc-400" />
+            {/* Line connecting the nodes; nodes centre on it with the same left and -translate-x-1/2 */}
+            <div className="absolute left-4.5 top-2 bottom-0 w-px bg-faint medium:left-6" />
 
             {chapters.map((chapter) => {
                 const entries = chapter.entries
@@ -20,7 +20,7 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
                         {/* Chapter 01 Planning */}
                         <ChapterDivider chapter={chapter} controls={controls} />
 
-                        <div className={`space-y-8 sm:space-y-10 transition-opacity ${controls?.locked[chapter.id] ? "opacity-60" : ""}`}>
+                        <div className={`space-y-8 transition-opacity ${controls?.locked[chapter.id] ? "opacity-60" : ""}`}>
                             {access === "hidden" ? (
                                 <HiddenEntries count={entries.length} label="Approved followers only" />
                             ) : access === "titles" ? (
@@ -42,18 +42,18 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
 const HiddenEntries = ({ count, label }) => {
     if (count <= 0) return null;
     return (
-        <div className="relative pl-12 sm:pl-16">
-            <div className="absolute left-3.5 top-3 grid size-6 place-items-center rounded-full bg-white">
-                <div className="grid size-full place-items-center rounded-full bg-zinc-200">
-                    <Lock className="size-3 text-[#71717a]" />
+        <div className="relative pl-11 medium:pl-16">
+            <div className="absolute left-4.5 top-3 medium:left-6 grid size-6 -translate-x-1/2 place-items-center rounded-full bg-card">
+                <div className="grid size-full place-items-center rounded-full bg-page">
+                    <Lock className="size-3 text-muted" aria-hidden="true" />
                 </div>
             </div>
-            <div className="space-y-2 rounded-lg border border-dashed border-zinc-400 bg-zinc-100 p-4">
+            <div className="space-y-2 rounded-xl border border-dashed border-faint bg-card p-4">
                 {Array.from({ length: Math.min(count, 3) }).map((_, i) => (
-                    <div key={i} className="h-3 rounded-full bg-zinc-200" style={{ width: `${80 - i * 18}%` }} />
+                    <div key={i} className="h-3 rounded-full bg-page" style={{ width: `${80 - i * 18}%` }} />
                 ))}
-                <p className="flex items-center gap-1.5 pt-1 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">
-                    <EyeOff className="size-3" /> {count} hidden {count === 1 ? "entry" : "entries"} · {label}
+                <p className="micro flex items-center gap-1.5 pt-1">
+                    <EyeOff className="size-3" aria-hidden="true" /> {count} hidden {count === 1 ? "entry" : "entries"} · {label}
                 </p>
             </div>
         </div>

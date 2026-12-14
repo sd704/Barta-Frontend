@@ -5,44 +5,44 @@ import { sidebarData } from "../../mockData/notifications"
 const NotificationSidebar = () => {
     const s = sidebarData;
     return (
-        <aside className="hidden lg:block">
-            <div className="sticky top-24 space-y-8">
+        <aside className="@container">
+            <div className="grid grid-cols-1 items-start gap-8 @2xl:grid-cols-3 large:sticky large:top-24 large:grid-cols-1!">
                 <NotificationSidebarCard title="This week" mono="WK 26 / 26">
-                    <div className="space-y-5">
+                    <div className="flex flex-col gap-4">
                         <NotificationSidebarStat label="New connections" value={s.connectionsThisWeek.length} />
                         <div className="flex -space-x-2">
                             {s.connectionsThisWeek.map((p) => (
-                                <img key={p.handle} src={p.avatar} alt={p.fullName} className="h-8 w-8 rounded-full border-2 border-[#FFFDFA] object-cover" />
+                                <img key={p.handle} src={p.avatar} alt={p.fullName} className="size-8 rounded-full border-2 border-card object-cover" />
                             ))}
                         </div>
-                        <div className="h-px bg-[#DCD7CF]" />
+                        <div className="h-px bg-divider" />
                         <NotificationSidebarStat label="New journey followers" value={s.newJourneyFollowers} />
                         <NotificationSidebarStat label="Unread messages" value={s.unreadMessages} />
                     </div>
                 </NotificationSidebarCard>
 
                 <NotificationSidebarCard title="Most active journey" mono="Live">
-                    <p className="font-serif text-[18px] leading-snug text-[#201914]">{s.mostActiveJourney.title}</p>
-                    <p className="mt-1 text-[13px] text-[#6B6159]">{s.mostActiveJourney.activity}</p>
+                    <p className="font-serif text-lg leading-snug text-ink">{s.mostActiveJourney.title}</p>
+                    <p className="mt-1 text-sm text-muted">{s.mostActiveJourney.activity}</p>
                 </NotificationSidebarCard>
 
                 <NotificationSidebarCard title="Recent mentions" mono={`${s.recentMentions.length}`}>
-                    <ul className="space-y-4">
+                    <ul className="flex flex-col gap-3">
                         {s.recentMentions.map((m, i) => (
                             <li key={i} className="flex items-start gap-3">
-                                <img src={m.from.avatar} alt={m.from.fullName} className="h-8 w-8 rounded-full border border-[#DCD7CF] object-cover" />
+                                <img src={m.from.avatar} alt={m.from.fullName} className="size-8 rounded-full border border-divider object-cover" />
                                 <div className="min-w-0">
-                                    <p className="text-[13.5px] text-[#201914]">
+                                    <p className="text-sm text-ink">
                                         <span className="font-medium">{m.from.fullName}</span>
                                     </p>
-                                    <p className="truncate text-[12.5px] text-[#6B6159]">{m.where}</p>
+                                    <p className="truncate text-sm text-muted">{m.where}</p>
                                 </div>
                             </li>
                         ))}
                     </ul>
                 </NotificationSidebarCard>
 
-                <p className="px-1 font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#6B6159]/80">
+                <p className="micro col-span-full px-1 tracking-widest text-muted/80">
                     — A quiet log. No alerts, no badges.
                 </p>
             </div>

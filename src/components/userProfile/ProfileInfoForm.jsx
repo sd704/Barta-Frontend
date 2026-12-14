@@ -1,26 +1,27 @@
-import { motion } from "motion/react"
 import { useState, useRef } from "react"
 import { useNavigate } from 'react-router-dom'
 import { SquarePen, X, Check, User, Camera, ArrowLeft } from "lucide-react"
-import InputBox from "../common/InputBox"
-import InputTextArea from "./InputTextArea"
-import InputSelect from "./InputSelect"
-import SubmitButton from "../common/SubmitButton"
-import RaisedCard from "../common/RaisedCard"
+import { Field, FieldError, Input, TextArea, Select } from "../common/Field"
+import Button from "../common/Button"
+import IconButton from "../common/IconButton"
+import RaisedPanel from "../common/RaisedPanel"
 import CardStatusDots from "../common/CardStatusDots"
-import MonoErrorText from "../common/MonoErrorText"
 import { useUpdateUserMutation } from "../../redux/api/userApi"
 import imageCompression from "browser-image-compression"
 import useToast from "../../hooks/useToast"
 import useCyclingIndex from "../../hooks/useCyclingIndex"
+import { panelEnter } from "../../utils/animations"
 
 const userOptions = ["firstName", "lastName", "about", "description", "age", "gender", "pfp"]
-const orangeButton = "bg-orange-600 text-zinc-200 hover:bg-orange-500"
 
 // With useWebWorker: true, Compression runs in background thread, it prevents UI freezing.
 const imageOptions = { initialQuality: 0.6, maxWidthOrHeight: 320, useWebWorker: true }
 
 const selectOptions = { "male": "Male", "female": "Female", "other": "Non-binary", "null": "Prefer not to say" }
+const genderOptions = Object.entries(selectOptions).map(([value, label]) => ({ value, label }))
+
+// View mode keeps the old ink text on the flat, disabled fields
+const viewText = "disabled:text-ink"
 
 const ProfileInfoForm = ({ user, isEditAllowed }) => {
     const [updateUser, { isLoading: isSaving }] = useUpdateUserMutation()
@@ -59,7 +60,7 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
                 // readAsDataURL -> the result will be something like: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
                 reader.readAsDataURL(compressedFile)
             }
-        } catch (e) {
+        } catch {
             console.error("Something went wrong!")
         }
     }
@@ -96,7 +97,7 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
             setIsEditing(false)
             const toastProps = { hasPfp: true, pfp: updatedUserData.pfp, text: "Changes saved successfully!" }
             triggerToast(toastProps)
-        } catch (e) {
+        } catch {
             const toastProps = { hasPfp: true, pfp: pfp, text: "Failed to save changes!" }
             triggerToast(toastProps)
             setError("Something went wrong!")
@@ -104,82 +105,84 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
     }
 
     return (
-        <div className="size-full flex items-center justify-center p-4">
+        <>
+            <RaisedPanel {...panelEnter}>
+                <div className="mb-8 flex flex-col items-center">
 
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="w-full max-w-xl">
-
-                <RaisedCard className="px-8 py-10">
-                    <div className="mb-8 flex flex-col items-center relative">
-
-                        {/* Avatar */}
-                        <div className={`overflow-hidden flex h-32 w-32 items-center justify-center rounded-full bg-zinc-300 ${pfp ? "" : "bg-zinc-900 text-zinc-200"}`}
-                            style={{ boxShadow: "8px 8px 16px rgba(0,0,0,0.4), -4px -4px 12px rgba(60,60,60,0.3), inset 1px 1px 2px rgba(255,255,255,0.1)" }}>
+                    {/* Avatar */}
+                    <div className="relative">
+                        <div className={`overflow-hidden flex size-32 items-center justify-center rounded-full shadow-ink ${pfp ? "bg-divider" : "bg-ink text-page"}`}>
                             {pfp && <img className="w-full h-full object-cover" alt="Profile" src={`${pfp}`} />}
                             {!pfp && <User size={60} />}
                         </div>
 
-                        {/* Name and Email */}
-                        {!isEditing && <div className="mt-4 text-xl font-mono tracking-widest">{fname + " " + lname}</div>}
-                        {!isEditing && <div className="text-sm text-zinc-500">{email}</div>}
-
                         {/* Image Upload Button */}
-                        {isEditing && <motion.button
-                            whileTap={{ scale: 0.95 }}
-                            onClick={() => fileInputRef.current?.click()}
-                            className="absolute -bottom-2 right-44 w-10 h-10 rounded-xl flex items-center justify-center bg-orange-600 hover:bg-orange-500 text-zinc-200"
-                            style={{ boxShadow: "4px 4px 8px #CDC7C1, -4px -4px 8px #FBFAF9" }}>
-                            <Camera size={16} />
-                        </motion.button>}
+                        {isEditing && <IconButton icon={Camera} label="Add Image" variant="accent" className="absolute -bottom-2 -right-4"
+                            onClick={() => fileInputRef.current?.click()} />}
                     </div>
 
-                    {/* Hidden input for file Input, Only accept Images */}
-                    {isEditing && <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />}
+                    {/* Name and Email */}
+                    {!isEditing && <div className="mt-4 max-w-full text-center text-xl font-mono tracking-widest wrap-break-word">{fname + " " + lname}</div>}
+                    {!isEditing && <div className="max-w-full truncate text-sm text-muted">{email}</div>}
+                </div>
 
-                    {isEditing && <div className="flex gap-3">
-                        <InputBox label="Firstname" type="text" value={fname} accent={true} onChange={setFName} placeholder="Firstname" />
-                        <InputBox label="Lastname" type="text" value={lname} accent={true} onChange={setLName} placeholder="Lastname" />
+                {/* Hidden input for file Input, Only accept Images */}
+                {isEditing && <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />}
+
+                <div className="flex flex-col gap-4">
+                    {isEditing && <div className="grid gap-4 medium:grid-cols-2">
+                        <Field label="Firstname" htmlFor="profile-first-name">
+                            <Input id="profile-first-name" type="text" value={fname} onChange={(e) => setFName(e.target.value)} placeholder="Firstname" />
+                        </Field>
+                        <Field label="Lastname" htmlFor="profile-last-name">
+                            <Input id="profile-last-name" type="text" value={lname} onChange={(e) => setLName(e.target.value)} placeholder="Lastname" />
+                        </Field>
                     </div>}
 
                     {/* LoggedIn user can see this even if about is empty */}
-                    {(about || isEditAllowed) && <InputBox readOnly={!isEditing} disabled={!isEditing} label="About" type="text" value={about} accent={isEditing} onChange={setAbout} placeholder="A short tagline..." />}
-                    {(desc || isEditAllowed) && <InputTextArea readOnly={!isEditing} disabled={!isEditing} label="Description" value={desc} accent={isEditing} rows="3" onChange={setDesc} placeholder="Tell us more about yourself..." />}
+                    {(about || isEditAllowed) && <Field label="About" htmlFor="profile-about">
+                        <Input id="profile-about" inset={isEditing} readOnly={!isEditing} disabled={!isEditing} className={viewText} type="text" value={about}
+                            onChange={(e) => setAbout(e.target.value)} placeholder="A short tagline..." />
+                    </Field>}
+                    {(desc || isEditAllowed) && <Field label="Description" htmlFor="profile-description">
+                        <TextArea id="profile-description" inset={isEditing} readOnly={!isEditing} disabled={!isEditing} className={viewText} rows={3} value={desc}
+                            onChange={(e) => setDesc(e.target.value)} placeholder="Tell us more about yourself..." />
+                    </Field>}
 
-                    {!isEditing && (age || gender) && <InputBox
-                        readOnly
-                        disabled
-                        label={age && gender ? "Age, Gender" : (age ? "Age" : "Gender")}
-                        type="text"
-                        value={age && gender ? `${age}, ${selectOptions[gender]}` : age || selectOptions[gender]}
-                        placeholder=""
-                        onChange={() => { }}
-                    />}
+                    {!isEditing && (age || gender) && <Field label={age && gender ? "Age, Gender" : (age ? "Age" : "Gender")} htmlFor="profile-age-gender">
+                        <Input id="profile-age-gender" inset={false} readOnly disabled className={viewText} type="text"
+                            value={age && gender ? `${age}, ${selectOptions[gender]}` : age || selectOptions[gender]} />
+                    </Field>}
 
-                    {isEditing && <div className="flex gap-3">
-                        <InputBox label="Age" type="number" value={age} accent={true} onChange={setAge} placeholder="Age" />
-                        <InputSelect label="Gender" value={gender ? gender : "null"} options={selectOptions} accent={true} onChange={setGender} />
+                    {isEditing && <div className="grid gap-4 medium:grid-cols-2">
+                        <Field label="Age" htmlFor="profile-age">
+                            <Input id="profile-age" type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" />
+                        </Field>
+                        <Field label="Gender" htmlFor="profile-gender">
+                            <Select id="profile-gender" value={gender ? gender : "null"} options={genderOptions} onChange={(e) => setGender(e.target.value)} />
+                        </Field>
                     </div>}
 
-                    <MonoErrorText message={errorMsg} />
+                    {errorMsg && <FieldError>{errorMsg}</FieldError>}
+                </div>
 
-                    {/* Submit Button */}
-                    {isEditAllowed && <div className="pt-4 flex gap-3">
-                        {!isEditing && <SubmitButton onClick={() => navigate(-1)}><ArrowLeft size={16} />Back</SubmitButton>}
-                        {!isEditing && <SubmitButton onClick={() => setIsEditing(true)} style={orangeButton}><SquarePen size={16} />EDIT</SubmitButton>}
-                        {isEditing && <SubmitButton onClick={handleRefresh}><X size={16} />CANCEL</SubmitButton>}
-                        {isEditing && <SubmitButton onClick={handleSave} style={orangeButton} disabled={isSaving}><Check size={16} />SAVE</SubmitButton>}
-                    </div>}
+                {/* Submit Button */}
+                {isEditAllowed && <div className="mt-8 flex gap-3">
+                    {!isEditing && <Button full icon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>}
+                    {!isEditing && <Button full variant="accent" icon={SquarePen} className="shadow-ink" onClick={() => setIsEditing(true)}>Edit</Button>}
+                    {isEditing && <Button full icon={X} onClick={handleRefresh}>Cancel</Button>}
+                    {isEditing && <Button full variant="accent" icon={Check} className="shadow-ink" onClick={handleSave} disabled={isSaving}>Save</Button>}
+                </div>}
 
-                    {!isEditAllowed && <div className="pt-4 flex gap-3">
-                        <SubmitButton onClick={() => navigate(-1)}><ArrowLeft size={16} />Back</SubmitButton>
-                    </div>}
+                {!isEditAllowed && <div className="mt-8 flex gap-3">
+                    <Button full icon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button>
+                </div>}
 
+                <CardStatusDots active={index} />
+            </RaisedPanel>
 
-                    <CardStatusDots active={index} />
-                </RaisedCard>
-
-            </motion.div>
             {ToastComponent}
-        </div >
+        </>
     )
 }
 

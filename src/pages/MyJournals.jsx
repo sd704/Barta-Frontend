@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { NotebookPen, Search } from "lucide-react";
 import { demoJourneys } from "../mockData/journals";
 import { useEditedJournals } from "../hooks/useEditedJournal";
 import PageShell from "../components/common/PageShell";
@@ -8,6 +9,7 @@ import EmptyState from "../components/common/EmptyState";
 import CreateJournalButton from "../components/myJournals/CreateJournalButton";
 import JournalControls from "../components/myJournals/JournalControls";
 import MyJournalsFooter from "../components/myJournals/MyJournalsFooter";
+import PinJournalDialog from "../components/myJournals/PinJournalDialog";
 
 // sort: "updated" | "alpha" | "created" | "manual"
 
@@ -16,6 +18,7 @@ const MyJournals = () => {
     const [filter, setFilter] = useState("all");
     const [sort, setSort] = useState("updated");
     const [query, setQuery] = useState("");
+    const [pinTarget, setPinTarget] = useState(null);
 
     const visible = useMemo(() => {
         let list = [...journeys];
@@ -39,15 +42,19 @@ const MyJournals = () => {
     const summary = `${journeys.length} journeys · ${journeys.reduce((n, j) => n + j.entryCount, 0)} entries logged · ${journeys.filter((j) => j.status === "active").length} currently active.`;
 
     return (
-        <PageShell footer={<MyJournalsFooter />}>
-            <PageHeader title="Journal" subtitle={summary} action={<CreateJournalButton />} />
+        <PageShell width="unit-2" footer={<MyJournalsFooter />}>
+            <PageHeader title="Journal" caption={summary} action={<CreateJournalButton />} />
 
             <JournalControls query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} sort={sort} onSort={setSort} />
 
             {visible.length > 0
-                ? <JournalGrid journeys={visible} />
-                : <EmptyState className="mx-auto max-w-md py-64" title="Start your first journey"
-                    message="A journey is a long-form thread of entries — building something, learning something, becoming something. Begin when you're ready." />}
+                ? <JournalGrid journeys={visible} onPin={setPinTarget} />
+                : journeys.length > 0
+                    ? <EmptyState icon={Search} title="Nothing matches" message="Try another search or filter." />
+                    : <EmptyState icon={NotebookPen} title="Start your first journey"
+                        message="A journey is a long-form thread of entries — building something, learning something, becoming something. Begin when you're ready." />}
+
+            <PinJournalDialog journey={pinTarget} onClose={() => setPinTarget(null)} />
         </PageShell>
     );
 }

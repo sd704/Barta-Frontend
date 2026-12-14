@@ -5,11 +5,11 @@ import ProfileHeaderButton from '../userProfile/ProfileHeaderButton'
 const ConnectionProfileActions = ({ statusText, isAccent, statusDisabled, onStatus, onMessage, onInfo }) => {
     return (
         <>
-            <ProfileHeaderButton variant={isAccent ? 'accent' : 'default'} disabled={statusDisabled} onClickAction={onStatus}>
+            <ProfileHeaderButton variant={isAccent ? 'accent' : 'raised'} disabled={statusDisabled} onClickAction={onStatus}>
                 {statusText}
             </ProfileHeaderButton>
-            <ProfileHeaderButton variant='default' onClickAction={onMessage}><MessageCircle size={18} /></ProfileHeaderButton>
-            <ProfileHeaderButton variant='default' onClickAction={onInfo}><Info size={18} /></ProfileHeaderButton>
+            <ProfileHeaderButton icon={MessageCircle} label="Message" onClickAction={onMessage} />
+            <ProfileHeaderButton icon={Info} label="Profile Info" onClickAction={onInfo} />
         </>
     )
 }

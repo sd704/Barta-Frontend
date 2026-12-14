@@ -1,44 +1,46 @@
+import { lazy } from "react";
 import Nav from "../components/landing/Nav";
 import Footer from "../components/landing/Footer";
 import SectionHero from "../components/landing/SectionHero";
-import SectionProblem from "../components/landing/SectionProblem";
-import SectionJourneys from "../components/landing/SectionJourneys";
-import SectionConnections from "../components/landing/SectionConnections";
-import SectionFollow from "../components/landing/SectionFollow";
-import SectionJournaling from "../components/landing/SectionJournaling";
-import SectionPrivacy from "../components/landing/SectionPrivacy";
-import SectionSpace from "../components/landing/SectionSpace";
-import SectionControlledFeed from "../components/landing/SectionControlledFeed";
-import SectionFeed from "../components/landing/SectionFeed";
-import SectionChat from "../components/landing/SectionChat";
-import SectionMonetization from "../components/landing/SectionMonetization";
-import SectionReplay from "../components/landing/SectionReplay";
-import SectionTestimonials from "../components/landing/SectionTestimonials";
-import SectionFinalCTA from "../components/landing/SectionFinalCTA";
+import LazySection from "../components/landing/LazySection";
 
-// Public landing page at "/". The three CSS variables swap the page's fonts without any global CSS:
-// font-sans = Inter Tight, font-serif = Instrument Serif (headlines), font-mono = JetBrains Mono.
-// The fonts are loaded by the <link> in index.html.
+// Everything below the hero is its own chunk, fetched as the reader scrolls towards it
+const SectionProblem = lazy(() => import("../components/landing/SectionProblem"));
+const SectionJourneys = lazy(() => import("../components/landing/SectionJourneys"));
+const SectionConnections = lazy(() => import("../components/landing/SectionConnections"));
+const SectionFollow = lazy(() => import("../components/landing/SectionFollow"));
+const SectionJournaling = lazy(() => import("../components/landing/SectionJournaling"));
+const SectionPrivacy = lazy(() => import("../components/landing/SectionPrivacy"));
+const SectionSpace = lazy(() => import("../components/landing/SectionSpace"));
+const SectionControlledFeed = lazy(() => import("../components/landing/SectionControlledFeed"));
+const SectionFeed = lazy(() => import("../components/landing/SectionFeed"));
+const SectionChat = lazy(() => import("../components/landing/SectionChat"));
+const SectionMonetization = lazy(() => import("../components/landing/SectionMonetization"));
+const SectionReplay = lazy(() => import("../components/landing/SectionReplay"));
+const SectionTestimonials = lazy(() => import("../components/landing/SectionTestimonials"));
+const SectionFinalCTA = lazy(() => import("../components/landing/SectionFinalCTA"));
+
+// Public landing page at "/", on the app's grid canvas
 const Landing = () => {
     return (
-        <div className="bg-[#faf8f4] font-sans text-[#0e0e10] antialiased selection:bg-orange-600 selection:text-white [--font-mono:'JetBrains_Mono',ui-monospace,monospace] [--font-sans:'Inter_Tight',ui-sans-serif,system-ui,sans-serif] [--font-serif:'Instrument_Serif',ui-serif,Georgia,serif]">
+        <div className="canvas-grid overflow-x-clip font-sans text-ink antialiased selection:bg-accent selection:text-on-ink">
             <Nav />
             <main>
                 <SectionHero />
-                <SectionProblem />
-                <SectionJourneys />
-                <SectionConnections />
-                <SectionFollow />
-                <SectionJournaling />
-                <SectionPrivacy />
-                <SectionSpace />
-                <SectionControlledFeed />
-                <SectionFeed />
-                <SectionChat />
-                <SectionMonetization />
-                <SectionReplay />
-                <SectionTestimonials />
-                <SectionFinalCTA />
+                <LazySection><SectionProblem /></LazySection>
+                <LazySection id="journeys"><SectionJourneys /></LazySection>
+                <LazySection><SectionConnections /></LazySection>
+                <LazySection id="stories"><SectionFollow /></LazySection>
+                <LazySection><SectionJournaling /></LazySection>
+                <LazySection id="privacy"><SectionPrivacy /></LazySection>
+                <LazySection><SectionSpace /></LazySection>
+                <LazySection><SectionControlledFeed /></LazySection>
+                <LazySection><SectionFeed /></LazySection>
+                <LazySection><SectionChat /></LazySection>
+                <LazySection id="pricing"><SectionMonetization /></LazySection>
+                <LazySection><SectionReplay /></LazySection>
+                <LazySection><SectionTestimonials /></LazySection>
+                <LazySection><SectionFinalCTA /></LazySection>
             </main>
             <Footer />
         </div>

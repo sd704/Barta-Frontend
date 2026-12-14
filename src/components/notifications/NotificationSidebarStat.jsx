@@ -5,8 +5,8 @@ const NotificationSidebarStat = ({ label, value }) => {
 
     return (
         <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[13.5px] text-[#6B6159]">{label}</span>
-            <span className="font-serif text-2xl tabular-nums text-[#201914]">{value}</span>
+            <span className="text-sm text-muted">{label}</span>
+            <span className="font-mono text-2xl font-normal tabular-nums text-ink">{value}</span>
         </div>
     )
 }

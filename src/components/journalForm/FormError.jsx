@@ -1,6 +1,8 @@
+import { FieldError } from "../common/Field";
+
 const FormError = ({ message }) => {
     if (!message) return null;
-    return <p role="alert" className="text-sm text-[#ef4444]">{message}</p>;
+    return <FieldError>{message}</FieldError>;
 }
 
 export default FormError;

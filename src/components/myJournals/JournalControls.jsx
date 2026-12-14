@@ -1,5 +1,5 @@
-import SearchInput from "../common/SearchInput";
-import TabBar from "../common/TabBar";
+import SearchField from "../common/SearchField";
+import Segmented from "../common/Segmented";
 import SortSelect from "../common/SortSelect";
 import { STATUS_FILTERS } from "../../utils/journalMeta";
 
@@ -10,13 +10,15 @@ const SORTS = [
     { value: "manual", label: "Manual order" },
 ];
 
-// Search, status filter and sort for the user's own journals
+// Search, status filter and sort for the user's own journals; search takes its own row when the column is narrow
 const JournalControls = ({ query, onQuery, filter, onFilter, sort, onSort }) => {
     return (
-        <div className="mb-8 grid grid-cols-1 lg:grid-cols-[1fr_auto_auto] gap-3 items-center">
-            <SearchInput value={query} onChange={onQuery} placeholder="Search journeys, tags, categories…" />
-            <TabBar options={STATUS_FILTERS} value={filter} onChange={onFilter} label="Filter by status" className="flex h-[39px] overflow-x-auto" />
-            <SortSelect options={SORTS} value={sort} onChange={onSort} />
+        <div className="@container mb-8">
+            <div className="flex flex-wrap items-center gap-3">
+                <SearchField value={query} onChange={onQuery} placeholder="Search journeys, tags, categories…" label="Search journeys" className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1" />
+                <Segmented options={STATUS_FILTERS} value={filter} onChange={onFilter} label="Filter by status" className="min-w-0" />
+                <SortSelect options={SORTS} value={sort} onChange={onSort} className="max-w-full [&_select]:min-w-0" />
+            </div>
         </div>
     );
 }

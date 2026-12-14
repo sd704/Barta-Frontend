@@ -1,35 +1,29 @@
 import { Share2 } from "lucide-react";
+import Button from "../common/Button";
 import JournalStat from "./JournalStat";
 
 // Dark card at the bottom of the page: title, stats and share buttons
 const ShareCard = ({ journey, authorName, showProgress }) => {
     return (
-        <section className="mb-24">
-            <div className="rounded-[10px] bg-[#18181b] text-[#f4f3f0] p-8 sm:p-12 overflow-hidden relative">
-                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-8 items-end">
-                    <div>
-                        <h3 className="text-2xl sm:text-3xl font-medium tracking-tight">{journey.title}</h3>
-                        <p className="mt-2 text-[#f4f3f0]/70 text-sm max-w-md">
-                            By {authorName} · {journey.durationDays} days{showProgress ? ` · ${journey.progress}% complete` : ""}
-                        </p>
+        <section className="relative mt-16 overflow-hidden rounded-2xl bg-ink p-8 text-on-ink medium:p-12">
+            <div className="flex flex-col gap-8 medium:flex-row medium:items-end medium:justify-between">
+                <div className="min-w-0">
+                    <h3 className="text-2xl medium:text-3xl font-medium tracking-tight break-words">{journey.title}</h3>
+                    <p className="mt-2 max-w-md text-sm text-on-ink/70">
+                        By {authorName} · {journey.durationDays} days{showProgress ? ` · ${journey.progress}% complete` : ""}
+                    </p>
 
-                        <div className="mt-6 flex flex-wrap items-center gap-6">
-                            <JournalStat dark label="Days" value={journey.durationDays.toString()} />
-                            <JournalStat dark label="Entries" value={journey.entryCount.toString()} />
-                            <JournalStat dark label="Milestones" value={journey.milestoneCount.toString()} />
-                            <JournalStat dark label="Followers" value={journey.followers.toLocaleString()} />
-                        </div>
+                    <div className="mt-6 flex flex-wrap items-center gap-6">
+                        <JournalStat dark label="Days" value={journey.durationDays.toString()} />
+                        <JournalStat dark label="Entries" value={journey.entryCount.toString()} />
+                        <JournalStat dark label="Milestones" value={journey.milestoneCount.toString()} />
+                        <JournalStat dark label="Followers" value={journey.followers.toLocaleString()} />
                     </div>
+                </div>
 
-                    <div className="flex flex-col gap-2">
-                        <button type="button" className="inline-flex items-center gap-2 rounded-sm bg-[#ff5c35] py-2 pl-2 pr-3 text-white hover:opacity-95 transition-opacity">
-                            <Share2 className="size-4" strokeWidth={2.25} />
-                            <span className="text-sm font-medium">Share to feed</span>
-                        </button>
-                        <button type="button" className="inline-flex items-center gap-2 rounded-sm bg-[#f4f3f0]/10 ring-1 ring-[#f4f3f0]/20 py-2 pl-2 pr-3 text-[#f4f3f0] hover:bg-[#f4f3f0]/15 transition-colors">
-                            <span className="text-sm font-medium">Create social post</span>
-                        </button>
-                    </div>
+                <div className="flex shrink-0 flex-col gap-3">
+                    <Button variant="accent" icon={Share2} className="shadow-ink">Share to feed</Button>
+                    <Button variant="ghost" className="bg-on-ink/10 text-on-ink shadow-ink hover:bg-on-ink/15 hover:text-on-ink">Create social post</Button>
                 </div>
             </div>
         </section>

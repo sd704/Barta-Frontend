@@ -1,10 +1,12 @@
-// Small mono tag chips
-const TagList = ({ tags, className = "" }) => {
+import cn from "../../utils/cn";
+
+// Small mono tag pills
+const TagList = ({ tags, className }) => {
     if (!tags?.length) return null;
     return (
-        <div className={`flex flex-wrap gap-1.5 ${className}`}>
+        <div className={cn("flex flex-wrap gap-2", className)}>
             {tags.map(t => (
-                <span key={t} className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase rounded-sm bg-zinc-100 px-2 py-1 text-[#18181b]/70">{t}</span>
+                <span key={t} className="micro rounded-full bg-card px-3 py-1 text-ink-2">{t}</span>
             ))}
         </div>
     );

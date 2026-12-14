@@ -4,9 +4,9 @@ const UserAndAction = ({ p, action }) => {
     // Kavi Rao replied to your reply on “A small room, a long winter”.
 
     return (
-        <p className="text-[15px] leading-relaxed">
-            <span className="font-medium text-zinc-900">{p.fullName}</span>{" "}
-            <span className="text-zinc-700">{action}</span>
+        <p className="text-base leading-relaxed">
+            <span className="font-medium text-ink group-data-unread:text-accent">{p.fullName}</span>{" "}
+            <span className="text-ink-2">{action}</span>
         </p>
     )
 }

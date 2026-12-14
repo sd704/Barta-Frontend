@@ -1,10 +1,10 @@
 import Field from "./Field";
-import { fieldCls } from "../../utils/journalMeta";
+import { Input } from "../common/Field";
 
 const TextField = ({ label, value, onChange, placeholder, required = false }) => {
     return (
         <Field label={label}>
-            <input required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={fieldCls} />
+            <Input required={required} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
         </Field>
     );
 }

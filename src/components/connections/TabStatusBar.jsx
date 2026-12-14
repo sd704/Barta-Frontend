@@ -3,8 +3,8 @@ import IndicatorDots from "../common/IndicatorDots"
 // "<TAB> · n results" with a dot per tab, the active tab's dot lit
 const TabStatusBar = ({ label, resultCount, tabCount, activeIndex }) => {
     return (
-        <div className="rounded-xl py-2.5 mb-4 flex items-center justify-between">
-            <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span className="font-mono text-xs uppercase tracking-widest text-muted">
                 {label} · {resultCount} results
             </span>
             <IndicatorDots count={tabCount} active={activeIndex} />

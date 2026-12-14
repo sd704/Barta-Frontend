@@ -3,6 +3,7 @@ import { motion } from "motion/react"
 import TactileButton from "./TactileButton"
 import { CONNECTION_ACTIONS, CONNECTION_TABS } from "../../utils/connectionConfig"
 import { User } from "lucide-react"
+import cn from "../../utils/cn"
 
 const UserCard = ({ activeTab, userObj, connectionActions }) => {
     const navigate = useNavigate()
@@ -21,32 +22,29 @@ const UserCard = ({ activeTab, userObj, connectionActions }) => {
             whileTap={{ scale: 0.98 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="bg-zinc-200 rounded-2xl p-5 flex items-center gap-4 group"
-            style={{ boxShadow: "6px 6px 12px #b8b8b8, -6px -6px 12px #f5f5f5" }}
+            className="group flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-page p-5 shadow-raised-sm"
             onClick={() => { navigate('/people/' + id) }}
         >
-            <div className={`w-14 h-14 rounded-xl flex items-center justify-center overflow-hidden shrink-0 ${pfp ? "" : "text-orange-600"}`}
-                style={{ boxShadow: "inset 3px 3px 6px #b8b8b8, inset -3px -3px 6px #f5f5f5" }}
-            >
-                {pfp && <img src={pfp} alt={fullName} className="w-full h-full object-cover" />}
-                {!pfp && <User />}
-
+            <div className={cn("flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full shadow-inset", !pfp && "text-accent")}>
+                {pfp && <img src={pfp} alt={fullName} className="size-full object-cover" />}
+                {!pfp && <User aria-hidden="true" />}
             </div>
 
-            <div className="flex-1 min-w-0">
-                <h3 className="font-mono font-bold text-zinc-900 group-hover:text-orange-600 text-sm truncate">{fullName}</h3>
-                <p className="text-zinc-500 text-xs font-mono">{handle}</p>
-                {about && <p className="text-zinc-500 text-xs font-mono mt-1 line-clamp-1">{about}</p>}
+            {/* Below about 8rem for the name, the actions wrap under it */}
+            <div className="min-w-0 flex-1 basis-32">
+                <h3 className="truncate font-mono text-sm font-bold text-ink group-hover:text-accent">{fullName}</h3>
+                <p className="truncate font-mono text-xs text-muted">{handle}</p>
+                {about && <p className="mt-1 line-clamp-1 font-mono text-xs text-muted">{about}</p>}
             </div>
 
-            <div className="flex gap-2 shrink-0">
+            <div className="ml-auto flex shrink-0 gap-2">
                 <>
                     {CONNECTION_TABS[activeTab].actions.map(a => {
                         const action = CONNECTION_ACTIONS[a]
                         return <TactileButton
                             key={a}
                             label={action.label}
-                            icon={<action.icon size={16} />}
+                            icon={action.icon}
                             variant={action.variant}
                             disabled={isLoading(id)}
                             onClick={(e) => sendRequest(e, userObj, action)}

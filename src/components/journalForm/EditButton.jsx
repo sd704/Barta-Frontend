@@ -1,22 +1,9 @@
 import { Pencil } from "lucide-react";
+import IconButton from "../common/IconButton";
 
-// round: icon-only circle (entry page), otherwise a labelled "Edit" button (journal page)
-const EditButton = ({ onClick, label = "Edit", round = false }) => {
-    if (round) {
-        return (
-            <button type="button" onClick={onClick} aria-label={label} title={label}
-                className="grid size-9 place-items-center rounded-full bg-zinc-100 border border-zinc-300 hover:border-zinc-500 transition-colors cursor-pointer">
-                <Pencil className="size-4" strokeWidth={2.25} />
-            </button>
-        );
-    }
-    return (
-        <button type="button" onClick={onClick}
-            className="inline-flex items-center gap-2 rounded-sm bg-zinc-100 py-2 pl-2 pr-3 border border-zinc-300 hover:border-zinc-500 transition-colors">
-            <Pencil className="size-4" strokeWidth={2.25} />
-            <span className="text-sm font-medium">{label}</span>
-        </button>
-    );
+// Round icon-only edit button, the twin of the delete button beside it
+const EditButton = ({ onClick, label = "Edit", size = "sm" }) => {
+    return <IconButton icon={Pencil} label={label} variant="plain" size={size} onClick={onClick} />;
 }
 
 export default EditButton;

@@ -1,6 +1,6 @@
 import FieldLabel from "../journalForm/FieldLabel";
-import TabBar from "../common/TabBar";
-import { fieldCls } from "../../utils/journalMeta";
+import Segmented from "../common/Segmented";
+import { Input, Select } from "../common/Field";
 
 const MODES = [{ value: "existing", label: "Existing chapter" }, { value: "new", label: "+ New chapter" }];
 
@@ -14,18 +14,17 @@ const ChapterPicker = ({ chapters, mode, onMode, chapter, onChapter, newChapter,
             <FieldLabel>Chapter</FieldLabel>
             {hasChapters && (
                 <div className="mb-3">
-                    <TabBar options={MODES} value={mode} onChange={onMode} label="Chapter" className="inline-flex flex-wrap" />
+                    <Segmented options={MODES} value={mode} onChange={onMode} label="Chapter" />
                 </div>
             )}
             {mode === "existing" ? (
-                <select value={chapter} onChange={(e) => onChapter(e.target.value)} className={fieldCls}>
-                    {chapters.map((c) => <option key={c.id} value={c.id}>Chapter {c.number} · {c.title}</option>)}
-                </select>
+                <Select value={chapter} onChange={(e) => onChapter(e.target.value)} aria-label="Chapter"
+                    options={chapters.map((c) => ({ value: c.id, label: `Chapter ${c.number} · ${c.title}` }))} />
             ) : (
                 <div className="flex items-center gap-2">
-                    <span className="shrink-0 rounded-sm bg-zinc-200 px-2 py-2.5 border border-zinc-300 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">CH.{nextNum}</span>
-                    <input required value={newChapter} onChange={(e) => onNewChapter(e.target.value)}
-                        placeholder={hasChapters ? "New chapter title" : "No chapters yet — name your first one"} className={fieldCls} />
+                    <span className="micro grid h-11 shrink-0 place-items-center rounded-full bg-card px-4 text-ink-2">CH.{nextNum}</span>
+                    <Input required value={newChapter} onChange={(e) => onNewChapter(e.target.value)} aria-label="New chapter title" className="min-w-0"
+                        placeholder={hasChapters ? "New chapter title" : "No chapters yet — name your first one"} />
                 </div>
             )}
         </div>

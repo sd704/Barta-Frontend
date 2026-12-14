@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import { useGetLoggedInUserQuery } from "../redux/api/userApi"
 import SideNavbar from "../components/layout/SideNavbar"
@@ -5,38 +6,46 @@ import ProtectedRoute from "../components/layout/ProtectedRoute"
 import PublicRoute from "../components/layout/PublicRoute"
 import FeedTabRedirect from "../components/layout/FeedTabRedirect"
 import AppLoadingScreen from "../components/layout/AppLoadingScreen"
-import Auth from "./Auth"
-import Messages from "./Messages"
-import Chat from "./Chat"
-import Notifications from "./Notifications"
-import Connections from "./Connections"
-import ConnectionProfile from "./ConnectionProfile"
-import ConnectionProfileInfo from "./ConnectionProfileInfo"
-import Profile from "./Profile"
-import ProfileInfo from "./ProfileInfo"
-import Logout from "./Logout"
-import NotFound from "./NotFound"
-import Landing from "./Landing"
-import MyJournals from "./MyJournals"
-import JournalOverview from "./JournalOverview"
-import JournalEntry from "./JournalEntry"
-import Library from "./Library"
-import Feed from "./Feed"
-import NewJournal from "./NewJournal"
-import NewEntry from "./NewEntry"
-import DeleteConfirmation from "./DeleteConfirmation"
-import JournalSubscribe from "./JournalSubscribe"
+
+// Each page is its own chunk. The router fetches it before switching, so the current page stays on screen meanwhile.
+const PAGES = {
+  Landing: () => import("./Landing"),
+  Auth: () => import("./Auth"),
+  Feed: () => import("./Feed"),
+  Library: () => import("./Library"),
+  MyJournals: () => import("./MyJournals"),
+  NewJournal: () => import("./NewJournal"),
+  DeleteConfirmation: () => import("./DeleteConfirmation"),
+  JournalOverview: () => import("./JournalOverview"),
+  NewEntry: () => import("./NewEntry"),
+  JournalSubscribe: () => import("./JournalSubscribe"),
+  JournalEntry: () => import("./JournalEntry"),
+  Messages: () => import("./Messages"),
+  Chat: () => import("./Chat"),
+  Notifications: () => import("./Notifications"),
+  Connections: () => import("./Connections"),
+  ConnectionProfile: () => import("./ConnectionProfile"),
+  ConnectionProfileInfo: () => import("./ConnectionProfileInfo"),
+  Profile: () => import("./Profile"),
+  ProfileInfo: () => import("./ProfileInfo"),
+  Logout: () => import("./Logout"),
+  NotFound: () => import("./NotFound"),
+}
+
+const page = (name) => ({ lazy: async () => ({ Component: (await PAGES[name]()).default }) })
 
 const appRouter = createBrowserRouter([
   {
     // Logged-out visitors only: logged-in users are sent on to the app
     element: <PublicRoute />,
+    hydrateFallbackElement: <AppLoadingScreen />,
     children: [
-      { index: true, element: <Landing /> }, // /
-      { path: "auth", element: <Auth /> } // /auth#login, /auth#signup
+      { index: true, ...page("Landing") }, // /
+      { path: "auth", ...page("Auth") } // /auth#login, /auth#signup
     ],
   }, {
     element: <ProtectedRoute />,
+    hydrateFallbackElement: <AppLoadingScreen />,
     children: [
       {
         element: <SideNavbar />,
@@ -44,45 +53,45 @@ const appRouter = createBrowserRouter([
           {
             path: "feed",
             children: [
-              { index: true, element: <Feed /> }, //feed#myfeed, feed#discover
+              { index: true, ...page("Feed") }, //feed#myfeed, feed#discover
               { path: ":tab", element: <FeedTabRedirect /> } //old links: feed/discover -> feed#discover
             ]
           },
-          { path: "library", element: <Library /> }, //library
+          { path: "library", ...page("Library") }, //library
           {
             path: "journal",
             children: [
-              { index: true, element: <MyJournals /> }, //journal
-              { path: "new", element: <NewJournal /> }, //journal/new
-              { path: "deleted", element: <DeleteConfirmation /> }, //journal/deleted (after deleting a journal or an entry)
+              { index: true, ...page("MyJournals") }, //journal
+              { path: "new", ...page("NewJournal") }, //journal/new
+              { path: "deleted", ...page("DeleteConfirmation") }, //journal/deleted (after deleting a journal or an entry)
               {
                 path: ":jid",
                 children: [
-                  { index: true, element: <JournalOverview /> }, //journal/123
-                  { path: "new-entry", element: <NewEntry /> }, //journal/123/new-entry
-                  { path: "subscribe", element: <JournalSubscribe /> }, //journal/123/subscribe
-                  { path: "entry/:eid", element: <JournalEntry /> } //journal/123/entry/6853
+                  { index: true, ...page("JournalOverview") }, //journal/123
+                  { path: "new-entry", ...page("NewEntry") }, //journal/123/new-entry
+                  { path: "subscribe", ...page("JournalSubscribe") }, //journal/123/subscribe
+                  { path: "entry/:eid", ...page("JournalEntry") } //journal/123/entry/6853
                 ]
               }
             ]
           },
           {
             path: "messages",
-            element: <Messages />, //messages
+            ...page("Messages"), //messages
             children: [
-              { path: ":uid", element: <Chat /> } //messages/john.doe
+              { path: ":uid", ...page("Chat") } //messages/john.doe
             ]
           },
-          { path: "notification", element: <Notifications /> },
+          { path: "notification", ...page("Notifications") },
           {
             path: "people",
             children: [
-              { index: true, element: <Connections /> },  //connections
+              { index: true, ...page("Connections") },  //connections
               {
                 path: ":uid",
                 children: [
-                  { index: true, element: <ConnectionProfile /> },  //connections/john.doe
-                  { path: "info", element: <ConnectionProfileInfo /> } //connections/john.doe/info
+                  { index: true, ...page("ConnectionProfile") },  //connections/john.doe
+                  { path: "info", ...page("ConnectionProfileInfo") } //connections/john.doe/info
                 ]
               }
             ]
@@ -90,20 +99,29 @@ const appRouter = createBrowserRouter([
           {
             path: "profile",
             children: [
-              { index: true, element: <Profile /> },  //profile
-              { path: "info", element: <ProfileInfo /> } //profile/info
+              { index: true, ...page("Profile") },  //profile
+              { path: "info", ...page("ProfileInfo") } //profile/info
             ]
           },
-          { path: "logout", element: <Logout /> },
-          { path: "*", element: <NotFound /> }
+          { path: "logout", ...page("Logout") },
+          { path: "*", ...page("NotFound") }
         ]
       }
     ]
   }
 ])
 
+// Once the first page is up, fetch the other pages in the background so later navigation doesn't wait on the network
+const prefetchPages = () => {
+  const run = () => Object.values(PAGES).forEach((load) => load().catch(() => {}))
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 3000 })
+  else setTimeout(run, 1500)
+}
+
 const Body = () => {
   const { isLoading } = useGetLoggedInUserQuery()
+
+  useEffect(() => { if (!isLoading) prefetchPages() }, [isLoading])
 
   // Preventing Auth hydration race condition
   if (isLoading) return <AppLoadingScreen />

@@ -1,26 +1,45 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import Button from "../common/Button";
+import RaisedPanel from "../common/RaisedPanel";
+import CornerDots from "../common/CornerDots";
+import cn from "../../utils/cn";
 
-// Landing palette (inline everywhere): paper #faf8f4, surface #fff, ink #0e0e10, muted ink #5a5a60,
-// hairline #e7e3da, secondary #f1ece2, accent = Tailwind orange-600 (#ea580c, same as the app), moss #3f5a3a
-// Fonts come from the three CSS variables set on the page root in pages/Landing.jsx:
-//   font-sans = Inter Tight, font-serif = Instrument Serif (display), font-mono = JetBrains Mono
+// The landing uses the app's named colours (canvas-grid page, bg-card paper, divider bands, ink text, accent)
+// and the global fonts: font-sans = Inter Tight, font-serif = Gelasio (headlines only), font-mono = Inconsolata
 
 export const ease = [0.22, 1, 0.36, 1];
 
 // Big emotional headlines
-export const DISPLAY = "font-serif font-normal tracking-[-0.02em]";
+export const DISPLAY = "font-serif font-normal tracking-tight";
 
-// Subtle dotted paper texture
-export const PAPER_GRAIN = "bg-[radial-gradient(circle_at_1px_1px,rgba(14,14,16,0.045)_1px,transparent_0)] bg-[length:22px_22px]";
+// The page root already paints the app's grid paper; kept for sections that want it on their own surface
+export const PAPER_GRAIN = "canvas-grid";
 
-// Smooth scroll for #anchors (document scroll, no router navigation)
+// Asks the lazy sections (LazySection) at or above the given id to mount
+export const REVEAL_EVENT = "landing:reveal";
+
+// True while the target, or a section above it, is still a lazy placeholder
+const isPending = (id) => {
+    const first = document.querySelector("[data-lazy-section]");
+    const target = document.getElementById(id);
+    return !!first && !!target && !(target.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING);
+};
+
+// Smooth scroll for #anchors (document scroll, no router navigation). Lazy sections up to the target mount
+// first so it doesn't move mid-scroll; on a slow connection it scrolls anyway after 5s
 export const scrollToHash = (e, hash) => {
-    const el = document.getElementById(hash.slice(1));
-    if (!el) return;
+    const id = hash.slice(1);
+    if (!document.getElementById(id)) return;
     e.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.dispatchEvent(new CustomEvent(REVEAL_EVENT, { detail: id }));
+    const giveUp = performance.now() + 5000;
+    const go = () => {
+        if (isPending(id) && performance.now() < giveUp) return requestAnimationFrame(go);
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    go();
 };
 
 const MotionLink = motion.create(Link);
@@ -46,69 +65,70 @@ export const Reveal = ({ children, delay = 0, y = 24, className }) => {
     );
 };
 
-export const LabelMono = ({ children, className = "text-[#5a5a60]" }) => {
-    return <span className={`font-mono text-[11px] uppercase tracking-[0.12em] ${className}`}>{children}</span>;
+// Decorative copy of an app screen: not focusable, not clickable, hidden from screen readers
+export const StaticDemo = ({ className, style, children }) => {
+    return <div inert aria-hidden="true" className={className} style={style}>{children}</div>;
+};
+
+// className replaces the default muted colour (e.g. "text-on-ink/60" on dark panels)
+export const LabelMono = ({ children, className }) => {
+    return <span className={cn("micro", className)}>{children}</span>;
 };
 
 const CHIP_TONES = {
-    default: "bg-[#f1ece2] text-[#0e0e10]",
-    accent: "bg-orange-600/10 text-orange-600",
-    moss: "bg-[#3f5a3a]/10 text-[#3f5a3a]",
+    default: "bg-divider text-ink",
+    accent: "bg-accent/10 text-accent",
+    moss: "bg-success/10 text-success",
 };
 
+// Rounded-full micro tag
 export const Chip = ({ children, tone = "default" }) => {
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium font-mono ${CHIP_TONES[tone]}`}>
+        <span className={cn("micro inline-flex items-center gap-1.5 rounded-full px-3 py-1", CHIP_TONES[tone])}>
             {children}
         </span>
     );
 };
 
-// App-window chrome with the hardware-style corner screws
-export const WindowFrame = ({ title, children, className = "" }) => {
+// App window: the raised panel with its corner dots, optional title bar
+export const WindowFrame = ({ title, children, className }) => {
     return (
-        <div className={`relative overflow-hidden rounded-2xl border border-[#e7e3da] bg-white shadow-[0_30px_80px_-30px_rgba(14,14,16,0.18),0_2px_0_rgba(14,14,16,0.03)] ${className}`}>
-            <span className="absolute left-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#e7e3da]" />
-            <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#e7e3da]" />
-            <span className="absolute bottom-2.5 left-2.5 h-1.5 w-1.5 rounded-full bg-[#e7e3da]" />
-            <span className="absolute bottom-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-[#e7e3da]" />
-            <div className="flex items-center justify-between border-b border-[#e7e3da] px-5 py-3">
-                <div className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#e7e3da]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#e7e3da]" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#e7e3da]" />
+        <RaisedPanel size="none" dots={false} className={cn("overflow-hidden", className)}>
+            {title && (
+                <div className="border-b border-divider px-12 py-3 text-center">
+                    <LabelMono>{title}</LabelMono>
                 </div>
-                {title && <LabelMono>{title}</LabelMono>}
-                <span className="w-10" />
-            </div>
+            )}
             {children}
-        </div>
+            <CornerDots />
+        </RaisedPanel>
     );
 };
 
-export const PrimaryButton = ({ children, to, className = "" }) => {
+// #anchors scroll smoothly instead of navigating
+const anchorProps = (to) => (to?.startsWith("#") ? { onClick: (e) => scrollToHash(e, to) } : {});
+
+export const PrimaryButton = ({ children, to, className }) => {
     return (
-        <Cta to={to} whileHover={{ y: -1 }} whileTap={{ y: 0 }}
-            className={`group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0e0e10] px-5 py-3 text-sm font-medium text-[#faf8f4] transition-shadow hover:shadow-[0_10px_30px_-10px_rgba(14,14,16,0.45)] ${className}`}>
+        <Button to={to} {...anchorProps(to)} whileHover={{ y: -1 }} className={cn("group", className)}>
             {children}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-        </Cta>
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </Button>
     );
 };
 
-export const GhostButton = ({ children, to, className = "" }) => {
+export const GhostButton = ({ children, to, className }) => {
     return (
-        <Cta to={to} whileHover={{ y: -1 }}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e7e3da] bg-transparent px-5 py-3 text-sm font-medium text-[#0e0e10] transition-colors hover:bg-[#f1ece2] ${className}`}>
+        <Button variant="raised" to={to} {...anchorProps(to)} whileHover={{ y: -1 }} className={className}>
             {children}
-        </Cta>
+        </Button>
     );
 };
 
 export const Logo = ({ className = "" }) => {
     return (
         <div className={`flex items-center gap-2 ${className}`}>
-            <img src="/icon.svg" alt="Barta Icon" className="h-7 w-7" />
+            <img src="/icon.svg" alt="Barta Icon" className="size-8" />
             <span className="text-lg font-semibold tracking-tight">Barta</span>
         </div>
     );

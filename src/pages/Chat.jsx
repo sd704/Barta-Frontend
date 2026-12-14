@@ -94,7 +94,7 @@ const Chat = () => {
             />
 
             <MessagesViewport>
-                {loading ? <LoadingDots />
+                {loading ? <div className="grid flex-1 place-items-center"><LoadingDots /></div>
                     : userNotFound ? <ChatUserNotFound />
                         : hasHistory ? <MessageThread timeLine={timeLine} loggedInUserId={loggedInUserId} typingName={typingName} endRef={messagesEndRef} />
                             : <EmptyChat prompt={connectPrompt} />}

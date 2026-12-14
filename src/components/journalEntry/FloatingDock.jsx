@@ -1,10 +1,13 @@
 import { Heart, Bookmark, Share2, MessageCircle } from "lucide-react";
+import cn from "../../utils/cn";
 
-const FloatingDockButton = ({ Icon, children, active, onClick, activeColor, label }) => {
+// hoverColor: the icon and its count take this colour on hover, same as the Feed article's actions
+const FloatingDockButton = ({ Icon, children, active, onClick, activeColor, hoverColor, label }) => {
     return (
-        <button type="button" onClick={onClick} aria-label={label} aria-pressed={active}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-zinc-200 transition-colors ${active ? activeColor : "text-[#18181b]/80"}`}>
-            <Icon className="size-4" strokeWidth={2.25} fill={active ? "currentColor" : "none"} />
+        <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
+            className={cn("flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+                active ? activeColor : cn("text-ink/80", hoverColor))}>
+            <Icon className={cn("size-4", active && "fill-current")} strokeWidth={2.25} aria-hidden="true" />
             {children}
         </button>
     );
@@ -13,18 +16,18 @@ const FloatingDockButton = ({ Icon, children, active, onClick, activeColor, labe
 // commentCount comes from the live comment store, onComments scrolls to the discussion
 const FloatingDock = ({ entry, commentCount, onComments, liked, setLiked, saved, setSaved }) => {
     return (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-zinc-100 backdrop-blur shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)] border border-black/8 px-2 py-1.5">
-            <FloatingDockButton label="Like" active={liked} onClick={() => setLiked((v) => !v)} Icon={Heart} activeColor="text-[#ff5c35]">
+        <div className="fixed above-strip left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full border border-divider bg-card px-2 py-1.5 shadow-overlay backdrop-blur">
+            <FloatingDockButton label="Like" active={liked} onClick={() => setLiked((v) => !v)} Icon={Heart} activeColor="text-accent" hoverColor="hover:text-accent">
                 <span className="font-mono text-xs tabular-nums">{entry.likes + (liked ? 1 : 0)}</span>
             </FloatingDockButton>
-            <span className="h-4 w-px bg-black/8" />
-            <FloatingDockButton label="Comments" Icon={MessageCircle} onClick={onComments}>
+            <span className="h-4 w-px bg-divider" />
+            <FloatingDockButton label="Comments" Icon={MessageCircle} onClick={onComments} hoverColor="hover:text-success">
                 <span className="font-mono text-xs tabular-nums">{commentCount ?? entry.comments.length}</span>
             </FloatingDockButton>
-            <span className="h-4 w-px bg-black/8" />
-            <FloatingDockButton label="Save" active={saved} onClick={() => setSaved((v) => !v)} Icon={Bookmark} activeColor="text-[#007aff]" />
-            <span className="h-4 w-px bg-black/8" />
-            <FloatingDockButton label="Share" Icon={Share2} />
+            <span className="h-4 w-px bg-divider" />
+            <FloatingDockButton label="Bookmark" active={saved} onClick={() => setSaved((v) => !v)} Icon={Bookmark} activeColor="text-info" hoverColor="hover:text-info" />
+            <span className="h-4 w-px bg-divider" />
+            <FloatingDockButton label="Share Entry" Icon={Share2} hoverColor="hover:text-ink" />
         </div>
     )
 }

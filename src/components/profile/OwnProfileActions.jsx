@@ -5,9 +5,9 @@ import ProfileHeaderButton from '../userProfile/ProfileHeaderButton'
 const OwnProfileActions = ({ onInfo }) => {
     return (
         <>
-            <ProfileHeaderButton variant='default' onClickAction={onInfo}><Info size={18} /></ProfileHeaderButton>
-            <ProfileHeaderButton variant='default' onClickAction={() => { }}><Settings size={18} /></ProfileHeaderButton>
-            <ProfileHeaderButton variant='default' onClickAction={() => { }}><ExternalLink size={18} /></ProfileHeaderButton>
+            <ProfileHeaderButton icon={Info} label="Profile Info" onClickAction={onInfo} />
+            <ProfileHeaderButton icon={Settings} label="Settings" onClickAction={() => { }} />
+            <ProfileHeaderButton icon={ExternalLink} label="More Options" onClickAction={() => { }} />
         </>
     )
 }

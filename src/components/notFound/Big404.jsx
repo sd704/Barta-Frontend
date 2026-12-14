@@ -1,17 +1,16 @@
-const DIGITS = [["4", "text-[#2d2d2d]"], ["0", "text-orange-600"], ["4", "text-[#2d2d2d]"]]
+const DIGITS = [["4", "text-ink"], ["0", "text-accent"], ["4", "text-ink"]]
 
-// Embossed 404 with a "Page Not Found" tab hanging off the card's bottom edge
+// Embossed 404 with a "Page Not Found" tab hanging off the panel's bottom edge
 const Big404 = () => {
     return (
         <>
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 medium:gap-6">
                 {DIGITS.map(([digit, color], i) => (
-                    <div key={i} className={`font-mono text-[120px] leading-none tracking-tighter ${color} select-none font-bold`}
-                        style={{ textShadow: "4px 4px 8px rgba(0,0,0,0.2), -2px -2px 6px rgba(255,255,255,0.9)" }}>{digit}</div>
+                    <div key={i} className={`select-none font-mono text-[length:clamp(4.5rem,min(22vw,28dvh),8rem)] font-bold leading-none tracking-tighter text-shadow-emboss ${color}`}>{digit}</div>
                 ))}
             </div>
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-zinc-200 px-6 py-2 rounded-xl shadow-[6px_6px_12px_#c5c5c5,-6px_-6px_12px_#ffffff]">
-                <span className="font-mono text-xs text-[#666] uppercase">Page Not Found</span>
+            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-page px-6 py-2 shadow-raised">
+                <span className="font-mono text-xs uppercase text-muted">Page Not Found</span>
             </div>
         </>
     )

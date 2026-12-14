@@ -1,0 +1,51 @@
+@theme {
+    --animate-notif-enter: notif-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    --animate-notif-pulse: notif-pulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    --animate-heart-pulse: heart-pulse 1.4s ease-in-out infinite;
+
+    @keyframes heart-pulse {
+
+        0%,
+        30%,
+        100% {
+            transform: scale(1);
+        }
+
+        15% {
+            transform: scale(1.18);
+        }
+    }
+
+    @keyframes notif-enter {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes notif-pulse {
+        0% {
+            transform: scale(1);
+            opacity: 0.6;
+        }
+
+        100% {
+            transform: scale(2.4);
+            opacity: 0;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .animate-notif-enter,
+    .animate-notif-pulse,
+    .animate-heart-pulse {
+        animation: none;
+    }
+}

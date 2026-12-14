@@ -1,18 +1,18 @@
+import SoftCard from "../../common/SoftCard"
 import cn from "../../../utils/cn"
 
+// Unread rows get the active ChatItem look: orange left edge, and names turn orange via group-data-unread
 const NotifRowCard = ({ children, unread, onClick }) => {
     return (
-        <article
+        <SoftCard
+            as="article"
             onClick={onClick}
-            className={cn(
-                "group relative overflow-hidden rounded-2xl border bg-[#FFFDFA] px-5 py-5 transition-all duration-300 sm:px-6",
-                "border-[#DCD7CF] hover:-translate-y-0.5 hover:border-[#201914]/20 hover:shadow-lift",
-                unread && "bg-[#FFFDFA]",
-            )}
+            data-unread={unread || undefined}
+            className={cn("group relative overflow-hidden border-l-2 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift",
+                unread ? "border-accent" : "border-transparent")}
         >
-            {unread && (<span className="absolute left-0 top-0 h-full w-0.75 bg-orange-600" aria-hidden />)}
             {children}
-        </article>
+        </SoftCard>
     )
 }
 

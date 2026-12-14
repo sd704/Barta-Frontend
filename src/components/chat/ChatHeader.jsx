@@ -1,6 +1,7 @@
 import { ArrowLeft, Phone, Video, MoreVertical, User } from "lucide-react"
 import { useNavigate } from 'react-router-dom'
-import NeuIconButton from "../common/NeuIconButton"
+import cn from "../../utils/cn"
+import IconButton from "../common/IconButton"
 import getLastSeenTime from "../../utils/getLastSeenTime"
 
 const ChatHeader = ({ userExists, isUnknown, isConnectionOk, isConnected, isBlocked, fullName, uid, isOnline, lastSeen, avatar, onBack }) => {
@@ -16,14 +17,14 @@ const ChatHeader = ({ userExists, isUnknown, isConnectionOk, isConnected, isBloc
     }
 
     return (
-        <div className="py-4 px-6 sticky top-0 z-10">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3 flex-1">
+        <div className="px-3 py-4 sticky top-0 z-10 @md:px-6 xshort:py-2">
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
 
-                    <NeuIconButton Icon={ArrowLeft} label="Back to messages" onClick={onBack} />
+                    <IconButton icon={ArrowLeft} label="Back To Inbox" onClick={onBack} className="rounded-xl" />
 
                     {/* Avatar and Info */}
-                    {userExists && <div className={`flex items-center gap-3 flex-1 min-w-0 group ${isUnknown ? "" : "cursor-pointer"}`}
+                    {userExists && <div className={cn("flex items-center gap-3 flex-1 min-w-0 group", !isUnknown && "cursor-pointer")}
                         onClick={() => {
                             if (!isUnknown) {
                                 navigate(`/people/${uid}`)
@@ -32,32 +33,29 @@ const ChatHeader = ({ userExists, isUnknown, isConnectionOk, isConnected, isBloc
                         <div className="relative shrink-0">
 
                             {/* Avatar */}
-                            <div className={`w-11 h-11 bg-zinc-200 rounded-full flex items-center justify-center overflow-hidden ${avatar ? "" : "text-orange-600"}`}
-                                style={{ boxShadow: "inset 4px 4px 8px rgba(0,0,0,0.15), inset -3px -3px 6px rgba(255,255,255,0.7)" }}>
-                                {avatar && <img src={avatar} alt={fullName} className="w-full h-full object-cover" />}
-                                {!avatar && <User />}
+                            <div className={cn("size-11 bg-page rounded-full shadow-inset-deep flex items-center justify-center overflow-hidden", !avatar && "text-accent")}>
+                                {avatar && <img src={avatar} alt={fullName} className="size-full object-cover" />}
+                                {!avatar && <User aria-hidden="true" />}
                             </div>
 
                             {/* Online Green Dot */}
-                            {isConnectionOk && isOnline && (<div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full"
-                                style={{ boxShadow: "0 0 8px rgba(34,197,94,0.6), 2px 2px 4px rgba(0,0,0,0.2)" }} />
-                            )}
+                            {isConnectionOk && isOnline && <div className="absolute bottom-0 right-0 size-3 bg-online rounded-full shadow-glow-online" />}
                         </div>
 
                         {/* Info */}
                         <div className="min-w-0">
-                            <h2 className="font-mono font-bold text-sm tracking-wider text-zinc-900 group-hover:text-orange-600 truncate">{fullName}</h2>
-                            <p className="text-xs font-mono text-zinc-500">{getStatus()}</p>
+                            <h2 className="font-mono font-bold text-sm tracking-wider text-ink group-hover:text-accent truncate">{fullName}</h2>
+                            <p className="text-xs font-mono text-muted truncate">{getStatus()}</p>
                         </div>
                     </div>}
 
                 </div>
 
                 {/* Action Buttons */}
-                {userExists && isConnectionOk && <div className="flex items-center gap-2">
-                    <NeuIconButton size="sm" Icon={Phone} label="Voice call" />
-                    <NeuIconButton size="sm" Icon={Video} label="Video call" />
-                    <NeuIconButton size="sm" Icon={MoreVertical} label="More options" />
+                {userExists && isConnectionOk && <div className="flex shrink-0 items-center gap-2">
+                    <IconButton size="sm" icon={Phone} label="Call" className="hidden @md:inline-grid" />
+                    <IconButton size="sm" icon={Video} label="Video Call" className="hidden @md:inline-grid" />
+                    <IconButton size="sm" icon={MoreVertical} label="More Options" />
                 </div>}
             </div>
         </div>

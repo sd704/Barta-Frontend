@@ -107,6 +107,8 @@ export const notifications = [
         group: "Today",
         from: noor,
         journeyTitle: "A Year Without New Books",
+        description:
+            "Twelve months with only the shelves at home, and what re-reading old favourites says about who I've become.",
         cover: BOOKS,
     },
     {
@@ -149,6 +151,8 @@ export const notifications = [
         group: "Yesterday",
         from: june,
         journeyTitle: "Rebuilding a 1962 Vespa",
+        description:
+            "A rusted frame, a borrowed garage and slow weekends learning how an old machine wants to be put back together.",
         cover: VESPA,
     },
     {
@@ -232,8 +236,10 @@ export const notifications = [
         unread: false,
         timestamp: "May 12",
         group: "Earlier",
-        journalTitle: "Walking the Camino, slowly",
-        authorName: "Theo Marchetti",
+        from: theo,
+        journeyTitle: "Walking the Camino, slowly",
+        category: "Travel",
+        cover: VESPA,
     },
     {
         id: "n13",

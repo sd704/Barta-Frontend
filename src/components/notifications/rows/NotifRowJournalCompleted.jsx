@@ -7,16 +7,16 @@ import UserAndAction from "./UserAndAction";
 const NotifRowJournalCompleted = ({ n }) => {
     return (
         <NotifRowFrame icon={<Flag className="h-3 w-3" />} label={`Journey · ${n.journeyTitle}`} timestamp={n.timestamp} lead={<Avatar p={n.from} />}>
-            <UserAndAction p={n.from} action={<>finished a journey you follow, <span className="font-serif italic text-[#201914]">“{n.journeyTitle}”</span>.</>} />
-            <div className="mt-4 flex items-center gap-4 overflow-hidden rounded-xl border border-[#DCD7CF] bg-[#FDFAF4]/60 p-3">
-                <img src={n.cover} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
+            <UserAndAction p={n.from} action={<>finished a journey you follow, <span className="font-serif italic text-ink">“{n.journeyTitle}”</span>.</>} />
+            <div className="mt-4 flex items-center gap-4 overflow-hidden rounded-xl border border-divider bg-card p-4">
+                <img src={n.cover} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
                 <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-3 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6B6159]">
+                    <div className="micro flex flex-wrap items-center justify-between gap-x-3 gap-y-1 tracking-widest">
                         <span>Complete</span>
                         <span>{n.entryCount} entries</span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCD7CF]/60">
-                        <div className="h-full w-full rounded-full bg-orange-600" />
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-divider/60">
+                        <div className="h-full w-full rounded-full bg-accent" />
                     </div>
                 </div>
             </div>

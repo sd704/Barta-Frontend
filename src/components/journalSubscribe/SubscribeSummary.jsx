@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Check, Infinity as InfinityIcon, Lock, Sparkles } from "lucide-react";
 import { fadeUp } from "../../utils/animations";
-import { cardCls } from "../../utils/journalMeta";
+import SoftCard from "../common/SoftCard";
 
 const PERKS = [
     [Lock, "Every entry, in full — not just the titles"],
@@ -14,19 +14,21 @@ const PERKS = [
 const SubscribeSummary = ({ journey }) => {
     return (
         <motion.section {...fadeUp()}>
-            <h1 className="text-3xl font-medium tracking-tight">Unlock this journey</h1>
-            <div className={`${cardCls} mt-6 flex gap-4 p-4`}>
-                <img src={journey.cover} alt="" className="size-20 rounded-md object-cover border border-black/8" />
-                <div className="min-w-0">
-                    <h2 className="font-medium">{journey.title}</h2>
-                    <p className="text-sm text-[#71717a]">by {journey.owner?.fullName ?? "the author"}</p>
-                    <p className="mt-2 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{journey.chapters.length} chapters · {journey.entryCount} entries</p>
+            <h1 className="page-title">Unlock this journey</h1>
+            <SoftCard size="none" className="mt-6 flex overflow-hidden">
+                <div className="relative w-32 shrink-0 self-stretch min-h-32 bg-card">
+                    {journey.cover && <img src={journey.cover} alt="" className="absolute inset-0 size-full object-cover" />}
                 </div>
-            </div>
-            <ul className="mt-6 space-y-3 text-sm">
+                <div className="min-w-0 p-5">
+                    <h2 className="font-medium text-ink">{journey.title}</h2>
+                    <p className="text-sm text-muted">by {journey.owner?.fullName ?? "the author"}</p>
+                    <p className="micro mt-2">{journey.chapters.length} chapters · {journey.entryCount} entries</p>
+                </div>
+            </SoftCard>
+            <ul className="mt-6 flex flex-col gap-3 text-sm text-ink-2">
                 {PERKS.map(([Icon, text]) => (
                     <li key={text} className="flex items-center gap-3">
-                        <span className="grid size-7 place-items-center rounded-sm bg-zinc-100 border border-black/8"><Icon className="size-3.5" /></span>
+                        <span className="grid size-8 place-items-center rounded-full bg-card text-ink shadow-soft"><Icon className="size-4" aria-hidden="true" /></span>
                         {text}
                     </li>
                 ))}

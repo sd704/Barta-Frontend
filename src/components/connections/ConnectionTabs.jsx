@@ -1,19 +1,10 @@
-import TabButtonAccent from "./TabButtonAccent"
+import FilterPills from "../common/FilterPills"
 import { CONNECTION_TABS } from "../../utils/connectionConfig"
 
 // Discover / Received / Pending / Connected / Blocked, each with its list size
 const ConnectionTabs = ({ tabs, counts, active, onChange }) => {
-    return (
-        <div className="flex gap-3 mb-4">
-            {tabs.map(tab => <TabButtonAccent
-                key={tab}
-                label={CONNECTION_TABS[tab].label}
-                count={counts[tab].length}
-                isActive={tab === active}
-                onClick={() => onChange(tab)}
-            />)}
-        </div>
-    )
+    const options = tabs.map(tab => ({ value: tab, label: CONNECTION_TABS[tab].label, count: counts[tab].length }))
+    return <FilterPills label="Connections" options={options} value={active} onChange={onChange} className="gap-2 medium:gap-3" />
 }
 
 export default ConnectionTabs

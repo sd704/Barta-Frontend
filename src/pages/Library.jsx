@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { followedJourneys, bookmarkedEntries } from "../mockData/library";
-import { ENTRY_TYPES, STATUS_FILTERS } from "../utils/journalMeta";
+import { ENTRY_TYPES, STATUS_FILTERS, typeMeta } from "../utils/journalMeta";
 import PageShell from "../components/common/PageShell";
 import PageHeader from "../components/common/PageHeader";
 import JournalGrid from "../components/common/JournalGrid";
@@ -13,7 +13,7 @@ import BookmarkedEntries from "../components/library/BookmarkedEntries";
 
 const TYPE_FILTERS = [
     { value: "all", label: "All" },
-    ...ENTRY_TYPES.map((t) => ({ value: t, label: t })),
+    ...ENTRY_TYPES.map((t) => ({ value: t, label: typeMeta[t].label })),
 ];
 
 const J_SORTS = [
@@ -69,8 +69,8 @@ const Library = () => {
                 : <JournalGrid journeys={followed} showAuthor />;
 
     return (
-        <PageShell>
-            <PageHeader title="Library" subtitle={`${followedJourneys.length} followed journeys · ${bookmarkedEntries.length} bookmarked entries`} />
+        <PageShell width="unit-2">
+            <PageHeader title="Library" caption={`${followedJourneys.length} followed journeys · ${bookmarkedEntries.length} bookmarked entries`} />
 
             <LibraryViewTabs view={bookmarks ? "bookmarks" : "following"} onChange={setView} />
 

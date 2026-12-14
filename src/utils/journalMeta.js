@@ -1,12 +1,12 @@
 import { Circle, Trophy, Lightbulb, Compass, AlertTriangle, Rocket, Globe, Users, Lock, BadgeDollarSign, UserCheck } from "lucide-react";
 
 export const typeMeta = {
-    journal: { label: "Journal", Icon: Circle, color: "text-[#71717a]", bg: "bg-[#71717a]/15", bg2: "#71717a" },
-    milestone: { label: "Milestone", Icon: Trophy, color: "text-[#ff5c35]", bg: "bg-[#ff5c35]/10", bg2: "#ff5c35" },
-    lesson: { label: "Lesson", Icon: Lightbulb, color: "text-[#f5a524]", bg: "bg-[#f5a524]/10", bg2: "#f5a524" },
-    decision: { label: "Decision", Icon: Compass, color: "text-[#007aff]", bg: "bg-[#007aff]/10", bg2: "#007aff" },
-    failure: { label: "Failure", Icon: AlertTriangle, color: "text-[#ef4444]", bg: "bg-[#ef4444]/10", bg2: "#ef4444" },
-    launch: { label: "Launch", Icon: Rocket, color: "text-[#32d74b]", bg: "bg-[#32d74b]/10", bg2: "#32d74b" },
+    journal: { label: "Journal", Icon: Circle, color: "text-muted", bg: "bg-muted/15", solid: "bg-muted" },
+    milestone: { label: "Milestone", Icon: Trophy, color: "text-accent", bg: "bg-accent/10", solid: "bg-accent" },
+    lesson: { label: "Lesson", Icon: Lightbulb, color: "text-warning", bg: "bg-warning/10", solid: "bg-warning" },
+    decision: { label: "Decision", Icon: Compass, color: "text-info", bg: "bg-info/10", solid: "bg-info" },
+    failure: { label: "Failure", Icon: AlertTriangle, color: "text-danger", bg: "bg-danger/10", solid: "bg-danger" },
+    launch: { label: "Launch", Icon: Rocket, color: "text-online", bg: "bg-online/10", solid: "bg-online" },
 };
 
 export const visibilityMeta = {
@@ -37,12 +37,6 @@ export const STATUSES = ["active", "completed", "paused", "archived"];
 export const ENTRY_TYPES = ["journal", "milestone", "lesson", "decision", "failure", "launch"];
 export const CATEGORIES = ["Product", "Startup", "Learning", "Language", "Engineering", "Health", "Craft", "Writing", "Hardware", "Mechanical"];
 export const MOODS = ["Focused", "Elated", "Calm", "Curious", "Tired", "Frustrated", "Proud", "Decisive", "Humbled", "Reflective"];
-
-// Shared input style for every journal form
-export const fieldCls = "w-full rounded-sm bg-zinc-100 px-3 py-2 text-sm border border-zinc-300 hover:border-zinc-500 focus:border-zinc-500 focus:outline-none transition-colors";
-
-// Shared card style for journal forms and confirmations
-export const cardCls = "rounded-lg bg-zinc-100 border border-black/8 shadow-[0_1px_0_rgba(0,0,0,0.02),0_1px_2px_rgba(0,0,0,0.04)]";
 
 // Category select value meaning "type your own"
 export const CUSTOM_CATEGORY = "custom";

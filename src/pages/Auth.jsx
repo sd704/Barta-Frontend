@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react"
-import InputBox from "../components/common/InputBox"
-import SubmitButton from "../components/common/SubmitButton"
+import Button from "../components/common/Button"
+import { Field, FieldError, Input } from "../components/common/Field"
 import AuthLayout from "../components/auth/AuthLayout"
 import AuthHeader from "../components/auth/AuthHeader"
 import AuthModeToggle from "../components/auth/AuthModeToggle"
-import RaisedCard from "../components/common/RaisedCard"
+import RaisedPanel from "../components/common/RaisedPanel"
 import CardStatusDots from "../components/common/CardStatusDots"
 import NameFields from "../components/auth/NameFields"
-import MonoErrorText from "../components/common/MonoErrorText"
 import SecureConnectionBadge from "../components/auth/SecureConnectionBadge"
 import useCyclingIndex from "../hooks/useCyclingIndex"
 import { validateLogin, validateSignup } from "../utils/validate"
@@ -75,18 +74,24 @@ const Auth = () => {
             <AuthHeader />
             <AuthModeToggle isSignup={isSignup} onToggle={() => setAuthMode(!isSignup)} />
 
-            <RaisedCard>
-                <NameFields show={isSignup} firstName={firstName} setFirstName={setFirstName} lastName={lastName} setLastName={setLastName} />
-                <InputBox label="Email" type="email" value={email} onChange={setEmail} placeholder="user@domain.com" />
-                <InputBox label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••" />
-                <MonoErrorText message={errorMsg} />
-
-                <div className="pt-4">
-                    <SubmitButton onClick={handleSubmit}>{isSignup ? "CREATE ACCOUNT" : "LOG IN"}</SubmitButton>
+            <RaisedPanel className="short:py-5">
+                <div className="pt-4 short:pt-1">
+                    <NameFields show={isSignup} firstName={firstName} setFirstName={setFirstName} lastName={lastName} setLastName={setLastName} />
+                    <div className="flex flex-col gap-4 short:gap-3">
+                        <Field label="Email" htmlFor="Email">
+                            <Input inset={false} id="Email" name="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@domain.com" />
+                        </Field>
+                        <Field label="Password" htmlFor="Password">
+                            <Input inset={false} id="Password" name="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+                        </Field>
+                        {errorMsg && <FieldError>{errorMsg}</FieldError>}
+                    </div>
                 </div>
 
+                <Button size="lg" full onClick={handleSubmit} className="mt-8 short:mt-5">{isSignup ? "CREATE ACCOUNT" : "LOG IN"}</Button>
+
                 <CardStatusDots active={index} />
-            </RaisedCard>
+            </RaisedPanel>
 
             <SecureConnectionBadge />
         </AuthLayout>

@@ -1,6 +1,6 @@
 const CommentQuote = ({ children }) => {
     return (
-        <p className="mt-3 rounded-lg bg-[#F2EEE6]/50 px-4 py-3 text-[14px] leading-relaxed text-[#201914]/85">{children}</p>
+        <p className="mt-3 border-l-2 border-accent pl-4 text-sm leading-relaxed text-ink/85">{children}</p>
     );
 }
 

@@ -1,21 +1,23 @@
 import { ArrowRight } from "lucide-react";
 import { visibilityMeta } from "../../../utils/journalMeta";
+import cn from "../../../utils/cn";
 
 const Chip = ({ visibility, strong }) => {
     const { Icon, label } = visibilityMeta[visibility];
     return (
-        <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.18em] ${strong ? "border-[#201914]/70 bg-[#201914] text-[#FDFAF4]" : "border-[#DCD7CF] bg-[#F2EEE6]/60 text-[#6B6159]"}`}>
-            <Icon className="h-3 w-3" /> {label}
+        <span className={cn("micro inline-flex items-center gap-1.5 rounded-full border px-3 py-1 tracking-widest",
+            strong ? "border-ink/70 bg-ink text-on-ink" : "border-divider bg-page/60 text-muted")}>
+            <Icon className="h-3 w-3" aria-hidden="true" /> {label}
         </span>
     );
 }
 
 // "Public -> Private": the journal's visibility before and after (stored on the notification, since it can change again)
-const VisibilityChange = ({ change }) => {
+const VisibilityChange = ({ change, className }) => {
     return (
-        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label={`Visibility changed from ${visibilityMeta[change.from].label} to ${visibilityMeta[change.to].label}`}>
+        <div className={cn("mt-3 flex flex-wrap items-center gap-2", className)} aria-label={`Visibility changed from ${visibilityMeta[change.from].label} to ${visibilityMeta[change.to].label}`}>
             <Chip visibility={change.from} />
-            <ArrowRight className="h-3.5 w-3.5 text-[#6B6159]" />
+            <ArrowRight className="size-4 text-muted" aria-hidden="true" />
             <Chip visibility={change.to} strong />
         </div>
     );

@@ -6,7 +6,7 @@ const NotificationGroup = ({ label, items, onRead }) => {
     return (
         <section>
             <GroupHeading label={label} count={items.length} />
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-4 flex flex-col gap-3">
                 {items.map((n, i) => (
                     <li key={n.id} className="animate-notif-enter" style={{ animationDelay: `${Math.min(i * 40, 240)}ms` }}>
                         <NotificationRow n={n} onRead={onRead} />

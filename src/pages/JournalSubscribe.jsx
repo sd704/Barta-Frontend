@@ -35,13 +35,13 @@ const Checkout = ({ journey }) => {
     }, [stage, journey.slug, navigate, dispatch]);
 
     return (
-        <PageShell className="max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+        <PageShell width="unit-2">
             <BackLink to={`/journal/${journey.slug}`} label={journey.title} />
 
             {stage === "done" ? (
                 <SubscribeSuccess title={journey.title} />
             ) : (
-                <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+                <div className="grid grid-cols-1 gap-8 large:cols-2-1">
                     <SubscribeSummary journey={journey} />
                     <CheckoutForm paying={stage === "paying"} onPay={() => setStage("paying")} />
                 </div>

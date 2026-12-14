@@ -5,12 +5,14 @@ import { fadeUp } from "../../utils/animations";
 // items: [{ journey, entry }]
 const BookmarkedEntries = ({ items }) => {
     return (
-        <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-2">
-            {items.map(({ journey, entry }, i) => (
-                <motion.div key={`${journey.slug}-${entry.id}`} {...fadeUp(i)}>
-                    <BookmarkedEntryCard journey={journey} entry={entry} />
-                </motion.div>
-            ))}
+        <div className="@container">
+            <div className="grid grid-cols-1 gap-6 @4xl:grid-cols-2">
+                {items.map(({ journey, entry }, i) => (
+                    <motion.div key={`${journey.slug}-${entry.id}`} {...fadeUp(i)}>
+                        <BookmarkedEntryCard journey={journey} entry={entry} />
+                    </motion.div>
+                ))}
+            </div>
         </div>
     );
 }

@@ -10,9 +10,9 @@ const EntryEditDialog = ({ journey, entry }) => {
 
     return (
         <>
-            <EditButton onClick={() => setOpen(true)} label="Edit entry" round />
+            <EditButton onClick={() => setOpen(true)} label="Edit Entry" />
 
-            <Modal open={open} onClose={() => setOpen(false)} title="Edit entry" description="Changes last for this demo session only." className="max-w-3xl">
+            <Modal open={open} onClose={() => setOpen(false)} title="Edit entry" description="Changes last for this demo session only." className="max-w-unit-1">
                 <EntryEditForm journey={journey} entry={entry} close={() => setOpen(false)} />
             </Modal>
         </>

@@ -1,9 +1,11 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, Fragment } from "react"
 import { AnimatePresence } from "motion/react"
-import { Outlet, useNavigate } from "react-router-dom"
+import { useMatch, useNavigate, useOutlet } from "react-router-dom"
 import { useSelector } from "react-redux"
 import useNetworkStatus from "../hooks/useNetworkStatus"
-import SearchBar from "../components/common/SearchBar"
+import useMediaQuery, { BELOW_EXPANDED, COMPACT } from "../hooks/useMediaQuery"
+import cn from "../utils/cn"
+import SearchField from "../components/common/SearchField"
 import LoadingDots from '../components/common/LoadingDots'
 import InboxColumn from "../components/messages/InboxColumn"
 import MessagesHeader from "../components/messages/MessagesHeader"
@@ -29,25 +31,38 @@ const Messages = () => {
     const { data: chats = [], isLoading: isInboxLoading } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId })
     const loading = isInboxLoading
     const navigate = useNavigate()
+    const activePeerId = useMatch("/messages/:uid")?.params.uid
+    const outlet = useOutlet()
+    const onePane = useMediaQuery(BELOW_EXPANDED)
+    const compact = useMediaQuery(COMPACT)
+    const showInbox = !onePane || !activePeerId
     const [searchQuery, setSearchQuery] = useState("")
     const [activeTab, setActiveTab] = useState("ALL")
     const { onlineUserCount, unreadChatsCount } = useMemo(() => getChatListStats(chats, presence), [chats, presence])
     const filteredChats = useMemo(() => filterAndSortChats(chats, searchQuery, activeTab), [chats, searchQuery, activeTab])
 
     return (
-        <div className="h-screen flex justify-center">
-            <InboxColumn>
-                <MessagesHeader />
-                <OnlineStatusBar online={networkStatus} activeCount={onlineUserCount} unreadCount={unreadChatsCount} />
-                <SearchBar className="mb-6 px-6" value={searchQuery} placeholder="Search chats..." onChange={setSearchQuery} />
-                <ChatFilterTabs filters={FILTERS} active={activeTab} onChange={setActiveTab} />
-                {loading ? <LoadingDots /> : <ChatList chats={filteredChats} presence={presence} onOpen={(peerId) => navigate(`/messages/${peerId}`)} />}
-            </InboxColumn>
+        // overflow-clip, not hidden: panes slide past the edges, and scrollIntoView must not be able to scroll this box
+        // An open chat on a phone goes edge to edge, so the page gutter only applies to the inbox
+        <div className={cn("h-dvh overflow-clip pb-(--tabbar-h) safe-top", !(compact && activePeerId) && "page-x")}>
+            <div className="relative mx-auto flex h-full max-w-unit-2 justify-center">
+                <AnimatePresence initial={false}>
+                    {showInbox && <InboxColumn key="inbox" onePane={onePane}>
+                        <MessagesHeader />
+                        <OnlineStatusBar online={networkStatus} activeCount={onlineUserCount} unreadCount={unreadChatsCount} />
+                        <SearchField className="mx-3 mb-6 @md:mx-6 xshort:mb-3" value={searchQuery} placeholder="Search chats..." onChange={setSearchQuery} />
+                        <ChatFilterTabs filters={FILTERS} active={activeTab} onChange={setActiveTab} />
+                        {loading
+                            ? <div className="grid flex-1 place-items-center"><LoadingDots /></div>
+                            : <ChatList chats={filteredChats} presence={presence} activePeerId={activePeerId} filter={activeTab} searching={searchQuery.trim() !== ""} onOpen={(peerId) => navigate(`/messages/${peerId}`)} />}
+                    </InboxColumn>}
+                </AnimatePresence>
 
-            <AnimatePresence mode="wait">
-                {/* ChatWindow will render here */}
-                {!loading && <Outlet />}
-            </AnimatePresence>
+                {/* ChatWindow renders here; the keyed outlet keeps the closing chat mounted for its exit */}
+                <AnimatePresence>
+                    {!loading && outlet && <Fragment key="chat">{outlet}</Fragment>}
+                </AnimatePresence>
+            </div>
         </div>
     )
 }

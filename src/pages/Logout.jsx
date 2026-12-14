@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react"
-import SubmitButton from "../components/common/SubmitButton"
+import Button from "../components/common/Button"
 import StatusScreen from "../components/common/StatusScreen"
 import PowerIcon from "../components/logout/PowerIcon"
 import SessionStatus from "../components/logout/SessionStatus"
@@ -20,7 +20,7 @@ const Logout = () => {
         <StatusScreen icon={<PowerIcon active={isLoggingOut} />} title="End Session?"
             message={<>Are you sure you want to log out?<br />You'll need to sign in again to continue.</>}>
             <SessionStatus disconnecting={isLoggingOut} />
-            {!isLoggingOut && <SubmitButton onClick={handleLogout} ><LogOut size={16} />LOG OUT</SubmitButton>}
+            {!isLoggingOut && <Button icon={LogOut} full onClick={handleLogout}>Log Out</Button>}
         </StatusScreen>
     )
 }

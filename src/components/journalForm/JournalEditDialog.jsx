@@ -10,9 +10,9 @@ const JournalEditDialog = ({ journey }) => {
 
     return (
         <>
-            <EditButton onClick={() => setOpen(true)} />
+            <EditButton onClick={() => setOpen(true)} label="Edit Journal" size="lg" />
 
-            <Modal open={open} onClose={() => setOpen(false)} title="Edit journal" description="Changes last for this demo session only." className="max-w-3xl">
+            <Modal open={open} onClose={() => setOpen(false)} title="Edit journal" description="Changes last for this demo session only." className="max-w-unit-1">
                 <JournalEditForm journey={journey} close={() => setOpen(false)} />
             </Modal>
         </>

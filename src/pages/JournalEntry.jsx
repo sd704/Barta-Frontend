@@ -9,6 +9,7 @@ import useComments from "../hooks/useComments";
 import PageShell from "../components/common/PageShell";
 import ReadingProgress from "../components/common/ReadingProgress";
 import MarkdownBody from "../components/common/MarkdownBody";
+import ReadingSurface from "../components/common/ReadingSurface";
 import JournalNotFound from "../components/common/JournalNotFound";
 import LockedEntry from "../components/journalEntry/LockedEntry";
 import EntryArticle from "../components/journalEntry/EntryArticle";
@@ -41,7 +42,7 @@ const EntryGate = ({ base, entryId }) => {
     if (access === "full") return <EntryContent journey={journey} entry={entry} />;
 
     return (
-        <PageShell className="max-w-xl px-5 py-24 text-center">
+        <PageShell width="unit-1" className="pt-8 text-center">
             <LockedEntry journey={journey} entry={entry} paid={access === "titles"} />
         </PageShell>
     );
@@ -82,7 +83,7 @@ const EntryContent = ({ journey, entry }) => {
     );
 
     return (
-        <PageShell ref={scrollRef} className="max-w-6xl px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-12 py-12"
+        <PageShell ref={scrollRef} className="grid grid-cols-1 gap-8 large:cols-3-1"
             top={<ReadingProgress containerRef={scrollRef} />}
             footer={<FloatingDock entry={entry} commentCount={commentCount} liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
                 onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />}>
@@ -91,7 +92,8 @@ const EntryContent = ({ journey, entry }) => {
                 <EntryBreadcrumb back={back} journey={journey} state={state} />
                 <EntryHeader entry={entry} by={by} actions={ownerActions} />
                 <EntryCover src={entry.cover} />
-                <MarkdownBody>{entry.body}</MarkdownBody>
+                <ReadingSurface className="p-4 medium:p-6 large:p-6" innerClassName="mx-0"><MarkdownBody>{entry.body}</MarkdownBody></ReadingSurface>
+                <EntryMarginalia compact entry={entry} journey={journey} linkState={state} className="mt-12" />
                 <EntryPrevNext prev={prev} next={next} slug={journey.slug} />
                 <EntryComments ref={commentsRef} allowed={commentsAllowed} scope={commentScope} base={entry.comments} />
             </EntryArticle>

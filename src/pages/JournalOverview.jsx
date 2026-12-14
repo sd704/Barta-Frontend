@@ -110,24 +110,22 @@ const JourneyView = ({ base }) => {
   );
 
   return (
-    <PageShell ref={scrollRef} top={<ReadingProgress containerRef={scrollRef} />} className="max-w-6xl px-5 sm:px-8">
-      <BackLink to={back.to} label={back.label} className="mt-12" />
+    <PageShell ref={scrollRef} top={<ReadingProgress containerRef={scrollRef} />}>
+      <BackLink to={back.to} label={back.label} />
 
       <JournalHero
         intro={<JournalIntro journey={journey} by={by} isOwner={isOwner} actions={actions} />}
-        sidebar={<>
-          <StatsMonitor journey={journey} access={access} followerCount={journey.followers + approvedCount} isOwner={isOwner} />
-          <AiSummary text={journey.aiSummary} />
-        </>}
-      />
+        stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers + approvedCount} isOwner={isOwner} />}
+        sidebar={<AiSummary text={journey.aiSummary} />}
+      >
+        <ChapterNav chapters={chapters} locked={locked} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
+          isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
 
-      <ChapterNav chapters={chapters} locked={locked} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
-        isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
+        <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}
+          relation={relation} ownerName={by.fullName} requestFollow={requestFollow} />
 
-      <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}
-        relation={relation} ownerName={by.fullName} requestFollow={requestFollow} />
-
-      {journey.commentsAllowed !== false && access === "full" && <JournalDiscussion journey={journey} />}
+        {journey.commentsAllowed !== false && access === "full" && <JournalDiscussion journey={journey} />}
+      </JournalHero>
 
       <ShareCard journey={journey} authorName={by.fullName} showProgress={access === "full"} />
     </PageShell>

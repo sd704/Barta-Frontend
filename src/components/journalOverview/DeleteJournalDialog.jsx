@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Trash2 } from "lucide-react";
 import DeleteConfirmModal from "../common/DeleteConfirmModal";
+import IconButton from "../common/IconButton";
 import { journeyDeleted } from "../../redux/journalSlice";
 
 // Owner only: renders nothing on other people's journeys
@@ -19,11 +20,7 @@ const DeleteJournalDialog = ({ journey }) => {
 
     return (
         <>
-            <button type="button" onClick={() => setOpen(true)}
-                className="inline-flex items-center gap-2 rounded-sm bg-zinc-100 py-2 pl-2 pr-3 border border-zinc-300 text-[#71717a] hover:border-red-500 hover:text-red-600 transition-colors">
-                <Trash2 className="size-4" strokeWidth={2.25} />
-                <span className="text-sm font-medium">Delete</span>
-            </button>
+            <IconButton icon={Trash2} label="Delete Journal" variant="plain" size="lg" onClick={() => setOpen(true)} className="hover:text-danger" />
 
             <DeleteConfirmModal open={open} onClose={() => setOpen(false)} title="Delete this journal?" confirmLabel="Delete this journal" onConfirm={confirmDelete}>
                 You are about to delete “{journey.title}”. Deleting this journal will permanently remove all

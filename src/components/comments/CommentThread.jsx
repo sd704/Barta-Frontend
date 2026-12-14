@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { CornerDownRight, Pencil, Trash2 } from "lucide-react";
 import { isMine } from "../../utils/commentEdits";
+import cn from "../../utils/cn";
 import Modal from "../common/Modal";
+import Button from "../common/Button";
 import DialogFooter from "../common/DialogFooter";
 import DangerButton from "../common/DangerButton";
 
-const actionCls = "inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a] transition-colors";
+const actionCls = "micro inline-flex items-center gap-1.5 transition-colors pointer-coarse:min-h-11";
+const boxCls = "rounded-2xl border border-divider bg-page p-1";
+const boxFieldCls = "w-full min-h-18 resize-none rounded-xl bg-card p-3 text-sm text-ink placeholder:text-muted focus:outline-none";
 
 const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
     const [replyOpen, setReplyOpen] = useState(false);
@@ -28,54 +32,52 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
     };
 
     return (
-        <div className={depth > 0 ? "pl-6 sm:pl-8 border-l border-black/8" : ""}>
+        <div className={depth > 0 ? "pl-6 medium:pl-8 border-l border-divider" : "p-4"}>
             <div className="flex gap-4">
 
                 {/* User Initials/Avatar */}
-                <div className="grid size-8 shrink-0 place-items-center rounded-full bg-zinc-100 border border-black/8">
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">{comment.initials}</span>
+                <div className="grid size-8 shrink-0 place-items-center rounded-full border border-divider bg-card">
+                    <span className="micro text-ink">{comment.initials}</span>
                 </div>
 
                 <div className="flex-1 min-w-0">
 
                     {/* Marcus 2H Ago */}
-                    <div className="flex items-center gap-2 mb-1">
-                        <span className="text-sm font-medium">{comment.author}</span>
-                        <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">{comment.timeAgo}{comment.edited ? " · edited" : ""}</span>
+                    <div className="flex flex-wrap items-center gap-x-2 mb-1">
+                        <span className="text-sm font-medium break-words text-ink">{comment.author}</span>
+                        <span className="micro">{comment.timeAgo}{comment.edited ? " · edited" : ""}</span>
                     </div>
 
                     {/* Comment Body / Edit Box */}
                     {editing ? (
-                        <div className="mt-1 rounded-lg bg-zinc-200 border border-zinc-300 p-1">
+                        <div className={cn("mt-1", boxCls)}>
                             <textarea autoFocus value={editText} onChange={(e) => setEditText(e.target.value)} aria-label={`Edit comment by ${comment.author}`}
                                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save(); }}
-                                className="w-full min-h-18 resize-none rounded-md bg-zinc-100 p-3 text-sm focus:outline-none" />
+                                className={boxFieldCls} />
                             <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 py-1">
-                                <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase text-[#71717a]">Ctrl + Enter to save</span>
-                                <div className="flex items-center gap-2">
-                                    <button type="button" onClick={() => { setEditing(false); setEditText(comment.body); }}
-                                        className="rounded-sm px-3 py-1.5 text-xs font-medium text-[#71717a] hover:text-[#18181b] transition-colors">Cancel</button>
-                                    <button type="button" onClick={save} disabled={!editText.trim()}
-                                        className="rounded-sm bg-[#18181b] px-3 py-1.5 text-xs font-medium text-[#f4f3f0] disabled:opacity-40">Save</button>
+                                <span className="micro pointer-coarse:hidden">Ctrl + Enter to save</span>
+                                <div className="ml-auto flex items-center gap-2">
+                                    <Button variant="ghost" size="sm" onClick={() => { setEditing(false); setEditText(comment.body); }}>Cancel</Button>
+                                    <Button size="sm" onClick={save} disabled={!editText.trim()}>Save</Button>
                                 </div>
                             </div>
                         </div>
                     ) : (
-                        <p className="text-sm text-[#18181b]/85 leading-relaxed whitespace-pre-wrap">{comment.body}</p>
+                        <p className="text-sm text-ink/85 leading-relaxed whitespace-pre-wrap break-words">{comment.body}</p>
                     )}
 
                     {/* Reply / Edit / Delete */}
                     <div className="mt-2 flex items-center gap-4 flex-wrap">
-                        <button type="button" onClick={() => setReplyOpen((o) => !o)} className={`${actionCls} hover:text-[#ff5c35]`}>
-                            <CornerDownRight className="size-3" />{replyOpen ? "Cancel" : "Reply"}
+                        <button type="button" onClick={() => setReplyOpen((o) => !o)} className={cn(actionCls, "hover:text-accent")}>
+                            <CornerDownRight className="size-3" aria-hidden="true" />{replyOpen ? "Cancel" : "Reply"}
                         </button>
                         {isMine(comment) && !editing && (
                             <>
-                                <button type="button" onClick={() => { setEditText(comment.body); setEditing(true); }} className={`${actionCls} hover:text-[#18181b]`}>
-                                    <Pencil className="size-3" /> Edit
+                                <button type="button" onClick={() => { setEditText(comment.body); setEditing(true); }} className={cn(actionCls, "hover:text-ink")}>
+                                    <Pencil className="size-3" aria-hidden="true" /> Edit
                                 </button>
-                                <button type="button" onClick={() => setConfirming(true)} className={`${actionCls} hover:text-[#ef4444]`}>
-                                    <Trash2 className="size-3" /> Delete
+                                <button type="button" onClick={() => setConfirming(true)} className={cn(actionCls, "hover:text-danger")}>
+                                    <Trash2 className="size-3" aria-hidden="true" /> Delete
                                 </button>
                             </>
                         )}
@@ -83,14 +85,13 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
 
                     {/* Reply Box */}
                     {replyOpen && (
-                        <div className="mt-3 rounded-lg bg-zinc-200 border border-zinc-300 p-1">
+                        <div className={cn("mt-3", boxCls)}>
                             <textarea autoFocus value={replyText} onChange={(e) => setReplyText(e.target.value)} aria-label={`Reply to ${comment.author}`}
                                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) sendReply(); }}
                                 placeholder={`Reply to ${comment.author}…`}
-                                className="w-full min-h-18 resize-none rounded-md bg-zinc-100 p-3 text-sm focus:outline-none" />
+                                className={boxFieldCls} />
                             <div className="flex justify-end px-1.5 py-1">
-                                <button type="button" onClick={sendReply} disabled={!replyText.trim()}
-                                    className="rounded-sm bg-[#18181b] px-3 py-1.5 text-xs font-medium text-[#f4f3f0] disabled:opacity-40">Reply</button>
+                                <Button size="sm" onClick={sendReply} disabled={!replyText.trim()}>Reply</Button>
                             </div>
                         </div>
                     )}
