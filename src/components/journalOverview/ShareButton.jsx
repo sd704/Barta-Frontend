@@ -1,8 +1,9 @@
 import { Share2 } from "lucide-react";
-import Button from "../common/Button";
+import IconButton from "../common/IconButton";
 
-const ShareButton = () => {
-    return <Button variant="raised" icon={Share2} className="px-4">Share</Button>;
+// Round icon button beside Edit and Delete; onShare copies the journal's link
+const ShareButton = ({ onShare }) => {
+    return <IconButton icon={Share2} label="Share Journal" variant="plain" size="lg" onClick={onShare} />;
 }
 
 export default ShareButton;

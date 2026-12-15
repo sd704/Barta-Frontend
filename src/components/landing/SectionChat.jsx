@@ -57,8 +57,8 @@ const SectionChat = () => {
                             <div className="flex items-end gap-2">
                                 <div className="flex gap-2 pb-1">
                                     {/* Square-ish keys, like the app's chat input (not everything is fully round) */}
-                                    <IconButton icon={Paperclip} label="Attach File" className="rounded-xl" />
-                                    <IconButton icon={Smile} label="Add Emoji" className="rounded-xl" />
+                                    <IconButton icon={Paperclip} label="Attach File" disabled className="rounded-xl" />
+                                    <IconButton icon={Smile} label="Add Emoji" disabled className="rounded-xl" />
                                 </div>
                                 <div className="w-full rounded-full bg-page px-4 py-3 font-mono text-sm text-faint shadow-inset select-none">TYPE MESSAGE...</div>
                                 <IconButton icon={Mic} label="Voice Message" size="lg" iconClassName="size-4.5" />

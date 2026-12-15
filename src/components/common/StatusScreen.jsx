@@ -1,15 +1,13 @@
 import StatusPanel from "./StatusPanel"
-import FloatingOrbs from "./FloatingOrbs"
+import CenteredScreen from "./CenteredScreen"
 
-// StatusPanel centred on the screen over drifting orbs (logout, user not found, 404)
-const StatusScreen = ({ icon, title, message, children }) => {
+// StatusPanel centred on the screen over drifting orbs (logout, user not found, delete account)
+// panelClassName: for a wider or longer panel than the default small card (e.g. "max-w-xl")
+const StatusScreen = ({ icon, title, message, panelClassName, children }) => {
     return (
-        <div className="relative h-dvh w-full overflow-y-auto pb-(--tabbar-h)">
-            <div className="grid min-h-full place-items-center page-x py-8 short:py-4">
-                <StatusPanel icon={icon} title={title} message={message}>{children}</StatusPanel>
-            </div>
-            <FloatingOrbs />
-        </div>
+        <CenteredScreen>
+            <StatusPanel icon={icon} title={title} message={message} className={panelClassName}>{children}</StatusPanel>
+        </CenteredScreen>
     )
 }
 

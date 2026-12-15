@@ -1,5 +1,5 @@
 import baseApi from "./baseApi"
-import { GET_USER, LOGIN, SIGNUP, GET_USER_BY_ID, UPDATE_USER, LOGOUT } from "../../utils/ApiRoutes"
+import { GET_USER, LOGIN, SIGNUP, GET_USER_BY_ID, UPDATE_USER, LOGOUT, DELETE_USER } from "../../utils/ApiRoutes"
 import { clearPresence } from "../presenceSlice"
 
 const transformResData = (res) => res?.data ?? null
@@ -64,6 +64,10 @@ const userApi = baseApi.injectEndpoints({
                     dispatch(clearPresence())
                 } catch (err) { }
             }
+        }),
+        // No cache reset here: the delete page shows an "Account deleted" screen first and clears the session when the user leaves it
+        deleteAccount: builder.mutation({
+            query: () => DELETE_USER()
         })
     })
 })
@@ -74,7 +78,8 @@ export const {
     useSignupMutation,
     useGetUserByIdQuery,
     useUpdateUserMutation,
-    useLogoutMutation
+    useLogoutMutation,
+    useDeleteAccountMutation
 } = userApi
 export default userApi
 

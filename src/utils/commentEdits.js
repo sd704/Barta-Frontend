@@ -14,10 +14,14 @@ export const isMine = (c) => c.author === author.fullName;
 
 export const addComment = (list, body) => [...list, newComment(body)];
 
-// Replies nest under their parent at any depth
-export const addReplyComment = (list, parentId, body) => list.map((c) => c.id === parentId
-    ? { ...c, replies: [...(c.replies ?? []), newComment(body)] }
-    : { ...c, replies: c.replies ? addReplyComment(c.replies, parentId, body) : c.replies });
+// One level of nesting: a reply to a comment, or to any reply in its thread, joins that top-level comment's replies.
+// replyTo names the person answered when that is another reply, so the flat thread still shows who is talking to whom
+export const addReplyComment = (list, parentId, body) => list.map((c) => {
+    if (c.id === parentId) return { ...c, replies: [...(c.replies ?? []), newComment(body)] };
+    const target = c.replies?.find((r) => r.id === parentId);
+    if (!target) return c;
+    return { ...c, replies: [...c.replies, { ...newComment(body), replyTo: target.author }] };
+});
 
 export const editCommentBody = (list, id, body) => list.map((c) => c.id === id
     ? { ...c, body, timeAgo: "Just now", edited: true }

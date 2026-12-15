@@ -53,9 +53,9 @@ const ChatHeader = ({ userExists, isUnknown, isConnectionOk, isConnected, isBloc
 
                 {/* Action Buttons */}
                 {userExists && isConnectionOk && <div className="flex shrink-0 items-center gap-2">
-                    <IconButton size="sm" icon={Phone} label="Call" className="hidden @md:inline-grid" />
-                    <IconButton size="sm" icon={Video} label="Video Call" className="hidden @md:inline-grid" />
-                    <IconButton size="sm" icon={MoreVertical} label="More Options" />
+                    <IconButton size="sm" icon={Phone} label="Call" disabled className="hidden @md:inline-grid" />
+                    <IconButton size="sm" icon={Video} label="Video Call" disabled className="hidden @md:inline-grid" />
+                    <IconButton size="sm" icon={MoreVertical} label="More Options" disabled />
                 </div>}
             </div>
         </div>

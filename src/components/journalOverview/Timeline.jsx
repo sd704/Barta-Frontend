@@ -3,7 +3,8 @@ import ChapterDivider from "./ChapterDivider"
 import TimelineEntry from "./TimelineEntry"
 
 // access: "full" | "titles" (first 3 titles per chapter) | "hidden" (skeleton only)
-const Timeline = ({ journey, chapters = journey.chapters, controls, access = "full" }) => {
+// onShareEntry(entry): the share icon on a full entry card
+const Timeline = ({ journey, chapters = journey.chapters, controls, access = "full", onShareEntry }) => {
     return (
         <div className="relative">
 
@@ -29,7 +30,7 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
                                     <HiddenEntries count={entries.length - 3} label="Subscribers only" />
                                 </>
                             ) : (
-                                entries.map((e) => <TimelineEntry key={e.id} entry={e} journeySlug={journey.slug} compact={controls?.editing} />)
+                                entries.map((e) => <TimelineEntry key={e.id} entry={e} journeySlug={journey.slug} compact={controls?.editing} onShare={onShareEntry && (() => onShareEntry(e))} />)
                             )}
                         </div>
                     </div>

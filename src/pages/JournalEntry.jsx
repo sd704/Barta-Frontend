@@ -6,6 +6,8 @@ import { backLinkFor } from "../utils/journalMeta";
 import useEditedJournal from "../hooks/useEditedJournal";
 import useJournalAccess from "../hooks/useJournalAccess";
 import useComments from "../hooks/useComments";
+import useToast from "../hooks/useToast";
+import { copyLink } from "../utils/shareLink";
 import PageShell from "../components/common/PageShell";
 import ReadingProgress from "../components/common/ReadingProgress";
 import MarkdownBody from "../components/common/MarkdownBody";
@@ -51,6 +53,7 @@ const EntryGate = ({ base, entryId }) => {
 const EntryContent = ({ journey, entry }) => {
     const scrollRef = useRef(null);
     const commentsRef = useRef(null);
+    const { ToastComponent, triggerToast } = useToast();
 
     const by = journey.owner ?? author;
     const { state } = useLocation();
@@ -85,8 +88,12 @@ const EntryContent = ({ journey, entry }) => {
     return (
         <PageShell ref={scrollRef} className="grid grid-cols-1 gap-8 large:cols-3-1"
             top={<ReadingProgress containerRef={scrollRef} />}
-            footer={<FloatingDock entry={entry} commentCount={commentCount} liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
-                onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />}>
+            footer={<>
+                <FloatingDock entry={entry} commentCount={commentCount} liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
+                    onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    onShare={() => copyLink(triggerToast, `/journal/${journey.slug}/entry/${entry.id}`, "Entry link has been copied!")} />
+                {ToastComponent}
+            </>}>
 
             <EntryArticle>
                 <EntryBreadcrumb back={back} journey={journey} state={state} />

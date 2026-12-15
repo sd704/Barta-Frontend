@@ -1,13 +1,13 @@
-import { Settings, ExternalLink, Info } from 'lucide-react'
+import { Settings, Share2, Info } from 'lucide-react'
 import ProfileHeaderButton from '../userProfile/ProfileHeaderButton'
 
-// Info opens /profile/info; settings and external link are placeholders
-const OwnProfileActions = ({ onInfo }) => {
+// Info opens /profile/info, share copies the profile link, settings is a placeholder
+const OwnProfileActions = ({ onInfo, onSettings, onShare }) => {
     return (
         <>
             <ProfileHeaderButton icon={Info} label="Profile Info" onClickAction={onInfo} />
-            <ProfileHeaderButton icon={Settings} label="Settings" onClickAction={() => { }} />
-            <ProfileHeaderButton icon={ExternalLink} label="More Options" onClickAction={() => { }} />
+            <ProfileHeaderButton icon={Settings} label="Settings" onClickAction={onSettings} />
+            <ProfileHeaderButton icon={Share2} label="Share Profile" onClickAction={onShare} />
         </>
     )
 }

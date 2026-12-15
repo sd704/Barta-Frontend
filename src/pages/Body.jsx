@@ -28,6 +28,8 @@ const PAGES = {
   ConnectionProfileInfo: () => import("./ConnectionProfileInfo"),
   Profile: () => import("./Profile"),
   ProfileInfo: () => import("./ProfileInfo"),
+  Settings: () => import("./Settings"),
+  DeleteAccount: () => import("./DeleteAccount"),
   Logout: () => import("./Logout"),
   NotFound: () => import("./NotFound"),
 }
@@ -103,6 +105,8 @@ const appRouter = createBrowserRouter([
               { path: "info", ...page("ProfileInfo") } //profile/info
             ]
           },
+          { path: "settings", ...page("Settings") },
+          { path: "delete", ...page("DeleteAccount") },
           { path: "logout", ...page("Logout") },
           { path: "*", ...page("NotFound") }
         ]

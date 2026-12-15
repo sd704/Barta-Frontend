@@ -5,7 +5,8 @@ import { typeMeta, fmtDateTime } from "../../utils/journalMeta";
 import useComments from "../../hooks/useComments";
 
 // compact -> collapsed to title while editing chapters, titleOnly -> locked preview of a paid journey
-const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false }) => {
+// onShare -> makes the share icon a button (copies the entry link); without it the icon is just decoration
+const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false, onShare }) => {
     const meta = typeMeta[entry.type];
     const { date, time } = fmtDateTime(entry.date);
     const Icon = meta.Icon;
@@ -81,7 +82,16 @@ const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false 
                                     <MessageCircle className="size-3.5" aria-hidden="true" />
                                     <span className="font-mono tabular-nums">{commentCount}</span>
                                 </span>
-                                <Share2 className="size-3.5" aria-hidden="true" />
+                                {onShare
+                                    ? (
+                                        // The card is a link: stop the click from opening the entry
+                                        <button type="button" aria-label="Share Entry" title="Share Entry" tabIndex={collapsed ? -1 : 0}
+                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onShare(); }}
+                                            className="relative grid place-items-center text-muted transition-colors hover:text-ink pointer-coarse:after:absolute pointer-coarse:after:-inset-3">
+                                            <Share2 className="size-3.5" aria-hidden="true" />
+                                        </button>
+                                    )
+                                    : <Share2 className="size-3.5" aria-hidden="true" />}
                             </div>
                         </div>
                     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useMatch } from 'react-router-dom'
 import { motion } from "motion/react"
-import { Newspaper, NotebookPen, Library, Users, MessageCircle, Bell, User, LogOut } from "lucide-react"
+import { Newspaper, NotebookPen, Library, Users, MessageCircle, Bell, User } from "lucide-react"
 import SideNavbarButton, { NavLabel } from './SideNavbarButton'
 import GridBackground from '../common/GridBackground'
 import useSocket from '../../hooks/useSocket'
@@ -13,13 +13,12 @@ const navItems = [
     { route: "journal", icon: NotebookPen, label: "Journal" },
     { route: "library", icon: Library, label: "Library" },
     { route: "messages", icon: MessageCircle, label: "Messages" },
-    { route: "notification", icon: Bell, label: "Notifications" },
     { route: "people", icon: Users, label: "People" },
+    { route: "notification", icon: Bell, label: "Notifications" },
     { route: "profile", icon: User, label: "Profile" },
-    { route: "logout", icon: LogOut, label: "Logout" },
 ]
 
-// Phone bottom strip: six keys at most fit; Library and Logout are rail-only for now
+// Phone bottom strip: six keys at most fit; Library is rail-only for now (Logout lives in Settings)
 const STRIP = ["feed", "journal", "messages", "people", "notification", "profile"]
 
 // Touch screens fire mouseenter on tap, so hover labels only follow a real hover pointer

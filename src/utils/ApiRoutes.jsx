@@ -7,6 +7,7 @@ export const SIGNUP = () => ({ url: `/users`, method: 'POST' })
 export const GET_USER = () => ({ url: `/users`, method: 'GET' })
 export const UPDATE_USER = () => ({ url: `/users`, method: 'PATCH' })
 export const LOGOUT = () => ({ url: `/auth/logout`, method: 'POST' })
+export const DELETE_USER = () => ({ url: `/users`, method: 'DELETE' })
 
 // GET CONNECTIONS API -> requestType: GET
 export const DISCOVER = () => ({ url: `/connections/feed`, method: 'GET' })

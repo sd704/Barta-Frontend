@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { Bell, EyeOff, Globe2, Lock, MessageCircle, Shield, UserMinus, Users } from "lucide-react";
 import Segmented from "../common/Segmented";
 import SoftCard from "../common/SoftCard";
-import Toggle from "../newJournal/Toggle";
+import Toggle from "../common/Toggle";
 import { DISPLAY, LabelMono, Reveal, WindowFrame, ease } from "./primitives";
 
 const VISIBILITIES = [

@@ -7,6 +7,8 @@ import { applyJournalChanges } from "../utils/journalEdits";
 import { journeySaved } from "../redux/journalSlice";
 import useEditedJournal from "../hooks/useEditedJournal";
 import useJournalAccess from "../hooks/useJournalAccess";
+import useToast from "../hooks/useToast";
+import { copyLink } from "../utils/shareLink";
 import PageShell from "../components/common/PageShell";
 import ReadingProgress from "../components/common/ReadingProgress";
 import BackLink from "../components/common/BackLink";
@@ -44,6 +46,7 @@ const JourneyView = ({ base }) => {
   const journey = useEditedJournal(base);
   const { relation, access, requestFollow, cancelRequest, approve } = useJournalAccess(journey);
   const scrollRef = useRef(null);
+  const { ToastComponent, triggerToast } = useToast();
 
   const isOwner = !journey.owner;
   const approvedCount = useSelector(s => s.journal.approvedFollowers[journey.slug]?.length ?? 0); // pending followers approved this session
@@ -103,14 +106,14 @@ const JourneyView = ({ base }) => {
         <FollowControl slug={journey.slug} relation={relation} following={following} setFollowing={setFollowing}
           requestFollow={requestFollow} cancelRequest={cancelRequest} approve={approve} />
       )}
-      <ShareButton />
+      <ShareButton onShare={() => copyLink(triggerToast, `/journal/${journey.slug}`, "Journal link has been copied!")} />
       <JournalEditDialog journey={journey} />
       <DeleteJournalDialog journey={journey} />
     </>
   );
 
   return (
-    <PageShell ref={scrollRef} top={<ReadingProgress containerRef={scrollRef} />}>
+    <PageShell ref={scrollRef} top={<ReadingProgress containerRef={scrollRef} />} footer={ToastComponent}>
       <BackLink to={back.to} label={back.label} />
 
       <JournalHero
@@ -122,7 +125,8 @@ const JourneyView = ({ base }) => {
           isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
 
         <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}
-          relation={relation} ownerName={by.fullName} requestFollow={requestFollow} />
+          relation={relation} ownerName={by.fullName} requestFollow={requestFollow}
+          onShareEntry={(entry) => copyLink(triggerToast, `/journal/${journey.slug}/entry/${entry.id}`, "Entry link has been copied!")} />
 
         {journey.commentsAllowed !== false && access === "full" && <JournalDiscussion journey={journey} />}
       </JournalHero>

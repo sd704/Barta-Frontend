@@ -63,8 +63,8 @@ const ChatInputBox = ({ onSend, targetUserId }) => {
 
                 {/* Action Buttons; the narrowest phones rely on the keyboard's emoji key */}
                 <div className="flex shrink-0 gap-2 pb-1">
-                    <IconButton icon={Paperclip} label="Attach File" className="rounded-xl" />
-                    <IconButton icon={Smile} label="Add Emoji" className="hidden rounded-xl @xs:inline-grid" />
+                    <IconButton icon={Paperclip} label="Attach File" disabled className="rounded-xl" />
+                    <IconButton icon={Smile} label="Add Emoji" disabled className="hidden rounded-xl @xs:inline-grid" />
                 </div>
 
                 {/* Input Field */}

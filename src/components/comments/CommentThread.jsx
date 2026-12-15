@@ -63,7 +63,10 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
                             </div>
                         </div>
                     ) : (
-                        <p className="text-sm text-ink/85 leading-relaxed whitespace-pre-wrap break-words">{comment.body}</p>
+                        <>
+                            {comment.replyTo && <div className="micro mb-1 flex items-center gap-1.5"><CornerDownRight className="size-3" aria-hidden="true" />Replying to {comment.replyTo}</div>}
+                            <p className="text-sm text-ink/85 leading-relaxed whitespace-pre-wrap break-words">{comment.body}</p>
+                        </>
                     )}
 
                     {/* Reply / Edit / Delete */}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, Compass, Library, LogOut, MessageCircle, Newspaper, NotebookPen, Rss, User, Users } from "lucide-react";
+import { Bell, Compass, Library, MessageCircle, Newspaper, NotebookPen, Rss, User, Users } from "lucide-react";
 import FeedToolbar from "../feed/FeedToolbar";
 import DiscoverGrid from "../feed/DiscoverGrid";
 import { discoverJourneys } from "../../mockData/library";
@@ -19,7 +19,6 @@ const RAIL_KEYS = [
     { icon: MessageCircle },
     { icon: Bell },
     { icon: Users },
-    { icon: LogOut },
 ];
 
 const FEED_TABS = [

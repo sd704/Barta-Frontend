@@ -1,4 +1,4 @@
-import Toggle from "./Toggle";
+import Toggle from "../common/Toggle";
 import ChaptersField from "./ChaptersField";
 
 // "Organise into chapters" switch, the chapter list shows when it is on
