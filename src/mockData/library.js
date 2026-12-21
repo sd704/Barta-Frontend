@@ -2,15 +2,9 @@ import { communityJourneys } from "./journals";
 
 // Demo collection of the signed-in user
 const followedIds = new Set(["indie-synth", "japanese-n3", "marathon-sub4", "first-saas"]);
-const bookmarkedIds = new Set(["s-02", "s-03", "j-01", "r2-02", "r2-03", "sa-02"]);
-
 export const followedJourneys = communityJourneys
     .filter((journey) => followedIds.has(journey.id))
     .sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
-
-export const bookmarkedEntries = communityJourneys
-    .flatMap((journey) => journey.entries.filter((entry) => bookmarkedIds.has(entry.id)).map((entry) => ({ journey, entry })))
-    .sort((a, b) => b.entry.date.localeCompare(a.entry.date));
 
 // Newest entries from followed journeys, one card at a time in the Feed
 export const feedEntries = followedJourneys

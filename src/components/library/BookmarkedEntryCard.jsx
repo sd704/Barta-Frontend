@@ -8,7 +8,7 @@ const BookmarkedEntryCard = ({ journey, entry }) => {
             className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-page shadow-raised medium:flex-row
                 transition duration-200 ease-out-expo hover:-translate-y-0.5 hover:shadow-raised-hover">
             <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-card medium:aspect-auto medium:w-44 medium:self-stretch medium:min-h-44">
-                <img src={entry.cover ?? journey.cover} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-102" />
+                {(entry.cover ?? journey.cover) && <img src={entry.cover ?? journey.cover} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-102" />}
             </div>
             <div className="min-w-0 flex-1 p-5">
                 <div className="mb-3 flex items-center justify-between gap-3">

@@ -47,6 +47,10 @@ export const GET_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'GET' })
 export const UPDATE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'PATCH' })
 export const DELETE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'DELETE' })
 
+// LIBRARY
+export const GET_LIBRARY_JOURNALS = () => ({ url: `/library/journals`, method: 'GET' })
+export const GET_LIBRARY_BOOKMARKS = () => ({ url: `/library/bookmarks`, method: 'GET' })
+
 // FOLLOWERS
 export const GET_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/followers`, method: 'GET' })
 export const REVIEW_FOLLOWER = (jid, uid) => ({ url: `/journals/${jid}/followers/${uid}`, method: 'PATCH' })

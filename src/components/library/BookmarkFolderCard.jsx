@@ -12,7 +12,9 @@ const BookmarkFolderCard = ({ journey, items, index, isOpen, onToggle }) => {
             <button type="button" onClick={onToggle} className="group flex w-full items-center gap-4 p-5 text-left">
                 <div className="relative size-14 shrink-0">
                     <div className="absolute inset-0 translate-x-1.5 -translate-y-1.5 rounded-xl bg-card border border-divider" />
-                    <img src={journey.cover} alt="" className="relative size-14 rounded-xl object-cover border border-divider" />
+                    {journey.cover
+                        ? <img src={journey.cover} alt="" className="relative size-14 rounded-xl object-cover border border-divider" />
+                        : <div className="relative grid size-14 place-items-center rounded-xl bg-page border border-divider text-muted"><Folder className="size-5" aria-hidden="true" /></div>}
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="micro mb-1 flex items-center gap-1.5 text-info"><Folder className="size-3" aria-hidden="true" /> {journey.category}</div>

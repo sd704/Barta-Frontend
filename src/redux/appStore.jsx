@@ -6,6 +6,7 @@ import connectionsApi from "./api/connectionsApi" // Intentional side-effect imp
 import requestsApi from "./api/requestsApi" // Intentional side-effect import
 import journalApi from "./api/journalApi" // Intentional side-effect import
 import commentApi from "./api/commentApi" // Intentional side-effect import
+import libraryApi from "./api/libraryApi" // Intentional side-effect import
 import presenceReducer from "./presenceSlice"
 import journalReducer from "./journalSlice"
 

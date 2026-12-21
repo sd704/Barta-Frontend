@@ -6,6 +6,9 @@ const ACCESS_BY_VIEW = { full: "full", teaser: "titles", preview: "hidden" };
 // Other people's journals until the API sends the author card (API item 3)
 export const UNKNOWN_AUTHOR = { fullName: "Journal author", initials: "JA" };
 
+// Shown on bookmark cards until the API sends the journal's category (API item 4)
+const PLACEHOLDER_CATEGORY = "Journey";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Every cover is read through here, so the switch to image routes (API item 7) changes one place
@@ -83,6 +86,26 @@ export const toJourney = (j) => {
         entries: readable,
     };
 };
+
+// A followed journal (Library). The API populates the author, and a followed journal is never the reader's own.
+export const toLibraryJourney = (j) => {
+    const author = j.author ? authorCardOf(j.author) : UNKNOWN_AUTHOR;
+    return { ...toJourney(j), owner: author, by: author };
+};
+
+// A bookmark (Library). The API sends only the parent journal's id, title and visibility: category and cover are
+// placeholders and the author is unknown until API item 4. A bookmark is never on the reader's own entry, so owner is always set.
+export const toSavedEntry = (b) => ({
+    journey: {
+        id: b.journal._id,
+        title: b.journal.title,
+        visibility: b.journal.visibility,
+        category: PLACEHOLDER_CATEGORY,
+        cover: null,
+        owner: UNKNOWN_AUTHOR,
+    },
+    entry: toEntry(b),
+});
 
 // owner is unset on the logged-in user's own journals, the way the components tell the author apart
 export const withViewer = (journey, me) => {
