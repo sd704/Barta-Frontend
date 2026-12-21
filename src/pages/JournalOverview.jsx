@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { journeyBySlug, author } from "../mockData/journals";
 import { backLinkFor } from "../utils/journalMeta";
-import { applyJournalChanges } from "../utils/journalEdits";
-import { journeySaved } from "../redux/journalSlice";
-import useEditedJournal from "../hooks/useEditedJournal";
+import { apiErrorMessage } from "../utils/apiError";
+import useJourney from "../hooks/useJourney";
 import useJournalAccess from "../hooks/useJournalAccess";
 import useToast from "../hooks/useToast";
+import { useUpdateJournalMutation } from "../redux/api/journalApi";
 import { copyLink } from "../utils/shareLink";
 import PageShell from "../components/common/PageShell";
+import PageLoader from "../components/common/PageLoader";
+import BusyOverlay from "../components/common/BusyOverlay";
 import ReadingProgress from "../components/common/ReadingProgress";
 import BackLink from "../components/common/BackLink";
 import JournalNotFound from "../components/common/JournalNotFound";
@@ -27,35 +27,35 @@ import TimelineSection from "../components/journalOverview/TimelineSection";
 import JournalDiscussion from "../components/journalOverview/JournalDiscussion";
 import ShareCard from "../components/journalOverview/ShareCard";
 
+const toast = (triggerToast, text) => triggerToast({ showPfp: false, text }, 2500);
+
 const JournalOverview = () => {
   const { jid } = useParams()
-  const base = journeyBySlug(jid);
-  const deleted = useSelector(s => Boolean(s.journal.deleted[jid]));
-  if (!base || deleted) return <JournalNotFound />;
+  const { journey, isLoading, error } = useJourney(jid);
+  if (isLoading) return <PageLoader />;
+  if (error) return <JournalNotFound error={error} />;
   // key resets local state (chapter edits, follow) when moving between journeys
-  return <JourneyView key={base.slug} base={base} />;
+  return <JourneyView key={journey.id} journey={journey} />;
 }
 
-// Chapter anchors are "#c<chapter no>", e.g. /journal/music-platform#c2 scrolls to chapter 2
+// Chapter anchors are "#c<chapter no>", e.g. /journal/<jid>#c2 scrolls to chapter 2
 const chapterAnchor = (ch) => `c${Number(ch.number)}`;
 
-const JourneyView = ({ base }) => {
-  const dispatch = useDispatch();
+const JourneyView = ({ journey }) => {
   const navigate = useNavigate();
   const { hash, state } = useLocation();
-  const journey = useEditedJournal(base);
-  const { relation, access, requestFollow, cancelRequest, approve } = useJournalAccess(journey);
+  const { relation, access, requestFollow, cancelRequest } = useJournalAccess(journey);
+  const [updateJournal, { isLoading: savingChapters }] = useUpdateJournalMutation();
   const scrollRef = useRef(null);
   const { ToastComponent, triggerToast } = useToast();
 
   const isOwner = !journey.owner;
-  const approvedCount = useSelector(s => s.journal.approvedFollowers[journey.slug]?.length ?? 0); // pending followers approved this session
-  const by = journey.owner ?? author;
+  const by = journey.by;
   const back = backLinkFor(state, journey);
 
   const [following, setFollowing] = useState(false);
   const [editingChapters, setEditingChapters] = useState(false);
-  const [locked, setLocked] = useState({}); // { [chapterId]: true } -> demo only, not saved
+  const [locked, setLocked] = useState({}); // { [chapterId]: true } -> demo only, not saved (API item 9)
 
   // Local copy for live renaming, re-synced whenever the saved chapters change
   const [chapters, setChapters] = useState(journey.chapters);
@@ -65,15 +65,23 @@ const JourneyView = ({ base }) => {
     setChapters(journey.chapters);
   }
 
+  const saveChapterNames = async () => {
+    const renamed = chapters.map((c) => ({ cid: c.id, title: c.title.trim() }));
+    if (renamed.some((c) => !c.title)) {
+      setChapters(journey.chapters);
+      return toast(triggerToast, "Chapter names cannot be empty.");
+    }
+    try {
+      await updateJournal({ jid: journey.id, chapters: renamed }).unwrap();
+    } catch (err) {
+      setChapters(journey.chapters);
+      toast(triggerToast, apiErrorMessage(err, "Unable to rename chapters."));
+    }
+  };
+
   const toggleChapterEditing = () => {
     // "Done" saves renamed chapters
-    if (editingChapters && chapters !== journey.chapters) {
-      try {
-        dispatch(journeySaved(applyJournalChanges(journey, { ...journey, chapters })));
-      } catch {
-        setChapters(journey.chapters);
-      }
-    }
+    if (editingChapters && chapters !== journey.chapters) saveChapterNames();
     setEditingChapters((e) => !e);
   };
 
@@ -102,33 +110,37 @@ const JourneyView = ({ base }) => {
   // Owner -> Add Entry, others -> Follow / Subscribe / Request; Edit and Delete render for the owner only
   const actions = (
     <>
-      {isOwner ? <AddEntryButton slug={journey.slug} /> : (
-        <FollowControl slug={journey.slug} relation={relation} following={following} setFollowing={setFollowing}
-          requestFollow={requestFollow} cancelRequest={cancelRequest} approve={approve} />
+      {isOwner ? <AddEntryButton journalId={journey.id} /> : (
+        <FollowControl journalId={journey.id} relation={relation} following={following} setFollowing={setFollowing}
+          requestFollow={requestFollow} cancelRequest={cancelRequest} />
       )}
-      <ShareButton onShare={() => copyLink(triggerToast, `/journal/${journey.slug}`, "Journal link has been copied!")} />
+      <ShareButton onShare={() => copyLink(triggerToast, `/journal/${journey.id}`, "Journal link has been copied!")} />
       <JournalEditDialog journey={journey} />
-      <DeleteJournalDialog journey={journey} />
+      <DeleteJournalDialog journey={journey} onError={(text) => toast(triggerToast, text)} />
     </>
   );
 
+  // Comments that exist stay readable after the author turns comments off
+  const showDiscussion = access === "full" && (journey.commentsAllowed || journey.commentCount > 0);
+
   return (
     <PageShell ref={scrollRef} top={<ReadingProgress containerRef={scrollRef} />} footer={ToastComponent}>
+      <BusyOverlay open={savingChapters} />
       <BackLink to={back.to} label={back.label} />
 
       <JournalHero
         intro={<JournalIntro journey={journey} by={by} isOwner={isOwner} actions={actions} />}
-        stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers + approvedCount} isOwner={isOwner} />}
-        sidebar={<AiSummary text={journey.aiSummary} />}
+        stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers} isOwner={isOwner} />}
+        sidebar={journey.aiSummary ? <AiSummary text={journey.aiSummary} /> : null}
       >
         <ChapterNav chapters={chapters} locked={locked} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
           isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
 
         <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}
           relation={relation} ownerName={by.fullName} requestFollow={requestFollow}
-          onShareEntry={(entry) => copyLink(triggerToast, `/journal/${journey.slug}/entry/${entry.id}`, "Entry link has been copied!")} />
+          onShareEntry={(entry) => copyLink(triggerToast, `/journal/${journey.id}/entry/${entry.id}`, "Entry link has been copied!")} />
 
-        {journey.commentsAllowed !== false && access === "full" && <JournalDiscussion journey={journey} />}
+        {showDiscussion && <JournalDiscussion journey={journey} isOwner={isOwner} onError={(text) => toast(triggerToast, text)} />}
       </JournalHero>
 
       <ShareCard journey={journey} authorName={by.fullName} showProgress={access === "full"} />

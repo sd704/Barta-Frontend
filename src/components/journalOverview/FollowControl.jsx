@@ -3,10 +3,10 @@ import cn from "../../utils/cn";
 import Button from "../common/Button";
 
 // Follow button for other people's journeys, changes with the access relation
-const FollowControl = ({ slug, relation, following, setFollowing, requestFollow, cancelRequest, approve }) => {
+const FollowControl = ({ journalId, relation, following, setFollowing, requestFollow, cancelRequest }) => {
 
     if (relation === "not-subscribed")
-        return <Button variant="accent" to={`/journal/${slug}/subscribe`} icon={BadgeDollarSign} className="px-4">Subscribe · $5</Button>;
+        return <Button variant="accent" to={`/journal/${journalId}/subscribe`} icon={BadgeDollarSign} className="px-4">Subscribe · $5</Button>;
 
     if (relation === "subscribed" || relation === "approved")
         return (
@@ -20,15 +20,9 @@ const FollowControl = ({ slug, relation, following, setFollowing, requestFollow,
 
     if (relation === "pending")
         return (
-            <span className="inline-flex flex-wrap items-center gap-3">
-                <Button variant="raised" onClick={cancelRequest} title="Cancel request">
-                    <Clock className="size-4 text-warning" strokeWidth={2.25} aria-hidden="true" /> Pending approval
-                </Button>
-                {/* Demo only: simulates the author approving the request */}
-                <Button variant="ghost" size="sm" onClick={approve} className="border border-dashed border-faint hover:border-muted">
-                    Demo: author approves
-                </Button>
-            </span>
+            <Button variant="raised" onClick={cancelRequest} title="Cancel request">
+                <Clock className="size-4 text-warning" strokeWidth={2.25} aria-hidden="true" /> Pending approval
+            </Button>
         );
 
     return (

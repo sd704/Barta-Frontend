@@ -4,7 +4,7 @@ import { fmtDateTime } from "../../utils/journalMeta";
 
 const BookmarkedEntryCard = ({ journey, entry }) => {
     return (
-        <Link to={`/journal/${journey.slug}/entry/${entry.id}`} state={{ backTo: "/library#bookmarks" }}
+        <Link to={`/journal/${journey.id}/entry/${entry.id}`} state={{ backTo: "/library#bookmarks" }}
             className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-page shadow-raised medium:flex-row
                 transition duration-200 ease-out-expo hover:-translate-y-0.5 hover:shadow-raised-hover">
             <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-card medium:aspect-auto medium:w-44 medium:self-stretch medium:min-h-44">

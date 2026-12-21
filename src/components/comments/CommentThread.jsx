@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CornerDownRight, Pencil, Trash2 } from "lucide-react";
+import { CornerDownRight, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { isMine } from "../../utils/commentEdits";
 import cn from "../../utils/cn";
 import Modal from "../common/Modal";
@@ -11,23 +11,29 @@ const actionCls = "micro inline-flex items-center gap-1.5 transition-colors poin
 const boxCls = "rounded-2xl border border-divider bg-page p-1";
 const boxFieldCls = "w-full min-h-18 resize-none rounded-xl bg-card p-3 text-sm text-ink placeholder:text-muted focus:outline-none";
 
-const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
+// onReply / onEdit / onDelete may return a promise of false to keep the box open (the request failed).
+// canModerate + onHide(id, isHidden): the journal author hides or shows a comment.
+// repliesSlot: replaces the nested comment.replies, for replies loaded on demand
+const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete, onHide, canModerate = false, repliesSlot }) => {
     const [replyOpen, setReplyOpen] = useState(false);
     const [replyText, setReplyText] = useState("");
     const [editing, setEditing] = useState(false);
     const [editText, setEditText] = useState(comment.body);
     const [confirming, setConfirming] = useState(false);
 
-    const sendReply = () => {
+    const mine = comment.isMine ?? isMine(comment);
+    const replyCount = comment.replies?.length ?? comment.replyCount ?? 0;
+
+    const sendReply = async () => {
         if (!replyText.trim()) return;
-        onReply(comment.id, replyText.trim());
+        if (await onReply(comment.id, replyText.trim()) === false) return;
         setReplyText("");
         setReplyOpen(false);
     };
 
-    const save = () => {
+    const save = async () => {
         if (!editText.trim()) return;
-        onEdit(comment.id, editText.trim());
+        if (await onEdit(comment.id, editText.trim()) === false) return;
         setEditing(false);
     };
 
@@ -46,6 +52,7 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
                     <div className="flex flex-wrap items-center gap-x-2 mb-1">
                         <span className="text-sm font-medium break-words text-ink">{comment.author}</span>
                         <span className="micro">{comment.timeAgo}{comment.edited ? " · edited" : ""}</span>
+                        {comment.isHidden && <span className="micro flex items-center gap-1 text-warning"><EyeOff className="size-3" aria-hidden="true" /> Hidden from readers</span>}
                     </div>
 
                     {/* Comment Body / Edit Box */}
@@ -74,7 +81,13 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
                         <button type="button" onClick={() => setReplyOpen((o) => !o)} className={cn(actionCls, "hover:text-accent")}>
                             <CornerDownRight className="size-3" aria-hidden="true" />{replyOpen ? "Cancel" : "Reply"}
                         </button>
-                        {isMine(comment) && !editing && (
+                        {canModerate && onHide && (
+                            <button type="button" onClick={() => onHide(comment.id, !comment.isHidden)} className={cn(actionCls, "hover:text-ink")}>
+                                {comment.isHidden ? <Eye className="size-3" aria-hidden="true" /> : <EyeOff className="size-3" aria-hidden="true" />}
+                                {comment.isHidden ? "Unhide" : "Hide"}
+                            </button>
+                        )}
+                        {mine && !editing && (
                             <>
                                 <button type="button" onClick={() => { setEditText(comment.body); setEditing(true); }} className={cn(actionCls, "hover:text-ink")}>
                                     <Pencil className="size-3" aria-hidden="true" /> Edit
@@ -103,17 +116,17 @@ const CommentThread = ({ comment, depth = 0, onReply, onEdit, onDelete }) => {
 
             {/* Delete confirmation, same dim-background dialog as Edit entry */}
             <Modal open={confirming} onClose={() => setConfirming(false)} title={`Delete this ${depth > 0 ? "reply" : "comment"}?`} className="max-w-sm"
-                description={comment.replies?.length ? "Its replies will be deleted too." : undefined}>
+                description={replyCount ? "Its replies will be deleted too." : undefined}>
                 <DialogFooter onCancel={() => setConfirming(false)} cancelLabel="Keep" focusCancel divider={false}>
                     <DangerButton onClick={() => { onDelete(comment.id); setConfirming(false); }}>Delete</DangerButton>
                 </DialogFooter>
             </Modal>
 
-            {comment.replies && comment.replies.length > 0 && (
+            {repliesSlot ?? (comment.replies && comment.replies.length > 0 && (
                 <div className="mt-6 space-y-6">
                     {comment.replies.map((r) => (<CommentThread key={r.id} comment={r} depth={depth + 1} onReply={onReply} onEdit={onEdit} onDelete={onDelete} />))}
                 </div>
-            )}
+            ))}
         </div>
     );
 }

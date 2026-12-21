@@ -4,6 +4,8 @@ import userApi from "./api/userApi" // Intentional side-effect import to registe
 import chatApi from "./api/chatApi" // Intentional side-effect import
 import connectionsApi from "./api/connectionsApi" // Intentional side-effect import
 import requestsApi from "./api/requestsApi" // Intentional side-effect import
+import journalApi from "./api/journalApi" // Intentional side-effect import
+import commentApi from "./api/commentApi" // Intentional side-effect import
 import presenceReducer from "./presenceSlice"
 import journalReducer from "./journalSlice"
 

@@ -1,9 +1,15 @@
 // relation: "owner" | "open" | "subscribed" | "not-subscribed" | "approved" | "pending" | "not-selected"
-// state: { subscribed, pending, approved } booleans for this journey
-export const relationFor = (journey, { subscribed, pending, approved }) => {
+// state: { subscribed, pending } booleans for this journey, kept locally until the follow and subscribe calls are wired
+export const relationFor = (journey, { subscribed, pending }) => {
     if (!journey.owner) return "owner";
+    // API journeys: the view the API sent decides access
+    if (journey.view) {
+        if (journey.visibility === "subscribed") return journey.view === "full" ? "subscribed" : "not-subscribed";
+        if (journey.visibility === "selected") return journey.view === "full" ? "approved" : pending ? "pending" : "not-selected";
+        return "open";
+    }
     if (journey.visibility === "subscribed") return subscribed ? "subscribed" : "not-subscribed";
-    if (journey.visibility === "selected") return approved ? "approved" : pending ? "pending" : "not-selected";
+    if (journey.visibility === "selected") return pending ? "pending" : "not-selected";
     return "open";
 };
 

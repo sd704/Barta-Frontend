@@ -2,18 +2,17 @@ import { Link, useLocation } from "react-router-dom";
 import { Heart, MessageCircle, Share2, ArrowUpRight, Lock } from "lucide-react";
 import cn from "../../utils/cn";
 import { typeMeta, fmtDateTime } from "../../utils/journalMeta";
-import useComments from "../../hooks/useComments";
 
 // compact -> collapsed to title while editing chapters, titleOnly -> locked preview of a paid journey
 // onShare -> makes the share icon a button (copies the entry link); without it the icon is just decoration
-const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false, onShare }) => {
-    const meta = typeMeta[entry.type];
-    const { date, time } = fmtDateTime(entry.date);
+const TimelineEntry = ({ entry, journalId, compact = false, titleOnly = false, onShare }) => {
+    const meta = typeMeta[entry.type] ?? typeMeta.journal; // a teaser title comes without type and date
+    const { date, time } = entry.date ? fmtDateTime(entry.date) : {};
     const Icon = meta.Icon;
     const big = entry.type === "milestone" || entry.type === "launch";
     const collapsed = compact || titleOnly;
     const { state } = useLocation(); // carries the "back to Library / Journal" target on to the entry page
-    const { total: commentCount } = useComments(`entry:${journeySlug}:${entry.id}`, entry.comments);
+    const commentCount = entry.commentCount ?? entry.comments?.length ?? 0;
 
     return (
         <div className="relative pl-11 medium:pl-16">
@@ -25,7 +24,7 @@ const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false,
             </div>
 
             {/* Journal Entry Card */}
-            <Link to={`/journal/${journeySlug}/entry/${entry.id}`} state={state}
+            <Link to={`/journal/${journalId}/entry/${entry.id}`} state={state}
                 className={cn("group block rounded-xl bg-card shadow-soft transition-all duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-lift",
                     collapsed ? "px-4 py-3 medium:px-6" : "p-4 medium:p-6")}
             >
@@ -33,9 +32,11 @@ const TimelineEntry = ({ entry, journeySlug, compact = false, titleOnly = false,
                 {/* JOURNAL . JAN 8, 2024 . 10:30 AM */}
                 <div className={cn("flex items-center justify-between gap-3 transition-all duration-500", collapsed ? "mb-1" : "mb-3")}>
                     <div className="flex items-center gap-2 min-w-0">
-                        <span className={cn("micro", meta.color)}>{meta.label}</span>
-                        <span className="size-0.5 rounded-full bg-muted/50 shrink-0" />
-                        <span className="micro truncate">{date} · {time}</span>
+                        <span className={cn("micro", meta.color)}>{entry.type ? meta.label : "Entry"}</span>
+                        {date && <>
+                            <span className="size-0.5 rounded-full bg-muted/50 shrink-0" />
+                            <span className="micro truncate">{date} · {time}</span>
+                        </>}
                     </div>
                     <ArrowUpRight className="size-4 text-muted opacity-0 group-hover:text-accent group-hover:opacity-100 pointer-coarse:opacity-100 transition-[color,opacity] shrink-0" aria-hidden="true" />
                 </div>

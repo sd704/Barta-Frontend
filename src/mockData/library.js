@@ -1,11 +1,11 @@
 import { communityJourneys } from "./journals";
 
 // Demo collection of the signed-in user
-const followedSlugs = new Set(["indie-synth", "japanese-n3", "marathon-sub4", "first-saas"]);
+const followedIds = new Set(["indie-synth", "japanese-n3", "marathon-sub4", "first-saas"]);
 const bookmarkedIds = new Set(["s-02", "s-03", "j-01", "r2-02", "r2-03", "sa-02"]);
 
 export const followedJourneys = communityJourneys
-    .filter((journey) => followedSlugs.has(journey.slug))
+    .filter((journey) => followedIds.has(journey.id))
     .sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
 
 export const bookmarkedEntries = communityJourneys
@@ -21,7 +21,7 @@ const followedTags = new Set(followedJourneys.flatMap((j) => j.entries.flatMap((
 
 // reason: "Followed by friends" | "Similar tags" | "Public"
 export const discoverJourneys = communityJourneys
-    .filter((j) => !followedSlugs.has(j.slug))
+    .filter((j) => !followedIds.has(j.id))
     .map((journey) => {
         const shared = (journey.tags ?? []).filter((t) => followedTags.has(t.toLowerCase()));
         const reason = journey.followedBy?.length ? "Followed by friends" : shared.length ? "Similar tags" : "Public";

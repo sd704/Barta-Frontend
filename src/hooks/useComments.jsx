@@ -2,7 +2,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { commentsChanged } from "../redux/journalSlice"
 import { addComment, addReplyComment, editCommentBody, removeComment, countComments } from "../utils/commentEdits"
 
-// scope -> "journal:slug" or "entry:slug:entryId", base -> seed comments for that scope
+// scope -> "journal:journalId" or "entry:id:entryId", base -> seed comments for that scope
 const useComments = (scope, base) => {
     const dispatch = useDispatch()
     const stored = useSelector(s => s.journal.comments[scope])

@@ -204,7 +204,7 @@ Nothing fell over. The CPU graphs barely twitched. Every assumption from the las
 ];
 
 const musicJourney = {
-    slug: "music-platform",
+    id: "music-platform",
     title: "Building a music platform",
     description: "Designing and building a discovery-first listening platform for independent jazz. From the first sketch to a functional beta.",
     category: "Product",
@@ -248,7 +248,7 @@ const simpleEntry = (id, type, title, preview, date, chapterId, extras = {},) =>
 });
 
 const kanjiJourney = {
-    slug: "learning-kanji",
+    id: "learning-kanji",
     title: "Learning Kanji",
     description: "Daily log of 2,136 Jōyō kanji study and stroke order practice.",
     category: "Language",
@@ -276,7 +276,7 @@ const kanjiJourney = {
 };
 
 const porscheJourney = {
-    slug: "porsche-911",
+    id: "porsche-911",
     title: "Restoring the 911 engine",
     description: "A full mechanical restoration of a 1974 air-cooled flat six.",
     category: "Mechanical",
@@ -299,7 +299,7 @@ const porscheJourney = {
 };
 
 const bookJourney = {
-    slug: "writing-a-novel",
+    id: "writing-a-novel",
     title: "Writing a novel",
     description: "Drafting a quiet science-fiction novel — 80,000 words across one year.",
     category: "Writing",
@@ -320,7 +320,7 @@ const bookJourney = {
 };
 
 const fitnessJourney = {
-    slug: "fitness-transformation",
+    id: "fitness-transformation",
     title: "Fitness transformation",
     description: "A two-year strength and conditioning project — kettlebells, climbing, and recovery.",
     category: "Health",
@@ -341,7 +341,7 @@ const fitnessJourney = {
 };
 
 const reactJourney = {
-    slug: "learning-react",
+    id: "learning-react",
     title: "Learning React, properly",
     description: "Going back to fundamentals — hooks, suspense, server components.",
     category: "Engineering",
@@ -367,16 +367,16 @@ export const demoJourneys = [musicJourney, kanjiJourney, porscheJourney, bookJou
 // ---------------- Community journeys (other people) ----------------
 
 // chapters: [{ title, entries: [[id, type, title, preview, date], ...] }]
-const community = (slug, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated, chapters, extra = {}) => {
-    const all = chapters.flatMap((c, i) => c.entries.map((e) => ({ e, chapterId: `${slug}-c${i + 1}` })));
+const community = (id, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated, chapters, extra = {}) => {
+    const all = chapters.flatMap((c, i) => c.entries.map((e) => ({ e, chapterId: `${id}-c${i + 1}` })));
     return {
-        slug, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated,
+        id, title, description, category, cover, owner, tags, followedBy, visibility, lastUpdated,
         status: "active", pinned: false, startedAt: "2024-01-15", durationDays: 180, progress: 45,
         followers: 120 + title.length * 7,
         entryCount: all.length,
         milestoneCount: all.filter(({ e }) => e[1] === "milestone").length,
         aiSummary: `${owner.fullName} has been documenting ${title.toLowerCase()} with steady, honest entries.`,
-        chapters: chapters.map((c, i) => ({ id: `${slug}-c${i + 1}`, number: String(i + 1).padStart(2, "0"), title: c.title, entries: c.entries.map((e) => e[0]) })),
+        chapters: chapters.map((c, i) => ({ id: `${id}-c${i + 1}`, number: String(i + 1).padStart(2, "0"), title: c.title, entries: c.entries.map((e) => e[0]) })),
         entries: all.map(({ e: [id, type, t, preview, date], chapterId }) => simpleEntry(id, type, t, preview, date, chapterId, { tags: tags.slice(0, 2), visibility })),
         ...extra,
     };
@@ -479,7 +479,7 @@ export const communityJourneys = [
     ]),
 ];
 
-// Journal-level discussion threads, keyed by journey slug
+// Journal-level discussion threads, keyed by journey id
 export const journalComments = {
     "music-platform": [
         {
@@ -500,4 +500,4 @@ export const journalComments = {
     ],
 };
 
-export const journeyBySlug = (slug) => demoJourneys.find((j) => j.slug === slug) ?? communityJourneys.find((j) => j.slug === slug)
+export const journeyById = (id) => demoJourneys.find((j) => j.id === id) ?? communityJourneys.find((j) => j.id === id)

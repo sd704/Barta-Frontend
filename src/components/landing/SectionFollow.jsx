@@ -3,7 +3,7 @@ import ChapterDivider from "../journalOverview/ChapterDivider";
 import TimelineEntry from "../journalOverview/TimelineEntry";
 import { DISPLAY, LabelMono, Reveal, StaticDemo, WindowFrame, ease } from "./primitives";
 
-const SLUG = "landing-learning-japanese";
+const JOURNAL_ID = "landing-learning-japanese";
 
 const entry = (id, type, title, preview, date, likes) => ({ id, type, title, preview, date, likes, tags: [], comments: [] });
 
@@ -57,7 +57,7 @@ const SectionFollow = () => {
                                                 <motion.div key={e.id}
                                                     initial={{ opacity: 0, x: -8 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-15% 0px" }}
                                                     transition={{ delay: ORDER.indexOf(e.id) * 0.12, ease }}>
-                                                    <TimelineEntry entry={e} journeySlug={SLUG} />
+                                                    <TimelineEntry entry={e} journalId={JOURNAL_ID} />
                                                 </motion.div>
                                             ))}
                                         </div>

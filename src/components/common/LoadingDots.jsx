@@ -1,12 +1,12 @@
 import { motion } from "motion/react"
 
-// LOADING label over five bouncing orange keys; PageLoader centres it on the screen
-const LoadingDots = () => {
+// LOADING label over five bouncing orange keys; PageLoader centres it on the screen. label: e.g. "SAVING"
+const LoadingDots = ({ label = "LOADING" }) => {
     return (
-        <motion.div className="flex flex-col items-center" role="status" aria-label="Loading"
+        <motion.div className="flex flex-col items-center" role="status" aria-label={label.toLowerCase()}
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}>
-            <span className="font-mono tracking-widest text-muted">LOADING</span>
+            <span className="font-mono tracking-widest text-muted">{label}</span>
 
             <div className="flex gap-3">
                 {[0, 1, 2, 3, 4].map((i) => (

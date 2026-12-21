@@ -1,12 +1,12 @@
-import CommentsSection from "../comments/CommentsSection";
+import ApiCommentsSection from "../comments/ApiCommentsSection";
 
-// ref is the scroll target of the dock's comment button
-const EntryComments = ({ ref, allowed, scope, base }) => {
+// ref is the scroll target of the dock's comment button. scope: { jid, eid }
+// canModerate: the journal author can hide comments. onError(message): the page shows it in a toast
+const EntryComments = ({ ref, scope, canModerate, onError }) => {
     return (
         <div ref={ref} className="scroll-mt-6">
-            {allowed
-                ? <CommentsSection scope={scope} base={base} />
-                : <p className="mt-16 border-t border-divider pt-12 text-sm text-muted">Comments are not allowed on this entry.</p>}
+            <ApiCommentsSection scope={scope} canModerate={canModerate} onError={onError}
+                closedNote="Comments are not allowed on this entry." />
         </div>
     );
 }

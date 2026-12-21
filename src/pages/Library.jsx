@@ -54,7 +54,7 @@ const Library = () => {
     // Bookmarks grouped by journey for the "folders" view
     const folders = Object.values(
         saved.reduce((acc, item) => {
-            (acc[item.journey.slug] ??= { journey: item.journey, items: [] }).items.push(item);
+            (acc[item.journey.id] ??= { journey: item.journey, items: [] }).items.push(item);
             return acc;
         }, {}),
     ).sort((a, b) => a.journey.title.localeCompare(b.journey.title));

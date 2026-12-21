@@ -24,7 +24,7 @@ const EntryMarginalia = ({ entry, journey, linkState, compact = false, showTags 
 
                 <div className="pt-6 border-t border-divider">
                     <div className="label mb-3">From journey</div>
-                    <Link to={`/journal/${journey.slug}`} state={linkState} className="group block">
+                    <Link to={`/journal/${journey.id}`} state={linkState} className="group block">
                         <div className="mb-3 aspect-video overflow-hidden rounded-xl bg-card">
                             {journey.cover && <img src={journey.cover} alt={`${journey.title} cover`} className="size-full object-cover transition-transform duration-300 group-hover:scale-102" />}
                         </div>
@@ -58,7 +58,7 @@ const CompactMarginalia = ({ entry, journey, linkState, showTags, className }) =
                 </div>
             )}
 
-            <Link to={`/journal/${journey.slug}`} state={linkState} className="group flex items-center gap-4">
+            <Link to={`/journal/${journey.id}`} state={linkState} className="group flex items-center gap-4">
                 <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-card">
                     {journey.cover && <img src={journey.cover} alt="" className="size-full object-cover" />}
                 </div>

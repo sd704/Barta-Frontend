@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { useParams, useLocation } from 'react-router-dom'
-import { useSelector } from "react-redux";
-import { journeyBySlug, author } from "../mockData/journals";
 import { backLinkFor } from "../utils/journalMeta";
-import useEditedJournal from "../hooks/useEditedJournal";
+import useJourney from "../hooks/useJourney";
 import useJournalAccess from "../hooks/useJournalAccess";
-import useComments from "../hooks/useComments";
 import useToast from "../hooks/useToast";
+import { useGetLoggedInUserQuery } from "../redux/api/userApi";
+import { useGetEntryQuery } from "../redux/api/journalApi";
 import { copyLink } from "../utils/shareLink";
 import PageShell from "../components/common/PageShell";
+import PageLoader from "../components/common/PageLoader";
 import ReadingProgress from "../components/common/ReadingProgress";
 import MarkdownBody from "../components/common/MarkdownBody";
 import ReadingSurface from "../components/common/ReadingSurface";
@@ -27,42 +27,48 @@ import FloatingDock from "../components/journalEntry/FloatingDock";
 
 const JournalEntry = () => {
     const { jid, eid } = useParams()
-    const base = journeyBySlug(jid);
-    const deleted = useSelector(s => Boolean(s.journal.deleted[jid]));
-    const edited = useSelector(s => s.journal.journeys[jid]);
-    // Check the edited copy, so an entry deleted this session is gone
-    if (!base || deleted || !(edited ?? base).entries.some(e => e.id === eid)) return <JournalNotFound what="Entry" />;
-    return <EntryGate key={`${jid}:${eid}`} base={base} entryId={eid} />;
+    const { journey, isLoading, error } = useJourney(jid);
+    if (isLoading) return <PageLoader />;
+    if (error) return <JournalNotFound error={error} />;
+    return <EntryGate key={`${jid}:${eid}`} journey={journey} entryId={eid} />;
 }
 
 // Locked page for paid / approval-only journeys
-const EntryGate = ({ base, entryId }) => {
-    const journey = useEditedJournal(base);
-    const entry = journey.entries.find(e => e.id === entryId);
+const EntryGate = ({ journey, entryId }) => {
     const { access } = useJournalAccess(journey);
 
-    if (access === "full") return <EntryContent journey={journey} entry={entry} />;
+    if (access === "full") return <EntryLoader journey={journey} entryId={entryId} />;
 
     return (
         <PageShell width="unit-1" className="pt-8 text-center">
-            <LockedEntry journey={journey} entry={entry} paid={access === "titles"} />
+            <LockedEntry journey={journey} entry={journey.entries.find(e => e.id === entryId)} paid={access === "titles"} />
         </PageShell>
     );
+}
+
+// The body comes from the entry route, the journal only lists the entries for the timeline
+const EntryLoader = ({ journey, entryId }) => {
+    const { data: entry, isLoading, error } = useGetEntryQuery(entryId);
+    if (isLoading) return <PageLoader />;
+    if (error) return <JournalNotFound what="Entry" error={error} />;
+    if (String(entry.journalId) !== String(journey.id)) return <JournalNotFound what="Entry" />;
+    return <EntryContent journey={journey} entry={entry} />;
 }
 
 const EntryContent = ({ journey, entry }) => {
     const scrollRef = useRef(null);
     const commentsRef = useRef(null);
     const { ToastComponent, triggerToast } = useToast();
+    const { data: me } = useGetLoggedInUserQuery();
 
-    const by = journey.owner ?? author;
+    const by = journey.by;
     const { state } = useLocation();
     const back = backLinkFor(state, journey);
+    const isOwner = !journey.owner;
+    const isAuthor = String(entry.authorId) === String(me?._id);
+    const showError = (text) => triggerToast({ showPfp: false, text }, 2500);
 
-    const commentScope = `entry:${journey.slug}:${entry.id}`;
-    const { total: commentCount } = useComments(commentScope, entry.comments);
-    const commentsAllowed = entry.commentsAllowed !== false && journey.commentsAllowed !== false;
-
+    // Local only for other readers until the like and bookmark calls are wired (API item 2)
     const [liked, setLiked] = useState(false);
     const [saved, setSaved] = useState(false);
 
@@ -81,7 +87,7 @@ const EntryContent = ({ journey, entry }) => {
     const ownerActions = (
         <>
             <EntryEditDialog journey={journey} entry={entry} />
-            <DeleteEntryDialog journey={journey} entry={entry} />
+            <DeleteEntryDialog journey={journey} entry={entry} onError={showError} />
         </>
     );
 
@@ -89,9 +95,10 @@ const EntryContent = ({ journey, entry }) => {
         <PageShell ref={scrollRef} className="grid grid-cols-1 gap-8 large:cols-3-1"
             top={<ReadingProgress containerRef={scrollRef} />}
             footer={<>
-                <FloatingDock entry={entry} commentCount={commentCount} liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
+                <FloatingDock entry={entry} commentCount={entry.commentCount} isAuthor={isAuthor}
+                    liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
                     onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                    onShare={() => copyLink(triggerToast, `/journal/${journey.slug}/entry/${entry.id}`, "Entry link has been copied!")} />
+                    onShare={() => copyLink(triggerToast, `/journal/${journey.id}/entry/${entry.id}`, "Entry link has been copied!")} />
                 {ToastComponent}
             </>}>
 
@@ -101,8 +108,8 @@ const EntryContent = ({ journey, entry }) => {
                 <EntryCover src={entry.cover} />
                 <ReadingSurface className="p-4 medium:p-6 large:p-6" innerClassName="mx-0"><MarkdownBody>{entry.body}</MarkdownBody></ReadingSurface>
                 <EntryMarginalia compact entry={entry} journey={journey} linkState={state} className="mt-12" />
-                <EntryPrevNext prev={prev} next={next} slug={journey.slug} />
-                <EntryComments ref={commentsRef} allowed={commentsAllowed} scope={commentScope} base={entry.comments} />
+                <EntryPrevNext prev={prev} next={next} journalId={journey.id} />
+                <EntryComments ref={commentsRef} scope={{ jid: journey.id, eid: entry.id }} canModerate={isOwner} onError={showError} />
             </EntryArticle>
 
             <EntryMarginalia entry={entry} journey={journey} linkState={state} />

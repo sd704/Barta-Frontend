@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import cn from "../../utils/cn";
 
-const PrevNextCard = ({ side, entry, slug }) => {
+const PrevNextCard = ({ side, entry, journalId }) => {
     const { state } = useLocation(); // keeps the "back to ..." target while moving between entries
     if (!entry)
         return (
@@ -11,7 +11,7 @@ const PrevNextCard = ({ side, entry, slug }) => {
             </div>
         );
     return (
-        <Link to={`/journal/${slug}/entry/${entry.id}`} state={state}
+        <Link to={`/journal/${journalId}/entry/${entry.id}`} state={state}
             className={cn("group block rounded-2xl bg-card p-5 shadow-soft transition duration-200 ease-out-expo hover:-translate-y-0.5 hover:shadow-lift",
                 side === "next" && "text-right")}>
             <div className={cn("micro mb-3 flex items-center gap-2", side === "next" && "justify-end")}>

@@ -15,7 +15,7 @@ const JournalControls = ({ query, onQuery, filter, onFilter, sort, onSort }) => 
     return (
         <div className="@container mb-8">
             <div className="flex flex-wrap items-center gap-3">
-                <SearchField value={query} onChange={onQuery} placeholder="Search journeys, tags, categories…" label="Search journeys" className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1" />
+                <SearchField value={query} onChange={onQuery} placeholder="Search journeys or categories…" label="Search journeys" className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1" />
                 <Segmented options={STATUS_FILTERS} value={filter} onChange={onFilter} label="Filter by status" className="min-w-0" />
                 <SortSelect options={SORTS} value={sort} onChange={onSort} className="max-w-full [&_select]:min-w-0" />
             </div>

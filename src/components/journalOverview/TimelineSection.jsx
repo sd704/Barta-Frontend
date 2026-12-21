@@ -5,7 +5,7 @@ import Timeline from "./Timeline";
 const TimelineSection = ({ journey, chapters, controls, access, relation, ownerName, requestFollow, onShareEntry }) => {
     return (
         <section className="mt-12">
-            {access !== "full" && <AccessBanner slug={journey.slug} relation={relation} owner={ownerName} requestFollow={requestFollow} />}
+            {access !== "full" && <AccessBanner journalId={journey.id} relation={relation} owner={ownerName} requestFollow={requestFollow} />}
             <Timeline journey={journey} chapters={chapters} controls={controls} access={access} onShareEntry={onShareEntry} />
         </section>
     );

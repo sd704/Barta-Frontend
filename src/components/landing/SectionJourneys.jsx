@@ -1,9 +1,9 @@
 import { motion } from "motion/react";
 import JournalCard from "../common/JournalCard";
-import { journeyBySlug } from "../../mockData/journals";
+import { journeyById } from "../../mockData/journals";
 import { DISPLAY, LabelMono, Reveal, StaticDemo } from "./primitives";
 
-const cover = (slug) => journeyBySlug(slug).cover;
+const cover = (journalId) => journeyById(journalId).cover;
 
 // Landing demo journeys in the shape JournalCard reads; the description is the latest milestone
 const JOURNEYS = [
@@ -15,7 +15,7 @@ const JOURNEYS = [
     { title: "Restoring a Classic Car", category: "Mechanical", cover: cover("porsche-911"), followers: "540", entryCount: 63, milestoneCount: 6, milestone: "Engine runs again", progress: 58, lastUpdated: "2026-12-03" },
 ].map((j) => ({
     ...j,
-    slug: `landing-${j.title.toLowerCase().replaceAll(" ", "-")}`,
+    id: `landing-${j.title.toLowerCase().replaceAll(" ", "-")}`,
     description: `Latest: ${j.milestone}`,
     status: "active",
     visibility: "public",
@@ -35,7 +35,7 @@ const SectionJourneys = () => {
                     Each card is laid out ~400px wide like on /journal and zoomed down, so it keeps the real card's proportions */}
                 <div className="mx-auto mt-16 grid max-w-xs grid-cols-1 gap-6 medium:max-w-2xl medium:grid-cols-2 large:max-w-4xl large:grid-cols-3">
                     {JOURNEYS.map((j, i) => (
-                        <Reveal key={j.slug} delay={i * 0.06}>
+                        <Reveal key={j.id} delay={i * 0.06}>
                             <motion.div whileHover={{ y: -4 }}>
                                 <StaticDemo className="[zoom:0.75]">
                                     <JournalCard journey={j} />

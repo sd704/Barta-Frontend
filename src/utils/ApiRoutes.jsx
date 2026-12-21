@@ -33,3 +33,30 @@ export const GET_USER_BY_ID = (uid) => ({ url: `/search/id?id=${uid}`, method: '
 export const GET_CHATS = (uid) => ({ url: `/chats/${uid}`, method: 'GET' })
 export const GET_ALL_CHATS = () => ({ url: `/chats`, method: 'GET' })
 
+// JOURNALS
+export const GET_MY_JOURNALS = () => ({ url: `/journals`, method: 'GET' })
+export const CREATE_JOURNAL = () => ({ url: `/journals`, method: 'POST' })
+export const GET_JOURNAL = (jid) => ({ url: `/journals/${jid}`, method: 'GET' })
+export const UPDATE_JOURNAL = (jid) => ({ url: `/journals/${jid}`, method: 'PATCH' })
+export const DELETE_JOURNAL = (jid) => ({ url: `/journals/${jid}`, method: 'DELETE' })
+export const DELETE_CHAPTER = (jid, cid) => ({ url: `/journals/${jid}/chapters/${cid}`, method: 'DELETE' })
+
+// ENTRIES
+export const CREATE_ENTRY = (jid) => ({ url: `/journals/${jid}/entries`, method: 'POST' })
+export const GET_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'GET' })
+export const UPDATE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'PATCH' })
+export const DELETE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'DELETE' })
+
+// FOLLOWERS
+export const GET_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/followers`, method: 'GET' })
+export const REVIEW_FOLLOWER = (jid, uid) => ({ url: `/journals/${jid}/followers/${uid}`, method: 'PATCH' })
+
+// COMMENTS
+export const GET_COMMENTS = () => ({ url: `/comments`, method: 'GET' })
+export const CREATE_COMMENT = () => ({ url: `/comments`, method: 'POST' })
+export const GET_REPLIES = (commentId) => ({ url: `/comments/${commentId}/replies`, method: 'GET' })
+export const CREATE_REPLY = (commentId) => ({ url: `/comments/${commentId}/replies`, method: 'POST' })
+export const UPDATE_COMMENT = (commentId) => ({ url: `/comments/${commentId}`, method: 'PATCH' })
+export const HIDE_COMMENT = (commentId) => ({ url: `/comments/hide/${commentId}`, method: 'PATCH' })
+export const DELETE_COMMENT = (commentId) => ({ url: `/comments/${commentId}`, method: 'DELETE' })
+

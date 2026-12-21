@@ -38,7 +38,7 @@ const JournalCard = ({ journey, showAuthor = false, onPin }) => {
     const pinLabel = journey.pinned ? "Unpin Journal" : "Pin Journal";
 
     return (
-        <MotionLink to={`/journal/${journey.slug}`} state={{ backTo: pathname + hash }}
+        <MotionLink to={`/journal/${journey.id}`} state={{ backTo: pathname + hash }}
             className="group relative block rounded-2xl bg-card shadow-raised transition-shadow duration-200 hover:shadow-raised-hover"
             whileHover={{ y: -2 }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
@@ -52,8 +52,8 @@ const JournalCard = ({ journey, showAuthor = false, onPin }) => {
             {/* Clips the cover flush to the card's top corners */}
             <div className="overflow-hidden rounded-2xl">
                 <div className="relative aspect-video overflow-hidden bg-page">
-                    <img src={journey.cover} alt="" width={1280} height={720} loading="lazy" decoding="async"
-                        className="size-full object-cover transition-transform duration-500 group-hover:scale-102" />
+                    {journey.cover && <img src={journey.cover} alt="" width={1280} height={720} loading="lazy" decoding="async"
+                        className="size-full object-cover transition-transform duration-500 group-hover:scale-102" />}
                     <div role="img" aria-label={visibility} title={visibility}
                         className={cn("absolute top-3 right-3 grid h-7 place-items-center rounded-full bg-page text-muted", withText ? "px-3" : "w-7")}>
                         <VisibilityIcon v={journey.visibility} />

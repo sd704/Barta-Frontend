@@ -24,7 +24,7 @@ const FeedArticle = ({ journey, entry }) => {
     const [saved, setSaved] = useState(false);
     const [commentsOpen, setCommentsOpen] = useState(false);
 
-    const commentScope = `entry:${journey.slug}:${entry.id}`;
+    const commentScope = `entry:${journey.id}:${entry.id}`;
     const { total: commentCount } = useComments(commentScope, entry.comments);
     const commentsAllowed = entry.commentsAllowed !== false && journey.commentsAllowed !== false;
 
@@ -35,7 +35,7 @@ const FeedArticle = ({ journey, entry }) => {
             <nav className="micro mb-8 flex items-center gap-2">
                 <Link to="/journal" className="transition-colors hover:text-ink">Journal</Link>
                 <span aria-hidden="true">/</span>
-                <Link to={`/journal/${journey.slug}`} state={{ backTo: pathname + hash }} className="max-w-3xs truncate transition-colors hover:text-accent">{journey.title}</Link>
+                <Link to={`/journal/${journey.id}`} state={{ backTo: pathname + hash }} className="max-w-3xs truncate transition-colors hover:text-accent">{journey.title}</Link>
             </nav>
 
             <div className="grid grid-cols-1 gap-8 large:cols-3-1">
@@ -83,7 +83,7 @@ const FeedArticle = ({ journey, entry }) => {
                         </AnimatePresence>
                     </div>
 
-                    <Button to={`/journal/${journey.slug}/entry/${entry.id}`} state={{ backTo: pathname + hash }} iconRight={ArrowUpRight} className="mt-8">
+                    <Button to={`/journal/${journey.id}/entry/${entry.id}`} state={{ backTo: pathname + hash }} iconRight={ArrowUpRight} className="mt-8">
                         View full entry
                     </Button>
                 </ReadingSurface>

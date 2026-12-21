@@ -8,7 +8,7 @@ const EntryBreadcrumb = ({ back, journey, state }) => {
             <ArrowLeft className="size-3" aria-hidden="true" />
             <Link to={back.to} className="hover:text-ink transition-colors">{back.label}</Link>
             <span aria-hidden="true">/</span>
-            <Link to={`/journal/${journey.slug}`} state={state} className="hover:text-ink transition-colors truncate max-w-xs">{journey.title}</Link>
+            <Link to={`/journal/${journey.id}`} state={state} className="hover:text-ink transition-colors truncate max-w-xs">{journey.title}</Link>
         </nav>
     );
 }

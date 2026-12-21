@@ -26,7 +26,7 @@ const BookmarkFolderCard = ({ journey, items, index, isOpen, onToggle }) => {
                 <AnimatePresence initial={false}>
                     {(isOpen ? items : items.slice(0, 2)).map(({ entry }) => (
                         <motion.li key={entry.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
-                            <Link to={`/journal/${journey.slug}/entry/${entry.id}`} state={{ backTo: "/library#bookmarks" }} className="group flex items-center justify-between gap-3 px-5 py-3 hover:bg-card transition-colors">
+                            <Link to={`/journal/${journey.id}/entry/${entry.id}`} state={{ backTo: "/library#bookmarks" }} className="group flex items-center justify-between gap-3 px-5 py-3 hover:bg-card transition-colors">
                                 <span className="truncate text-sm text-ink group-hover:text-info transition-colors">{entry.title}</span>
                                 <span className="micro shrink-0">{entry.type}</span>
                             </Link>

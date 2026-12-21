@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { useDispatch, useSelector } from "react-redux";
 import { Clock, UserCheck, Users } from "lucide-react";
 import Modal from "../common/Modal";
 import Segmented from "../common/Segmented";
 import Button from "../common/Button";
-import { followerApproved } from "../../redux/journalSlice";
-import { FOLLOWERS, PENDING } from "../../mockData/followers";
+import ListLoader from "../common/ListLoader";
+import { useGetFollowersQuery, useReviewFollowerMutation } from "../../redux/api/journalApi";
+import getLastSeenTime from "../../utils/getLastSeenTime";
+import { fmtDateTime } from "../../utils/journalMeta";
+import { apiErrorMessage } from "../../utils/apiError";
 import { DUR, EASE_OUT } from "../../utils/animations";
 
 const TABS = [
@@ -31,25 +34,39 @@ const Person = ({ name, initials, note, action, index }) => (
     </motion.li>
 );
 
-// isOwner: only the journal owner sees (and can approve) pending requests
+const Empty = ({ children }) => <p className="py-8 text-center text-sm text-muted">{children}</p>;
+
+// isOwner: only the journal owner sees (and can approve or reject) pending requests
 const FollowersButton = ({ journey, isOwner = false }) => {
-    const dispatch = useDispatch();
     const navigate = useNavigate();
     const { hash, state } = useLocation();
-    const approvedNames = useSelector((s) => s.journal.approvedFollowers[journey.slug]);
+    const [error, setError] = useState("");
 
     const open = hash === HASH.approved || hash === HASH.pending;
     const tab = isOwner && hash === HASH.pending ? "pending" : "approved";
     const go = (nextHash) => navigate({ hash: nextHash }, { replace: true, state }); // keep state so the back link survives
 
-    // Approving moves a person from Pending to the top of Approved
-    const justApproved = (approvedNames ?? []).map((name) => PENDING.find(([n]) => n === name)).filter(Boolean)
-        .map(([name, initials]) => [name, initials, "Approved just now"]);
-    const pending = PENDING.filter(([name]) => !(approvedNames ?? []).includes(name));
-    const existing = FOLLOWERS.slice(0, journey.followers);
-    const approved = [...justApproved, ...existing];
-    const total = journey.followers + justApproved.length;
-    const more = journey.followers - existing.length;
+    const jid = journey.id;
+    const active = useGetFollowersQuery({ jid, status: "active" }, { skip: !open });
+    const pending = useGetFollowersQuery({ jid, status: "pending" }, { skip: !open || !isOwner });
+    const [reviewFollower, { isLoading: reviewing }] = useReviewFollowerMutation();
+
+    const approved = active.data?.followers;
+    const requests = pending.data?.followers ?? [];
+    const pendingCount = active.data?.pendingCount ?? requests.length;
+    const total = journey.followers;
+    const more = approved ? (active.data.total - approved.length) : 0;
+
+    const review = async (uid, status) => {
+        setError("");
+        try {
+            await reviewFollower({ jid, uid, status }).unwrap();
+        } catch (err) {
+            setError(apiErrorMessage(err, "Unable to update this request."));
+        }
+    };
+
+    const list = tab === "approved" ? active : pending;
 
     return (
         <>
@@ -63,39 +80,50 @@ const FollowersButton = ({ journey, isOwner = false }) => {
                 {/* Approved <-> Pending (owner only), same toggle as Following / Bookmarks in Library */}
                 {isOwner && (
                     <Segmented value={tab} onChange={(value) => go(HASH[value])} label="Followers" className="mb-6"
-                        options={TABS.map((t) => ({ ...t, badge: t.value === "pending" ? pending.length : total.toLocaleString() }))} />
+                        options={TABS.map((t) => ({ ...t, badge: t.value === "pending" ? pendingCount : total.toLocaleString() }))} />
                 )}
+
+                {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
 
                 {/* The list fades and slides a little when the tab changes; the old one leaves first */}
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: DUR.state, ease: EASE_OUT }}>
-                        {tab === "approved" ? (
-                            <>
-                                {approved.length === 0 ? (
-                                    <p className="py-8 text-center text-sm text-muted">No followers yet.</p>
-                                ) : (
-                                    // Approved followers have no button beside the name
+                        {list.isLoading ? (
+                            <ListLoader className="min-h-40" />
+                        ) : list.error ? (
+                            <Empty>{apiErrorMessage(list.error)}</Empty>
+                        ) : tab === "approved" ? (
+                            approved === null ? (
+                                <Empty>Follower profiles are available after access is approved.</Empty>
+                            ) : !approved?.length ? (
+                                <Empty>No followers yet.</Empty>
+                            ) : (
+                                <>
+                                    {/* Approved followers have no button beside the name */}
                                     <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                                        {approved.map(([name, initials, note], i) => <Person key={name} index={i} name={name} initials={initials} note={note} />)}
+                                        {approved.map((f, i) => <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Following since ${fmtDateTime(f.since).date}`} />)}
                                     </ul>
-                                )}
-                                {more > 0 && <p className="micro mt-3">+ {more.toLocaleString()} more</p>}
-                            </>
-                        ) : pending.length === 0 ? (
-                            <p className="py-8 text-center text-sm text-muted">No pending requests.</p>
+                                    {more > 0 && <p className="micro mt-3">+ {more.toLocaleString()} more</p>}
+                                </>
+                            )
+                        ) : requests.length === 0 ? (
+                            <Empty>No pending requests.</Empty>
                         ) : (
                             <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                                {pending.map(([name, initials, note], i) => (
-                                    <Person key={name} index={i} name={name} initials={initials} note={note} action={
-                                        <Button size="sm" onClick={() => dispatch(followerApproved({ slug: journey.slug, name }))}
-                                            className="shadow-ink-edge">Approve</Button>
+                                {requests.map((f, i) => (
+                                    <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
+                                        <span className="flex shrink-0 gap-1">
+                                            <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => review(f.id, "rejected")}>Reject</Button>
+                                            <Button size="sm" disabled={reviewing} onClick={() => review(f.id, "active")} className="shadow-ink-edge">Approve</Button>
+                                        </span>
                                     } />
                                 ))}
                             </ul>
                         )}
                     </motion.div>
-                </AnimatePresence>            </Modal>
+                </AnimatePresence>
+            </Modal>
         </>
     );
 }

@@ -8,8 +8,8 @@ const BookmarkFolders = ({ folders }) => {
         <div className="@container">
             <div className="grid grid-cols-1 gap-6 @2xl:grid-cols-2 @5xl:grid-cols-3">
                 {folders.map(({ journey, items }, i) => (
-                    <BookmarkFolderCard key={journey.slug} journey={journey} items={items} index={i}
-                        isOpen={open === journey.slug} onToggle={() => setOpen(open === journey.slug ? null : journey.slug)} />
+                    <BookmarkFolderCard key={journey.id} journey={journey} items={items} index={i}
+                        isOpen={open === journey.id} onToggle={() => setOpen(open === journey.id ? null : journey.id)} />
                 ))}
             </div>
         </div>

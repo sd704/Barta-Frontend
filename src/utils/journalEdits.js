@@ -1,72 +1,71 @@
-// Pure functions: they return a new journey and never mutate the seed data
+// Request bodies for the journal and entry edit forms: only the fields that changed are sent
 
-const readingTimeFor = (body) => Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / 200));
+const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 
-// changes: { title, description, category, status, visibility, cover, tags, progress, commentsAllowed, chapters }
-export const applyJournalChanges = (journey, changes) => {
-    if (journey.owner) throw new Error("Only the journal author can edit this journal.");
-    if (!changes.title.trim()) throw new Error("A title is required.");
+// The API turns comments off on anything private, and rejects a private journal or entry with comments on
+export const commentsFor = (visibility, comments) => visibility !== "private" && comments;
 
-    // Removing every chapter keeps the entries in a fallback chapter
-    const chapters = changes.chapters.length
-        ? changes.chapters
-        : [{ id: `${journey.slug}-unfiled`, number: "01", title: "Entries", entries: [] }];
+// form: { title, description, category, status, visibility, cover, commentsAllowed, progress, chapters }
+// chapters: the edited list in order, new ones marked isNew.
+// Returns { body, removed }: removed is the chapters to delete first, each one with its entries.
+export const journalPatch = (journey, form) => {
+    if (!form.title.trim()) throw new Error("A title is required.");
+    if (!form.description.trim()) throw new Error("A description is required.");
+    if (!form.category.trim()) throw new Error("A category is required.");
 
-    // Entries of a removed chapter move to the first remaining chapter
-    const entries = journey.entries.map((entry) => ({
-        ...entry,
-        chapterId: chapters.some((c) => c.id === entry.chapterId) ? entry.chapterId : chapters[0].id,
-    }));
-
-    return {
-        ...journey,
-        ...changes,
-        title: changes.title.trim(),
-        entries,
-        chapters: chapters.map((c, i) => ({
-            ...c,
-            number: String(i + 1).padStart(2, "0"),
-            entries: entries.filter((e) => e.chapterId === c.id).map((e) => e.id),
-        })),
+    const next = {
+        title: form.title.trim(),
+        about: form.description.trim(),
+        category: form.category.trim(),
+        status: form.status,
+        visibility: form.visibility,
+        commentsAllowed: commentsFor(form.visibility, form.commentsAllowed),
+        progress: form.progress,
     };
+    const before = {
+        title: journey.title,
+        about: journey.description,
+        category: journey.category,
+        status: journey.status,
+        visibility: journey.visibility,
+        commentsAllowed: journey.commentsAllowed,
+        progress: journey.progress,
+    };
+    const body = Object.fromEntries(Object.entries(next).filter(([key, value]) => changed(value, before[key])));
+
+    // Seeded covers are plain URLs the API would reject, so an untouched cover is never sent back
+    if (form.cover !== journey.cover) body.cover = form.cover;
+
+    const kept = form.chapters.filter((c) => !c.isNew).map((c) => c.id);
+    const removed = journey.chapters.filter((c) => !kept.includes(c.id));
+
+    // The API wants every remaining chapter, in order: { cid, title } for existing ones, { title } for new ones
+    const chapters = form.chapters.map((c) => c.isNew ? { title: c.title.trim() } : { cid: c.id, title: c.title.trim() });
+    const original = journey.chapters.filter((c) => kept.includes(c.id)).map((c) => ({ cid: c.id, title: c.title }));
+    if (chapters.length && changed(chapters, original)) body.chapters = chapters;
+
+    return { body, removed };
 };
 
-// changes: { title, preview, body, type, mood, tags, visibility, cover, chapterId, commentsAllowed }
-export const applyEntryChanges = (journey, entryId, changes, progress) => {
-    if (journey.owner) throw new Error("Only the journal author can edit its entries.");
-    if (!changes.title.trim()) throw new Error("A title is required.");
-    if (!journey.entries.some((e) => e.id === entryId)) throw new Error("Entry not found.");
-    if (!journey.chapters.some((c) => c.id === changes.chapterId)) throw new Error("Choose a chapter.");
+// form: { title, preview, body, type, mood, tags, visibility, cover, chapterId, commentsAllowed }
+export const entryPatch = (entry, form) => {
+    if (!form.title.trim()) throw new Error("A title is required.");
+    if (!form.preview.trim()) throw new Error("A short preview is required.");
 
-    const previous = journey.entries.find((e) => e.id === entryId);
-    const entries = journey.entries.map((e) => e.id === entryId
-        ? { ...e, ...changes, title: changes.title.trim(), readingTime: readingTimeFor(changes.body) }
-        : e);
-    const milestoneDelta = Number(changes.type === "milestone") - Number(previous?.type === "milestone");
-
-    return {
-        ...journey,
-        milestoneCount: journey.milestoneCount + milestoneDelta,
-        progress: Math.min(100, Math.max(0, progress)),
-        entries,
-        chapters: journey.chapters.map((c) => ({ ...c, entries: entries.filter((e) => e.chapterId === c.id).map((e) => e.id) })),
+    const next = {
+        title: form.title.trim(),
+        preview: form.preview.trim(),
+        body: form.body,
+        type: form.type,
+        mood: form.mood ?? "",
+        tags: form.tags,
+        visibility: form.visibility,
+        chapterId: form.chapterId,
+        commentsAllowed: commentsFor(form.visibility, form.commentsAllowed),
     };
-};
-
-// Removes one entry. entryCount is a headline number that can exceed the sample entries, so it is decremented, not recounted
-export const removeEntry = (journey, entryId) => {
-    if (journey.owner) throw new Error("Only the journal author can delete its entries.");
-    const target = journey.entries.find((e) => e.id === entryId);
-    if (!target) throw new Error("Entry not found.");
-
-    const entries = journey.entries.filter((e) => e.id !== entryId);
-    return {
-        ...journey,
-        entryCount: Math.max(0, journey.entryCount - 1),
-        milestoneCount: Math.max(0, journey.milestoneCount - Number(target.type === "milestone")),
-        entries,
-        chapters: journey.chapters.map((c) => ({ ...c, entries: c.entries.filter((id) => id !== entryId) })),
-    };
+    const body = Object.fromEntries(Object.entries(next).filter(([key, value]) => changed(value, entry[key])));
+    if (form.cover !== entry.cover) body.cover = form.cover;
+    return body;
 };
 
 // Turns a vertical mouse wheel into horizontal scroll for the chapter bar, clamped at both ends

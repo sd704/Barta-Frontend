@@ -3,6 +3,7 @@ import ChapterDivider from "./ChapterDivider"
 import TimelineEntry from "./TimelineEntry"
 
 // access: "full" | "titles" (first 3 titles per chapter) | "hidden" (skeleton only)
+// chapter.entries holds the entries this reader may see, chapter.hiddenCount the rest
 // onShareEntry(entry): the share icon on a full entry card
 const Timeline = ({ journey, chapters = journey.chapters, controls, access = "full", onShareEntry }) => {
     return (
@@ -15,6 +16,7 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
                 const entries = chapter.entries
                     .map((id) => journey.entries.find((e) => e.id === id))
                     .filter((e) => Boolean(e));
+                const hidden = chapter.hiddenCount ?? 0;
                 return (
                     <div key={chapter.id}>
 
@@ -23,14 +25,17 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
 
                         <div className={`space-y-8 transition-opacity ${controls?.locked[chapter.id] ? "opacity-60" : ""}`}>
                             {access === "hidden" ? (
-                                <HiddenEntries count={entries.length} label="Approved followers only" />
+                                <HiddenEntries count={hidden} label="Approved followers only" />
                             ) : access === "titles" ? (
                                 <>
-                                    {entries.slice(0, 3).map((e) => <TimelineEntry key={e.id} entry={e} journeySlug={journey.slug} titleOnly />)}
-                                    <HiddenEntries count={entries.length - 3} label="Subscribers only" />
+                                    {entries.map((e) => <TimelineEntry key={e.id} entry={e} journalId={journey.id} titleOnly />)}
+                                    <HiddenEntries count={hidden} label="Subscribers only" />
                                 </>
                             ) : (
-                                entries.map((e) => <TimelineEntry key={e.id} entry={e} journeySlug={journey.slug} compact={controls?.editing} onShare={onShareEntry && (() => onShareEntry(e))} />)
+                                <>
+                                    {entries.map((e) => <TimelineEntry key={e.id} entry={e} journalId={journey.id} compact={controls?.editing} onShare={onShareEntry && (() => onShareEntry(e))} />)}
+                                    <HiddenEntries count={hidden} label="Not shared with you" />
+                                </>
                             )}
                         </div>
                     </div>
