@@ -46,7 +46,7 @@ export const CUSTOM_CATEGORY = "custom";
 // other people's journeys go back to the Library and the user's own to the Journal.
 export const backLinkFor = (state, journey) => {
     const to = state?.backTo ?? (journey.owner ? "/library" : "/journal");
-    const label = to.startsWith("/library") ? "Library" : to.startsWith("/feed") ? "Feed" : "Journal";
+    const label = to.startsWith("/library") ? "Library" : to.startsWith("/feed") ? "Feed" : to.startsWith("/notification") ? "Notifications" : "Journal";
     return { to, label };
 };
 

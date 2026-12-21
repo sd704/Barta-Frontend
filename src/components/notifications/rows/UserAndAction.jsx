@@ -1,7 +1,7 @@
 const UserAndAction = ({ p, action }) => {
 
-    // Idris Okafor would like to follow your journeys · 4 mutual
-    // Kavi Rao replied to your reply on “A small room, a long winter”.
+    // Idris Okafor sent you a connection request · 4 mutual
+    // Kavi Rao replied to your comment on “A small room, a long winter”.
 
     return (
         <p className="text-base leading-relaxed">

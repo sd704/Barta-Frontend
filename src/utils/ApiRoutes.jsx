@@ -55,6 +55,13 @@ export const GET_LIBRARY_BOOKMARKS = () => ({ url: `/library/bookmarks`, method:
 export const GET_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/followers`, method: 'GET' })
 export const REVIEW_FOLLOWER = (jid, uid) => ({ url: `/journals/${jid}/followers/${uid}`, method: 'PATCH' })
 
+// NOTIFICATIONS
+export const GET_NOTIFICATIONS = () => ({ url: `/notifications`, method: 'GET' })
+export const GET_NOTIFICATION_COUNTS = () => ({ url: `/notifications/counts`, method: 'GET' })
+export const GET_NOTIFICATION_SUMMARY = () => ({ url: `/notifications/summary`, method: 'GET' })
+export const MARK_NOTIFICATION_READ = (nid) => ({ url: `/notifications/${nid}/read`, method: 'PATCH' })
+export const MARK_ALL_NOTIFICATIONS_READ = () => ({ url: `/notifications/read-all`, method: 'POST' })
+
 // COMMENTS
 export const GET_COMMENTS = () => ({ url: `/comments`, method: 'GET' })
 export const CREATE_COMMENT = () => ({ url: `/comments`, method: 'POST' })

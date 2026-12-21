@@ -4,9 +4,10 @@ const AvatarStack = ({ people, total = people.length }) => {
     const extras = Math.max(0, total - visible.length);
     return (
         <div className="flex shrink-0 -space-x-2">
-            {visible.map((p) => (
-                <img key={p.handle} src={p.avatar} alt={p.fullName} className="size-9 rounded-full border-2 border-card object-cover" />
-            ))}
+            {visible.map((p) => p.avatar
+                ? <img key={p.id} src={p.avatar} alt={p.fullName} className="size-9 rounded-full border-2 border-card object-cover" />
+                : <span key={p.id} role="img" aria-label={p.fullName} className="micro grid size-9 place-items-center rounded-full border-2 border-card bg-card text-ink">{p.initials}</span>
+            )}
             {extras > 0 && (
                 <div className="micro flex size-9 items-center justify-center rounded-full border-2 border-card bg-page text-ink">
                     +{extras}

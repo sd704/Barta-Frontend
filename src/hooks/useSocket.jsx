@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux"
 import { setPresence } from "../redux/presenceSlice"
 import { appendMsg, updateMsgInInbox } from "../redux/cacheHelpers/chatCacheHelpers"
 import { markMsgsSeen, markInboxItemSeen } from "../redux/cacheHelpers/msgSeenHelpers"
+import { notificationUpserted, notificationsRemoved, notificationsRead } from "../redux/cacheHelpers/notificationCacheHelpers"
 import baseApi from "../redux/api/baseApi"
 
 const useSocket = (loggedInUserId) => {
@@ -57,6 +58,15 @@ const useSocket = (loggedInUserId) => {
         socket.on('disconnecting', handleDisconnect)
         socket.on('disconnect', handleDisconnect)
 
+        // Notifications: a new or changed row, removed rows, rows marked read (also from other tabs)
+        const notificationHandler = ({ notification }) => { if (notification) dispatch(notificationUpserted(notification)) }
+        const notificationRemoveHandler = ({ ids }) => { dispatch(notificationsRemoved(ids)) }
+        const notificationReadHandler = ({ ids, all, filter }) => { dispatch(notificationsRead({ ids, all, filter: filter ?? "all" })) }
+        socket.on("notification:new", notificationHandler)
+        socket.on("notification:update", notificationHandler)
+        socket.on("notification:remove", notificationRemoveHandler)
+        socket.on("notification:read", notificationReadHandler)
+
         // When component unloads, disconnect socket
         return () => {
             socket.off("connect", onConnect)
@@ -67,6 +77,10 @@ const useSocket = (loggedInUserId) => {
             socket.off("presence:update", handlePresence)
             socket.off("disconnecting", handleDisconnect)
             socket.off("disconnect", handleDisconnect)
+            socket.off("notification:new", notificationHandler)
+            socket.off("notification:update", notificationHandler)
+            socket.off("notification:remove", notificationRemoveHandler)
+            socket.off("notification:read", notificationReadHandler)
             socket.disconnect()
         }
     }, [loggedInUserId])

@@ -1,39 +1,47 @@
 import { useMemo, useState } from "react";
-import { notifications as seedNotifications, filterCounts, JOURNAL_TYPES } from "../mockData/notifications"
+import { CloudOff } from "lucide-react";
+import {
+    useGetNotificationsInfiniteQuery, useGetNotificationCountsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation
+} from "../redux/api/notificationApi";
+import { toNotification } from "../utils/notificationAdapters";
+import { apiErrorMessage } from "../utils/apiError";
 import NotificationsLayout from "../components/notifications/NotificationsLayout";
 import NotificationHeader from "../components/notifications/NotificationHeader";
 import FilterBar from "../components/notifications/FilterBar";
 import NotificationGroups from "../components/notifications/NotificationGroups";
 import NotificationSidebar from "../components/notifications/NotificationSidebar";
+import NotifEmptyState from "../components/notifications/NotifEmptyState";
+import LoadMore from "../components/notifications/LoadMore";
+import EmptyState from "../components/common/EmptyState";
+import ListLoader from "../components/common/ListLoader";
+import FetchOverlay from "../components/common/FetchOverlay";
 
 const GROUP_ORDER = ["Today", "Yesterday", "This Week", "Earlier"];
 
-const matchesFilter = (n, f) => {
-    switch (f) {
-        case "all": return true;
-        case "unread": return n.unread;
-        case "connections": return n.type === "connection_request" || n.type === "connection_accepted";
-        case "journals": return JOURNAL_TYPES.includes(n.type);
-        case "posts": return n.type === "post_likes" || n.type === "post_comment";
-        case "comments": return (n.type === "post_comment" || n.type === "comment_reply" || n.type === "journal_comment");
-        case "mentions": return n.type === "mention";
-    }
-}
+const NO_ROWS = [];
 
+// The filter runs on the API, the search box on the rows loaded so far. Mentions wait for API item 10, so that pill shows nothing.
 const Notifications = () => {
-    const [items, setItems] = useState(seedNotifications);
-    const [filter, setFilter] = useState("all") // type FilterKey =  | "all"  | "unread"  | "connections"  | "journals"  | "posts"  | "comments"  | "mentions";
+    const [filter, setFilter] = useState("all") // "all" | "unread" | "connections" | "journals" | "posts" | "comments" | "mentions"
     const [query, setQuery] = useState("");
-    const counts = useMemo(() => filterCounts(items), [items]);
+    const mentions = filter === "mentions";
+
+    const list = useGetNotificationsInfiniteQuery(filter, { skip: mentions });
+    const { data: counts } = useGetNotificationCountsQuery();
+    const [markRead] = useMarkNotificationReadMutation();
+    const [markAllRead] = useMarkAllNotificationsReadMutation();
+
+    const rows = useMemo(() => list.data?.pages.flatMap((page) => page.rows) ?? NO_ROWS, [list.data]);
+    const items = useMemo(() => {
+        const now = new Date();
+        return rows.map((row) => toNotification(row, now));
+    }, [rows]);
 
     const filtered = useMemo(() => {
+        if (mentions) return [];
         const q = query.trim().toLowerCase();
-        return items.filter((n) => {
-            if (!matchesFilter(n, filter)) return false;
-            if (!q) return true;
-            return JSON.stringify(n).toLowerCase().includes(q);
-        });
-    }, [items, filter, query]);
+        return q ? items.filter((n) => JSON.stringify(n).toLowerCase().includes(q)) : items;
+    }, [items, query, mentions]);
 
     const grouped = useMemo(() => {
         const map = new Map();
@@ -42,14 +50,35 @@ const Notifications = () => {
         return GROUP_ORDER.filter((g) => (map.get(g) ?? []).length > 0).map((g) => [g, map.get(g)]);
     }, [filtered]);
 
-    const markAllRead = () => setItems((prev) => prev.map((n) => ({ ...n, unread: false })));
-    const markRead = (id) => setItems((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
+    // Each pill shows how many rows that filter holds. Comments leaves out replies (item 14), Mentions is 0 (item 10).
+    const pillCounts = counts ? {
+        all: counts.all.total,
+        unread: counts.unread.total,
+        connections: counts.connections.total,
+        journals: counts.journals.total,
+        posts: counts.posts.total,
+        comments: counts.comments.total,
+        mentions: 0,
+    } : {};
+
+    let results;
+    if (mentions) results = <NotifEmptyState />;
+    else if (list.isLoading) results = <ListLoader className="mt-8" />;
+    else if (list.error) results = <EmptyState icon={CloudOff} title="Couldn't load your notifications" message={apiErrorMessage(list.error)} />;
+    else results = (
+        <>
+            <FetchOverlay active={list.isFetching && !list.isFetchingNextPage}>
+                <NotificationGroups groups={grouped} onRead={(id) => markRead(id)} />
+            </FetchOverlay>
+            <LoadMore hasMore={list.hasNextPage} loading={list.isFetchingNextPage} onLoad={list.fetchNextPage} />
+        </>
+    );
 
     return (
         <NotificationsLayout sidebar={<NotificationSidebar />}>
-            <NotificationHeader unread={counts.unread} onMarkAll={markAllRead} />
-            <FilterBar filter={filter} setFilter={setFilter} counts={counts} query={query} setQuery={setQuery} />
-            <NotificationGroups groups={grouped} onRead={markRead} />
+            <NotificationHeader unread={counts?.unread.total ?? 0} onMarkAll={() => markAllRead(mentions ? "all" : filter)} />
+            <FilterBar filter={filter} setFilter={setFilter} counts={pillCounts} query={query} setQuery={setQuery} />
+            {results}
         </NotificationsLayout>
     )
 }

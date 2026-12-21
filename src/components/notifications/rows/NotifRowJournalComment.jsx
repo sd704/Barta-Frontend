@@ -7,7 +7,7 @@ import CommentQuote from "./CommentQuote"
 const NotifRowJournalComment = ({ n }) => {
     return (
         <NotifRowFrame icon={<MessageCircle className="h-3 w-3" />} label={`Journal · ${n.entryTitle}`} timestamp={n.timestamp} lead={<Avatar p={n.from} />}>
-            <UserAndAction p={n.from} action="left a note on your journal entry." />
+            <UserAndAction p={n.from} action="left a comment on your journal." />
             <CommentQuote>{n.comment}</CommentQuote>
         </NotifRowFrame>
     )
