@@ -8,6 +8,8 @@ import StatusScreen from "../components/common/StatusScreen"
 import baseApi from "../redux/api/baseApi"
 import { useDeleteAccountMutation } from "../redux/api/userApi"
 import { clearPresence } from "../redux/presenceSlice"
+import { getSocket } from "../utils/socket"
+import { apiErrorMessage } from "../utils/apiError"
 
 const CONFIRM_WORD = "DELETE"
 
@@ -70,10 +72,13 @@ const DeleteAccount = () => {
         try {
             await deleteAccount().unwrap()
             deletedRef.current = true
+            // The server keeps an open socket for a deleted account, and this page stays mounted until the user leaves.
+            // Close it now so the deleted account stops getting and sending realtime events.
+            getSocket().disconnect()
             setDeleted(true)
         } catch (e) {
             console.error(e)
-            setError("Couldn't delete your account. Please try again.")
+            setError(apiErrorMessage(e, "Couldn't delete your account. Please try again."))
         }
     }
 
