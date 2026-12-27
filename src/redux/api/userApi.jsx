@@ -1,12 +1,14 @@
 import baseApi from "./baseApi"
 import { GET_USER, LOGIN, SIGNUP, GET_USER_BY_ID, UPDATE_USER, LOGOUT, DELETE_USER } from "../../utils/ApiRoutes"
 import { clearPresence } from "../presenceSlice"
+import { sessionStarted } from "../sessionSlice"
 
 const transformResData = (res) => res?.data ?? null
 
 const syncLoggedInUser = async (dispatch, queryFulfilled) => {
     try {
         const { data: user } = await queryFulfilled
+        dispatch(sessionStarted())
         dispatch(baseApi.util.upsertQueryData('getLoggedInUser', undefined, user))
     } catch (err) { }
 }

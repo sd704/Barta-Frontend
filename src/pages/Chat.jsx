@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom"
 import { useSelector } from "react-redux"
 import { useRef, useMemo } from "react"
+import { RotateCw } from "lucide-react"
 import ChatWindow from "../components/chat/ChatWindow"
 import ChatHeader from "../components/chat/ChatHeader"
 import MessagesViewport from "../components/chat/MessagesViewport"
@@ -10,8 +11,11 @@ import EmptyChat from "../components/chat/EmptyChat"
 import ChatInputBox from "../components/chat/ChatInputBox"
 import ConnectNotice from "../components/chat/ConnectNotice"
 import LoadingDots from '../components/common/LoadingDots'
+import Button from "../components/common/Button"
+import ProfileLoadFailed from "../components/common/ProfileLoadFailed"
 import { getSocket } from "../utils/socket"
 import addDateSeparators from '../utils/addDateSeparators'
+import { isNotFound } from "../utils/apiError"
 import { useGetLoggedInUserQuery, useGetUserByIdQuery } from "../redux/api/userApi"
 import { useGetChatsQuery } from "../redux/api/chatApi"
 import useChatTyping from "../hooks/useChatTyping"
@@ -24,13 +28,23 @@ const Chat = () => {
     const { data: loggedInUser } = useGetLoggedInUserQuery()
     const loggedInUserId = loggedInUser?._id
 
-    const { currentData: person, isFetching: userIsLoading, isError: personMissing } = useGetUserByIdQuery(targetUserId, {
+    const { currentData: loadedPerson, isFetching: userIsFetching, error: personError, refetch: refetchPerson } = useGetUserByIdQuery(targetUserId, {
         skip: (!targetUserId || !loggedInUser)
     })
-    const { currentData: chat, isFetching: msgsIsLoading } = useGetChatsQuery(targetUserId, {
+    const { currentData: chat, isFetching: msgsIsFetching, error: chatError, refetch: refetchChat } = useGetChatsQuery(targetUserId, {
         skip: (!targetUserId || !loggedInUser)
     })
-    const loading = userIsLoading || msgsIsLoading
+    // A retry after an error is not "loading", so the messages stay on screen meanwhile
+    const loading = (userIsFetching && !personError) || (msgsIsFetching && !chatError)
+
+    const personMissing = isNotFound(personError)
+    const person = personMissing ? undefined : loadedPerson
+    const personFailed = Boolean(personError) && !personMissing && !person // Any other error says nothing about the person
+
+    const retryPerson = () => {
+        refetchPerson()
+        if (chatError) refetchChat()
+    }
 
     const messages = chat?.messages ?? []
     const hasHistory = messages.length > 0
@@ -72,6 +86,7 @@ const Chat = () => {
         loading -> <LoadingDots />
         profile 404 and no history -> User Not Found
         profile 404 and history -> Unknown User, messages, no status
+        profile failed (not a 404) -> "Couldn't load this profile" with Retry, in place of the messages or of the input when there is history
         I blocked them -> BLOCKED, messages, no input
         not accepted, no history -> "start a conversation"
         not accepted, with history -> messages plus "continue this conversation"
@@ -97,11 +112,16 @@ const Chat = () => {
                 {loading ? <div className="grid flex-1 place-items-center"><LoadingDots /></div>
                     : userNotFound ? <ChatUserNotFound />
                         : hasHistory ? <MessageThread timeLine={timeLine} loggedInUserId={loggedInUserId} typingName={typingName} endRef={messagesEndRef} />
-                            : <EmptyChat prompt={connectPrompt} />}
+                            : personFailed ? <div className="grid size-full place-items-center"><ProfileLoadFailed onRetry={retryPerson} retrying={userIsFetching} /></div>
+                                : <EmptyChat prompt={connectPrompt} />}
             </MessagesViewport>
 
             {isConnectionOk && <ChatInputBox onSend={handleSendMessage} targetUserId={targetUserId} />}
             {!loading && hasHistory && connectPrompt && <ConnectNotice text={connectPrompt} />}
+            {!loading && hasHistory && personFailed && <div className="flex flex-wrap items-center justify-center gap-3 px-3 py-4 @md:px-6">
+                <p role="status" className="font-mono text-sm tracking-wide text-ink-2">Couldn't load this profile.</p>
+                <Button size="sm" icon={RotateCw} disabled={userIsFetching} onClick={retryPerson}>{userIsFetching ? "Retrying…" : "Retry"}</Button>
+            </div>}
         </ChatWindow>
     )
 }

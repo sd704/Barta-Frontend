@@ -9,6 +9,8 @@ import UserNotFound from '../components/userProfile/UserNotFound'
 import ConnectionProfileActions from '../components/connectionProfile/ConnectionProfileActions'
 import POSTDATA from "../mockData/posts"
 import PageLoader from '../components/common/PageLoader'
+import CenteredScreen from '../components/common/CenteredScreen'
+import ProfileLoadFailed from '../components/common/ProfileLoadFailed'
 import useConnectionActions from '../hooks/useConnectionActions'
 import { CONNECTION_ACTIONS } from '../utils/connectionConfig'
 import useToast from "../hooks/useToast"
@@ -30,7 +32,7 @@ const ConnectionProfile = () => {
     const { ToastComponent, triggerToast } = useToast()
     const [activeTab, setActiveTab] = useState('grid')
 
-    const { uid, loggedInUser, person, isSelf, loading, notFound } = useConnectionProfile()
+    const { uid, loggedInUser, person, isSelf, loading, notFound, failed, retrying, retry } = useConnectionProfile()
 
     const statusButtonText = getStatusButtonText(person, loggedInUser)
     const isAccent = ["Connect", "Accept"].includes(statusButtonText)
@@ -68,6 +70,7 @@ const ConnectionProfile = () => {
     if (loading) return (<PageLoader />)
     // if (notFound || person?.connectionData?.blockedMe) return (<UserNotFound />)
     if (notFound) return (<UserNotFound />)
+    if (failed) return (<CenteredScreen><ProfileLoadFailed onRetry={retry} retrying={retrying} /></CenteredScreen>)
     return (
         <ProfileLayout>
             <ProfileHeader fullName={person?.fullName} about={person?.about} description={person?.description} pfp={person?.pfp}

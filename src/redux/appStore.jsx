@@ -10,11 +10,13 @@ import libraryApi from "./api/libraryApi" // Intentional side-effect import
 import notificationApi from "./api/notificationApi" // Intentional side-effect import
 import presenceReducer from "./presenceSlice"
 import journalReducer from "./journalSlice"
+import sessionReducer from "./sessionSlice"
 
 const appStore = configureStore({
     reducer: {
         presence: presenceReducer,
         journal: journalReducer,
+        session: sessionReducer,
         [baseApi.reducerPath]: baseApi.reducer
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware)

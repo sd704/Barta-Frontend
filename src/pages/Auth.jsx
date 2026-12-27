@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { useSelector } from "react-redux"
 import Button from "../components/common/Button"
 import { Field, FieldError, Input } from "../components/common/Field"
 import AuthLayout from "../components/auth/AuthLayout"
@@ -20,6 +21,7 @@ const Auth = () => {
     const [firstName, setFirstName] = useState("")
     const [lastName, setLastName] = useState("")
     const [errorMsg, setError] = useState(null)
+    const sessionExpired = useSelector((state) => state.session.expired) // cleared by the next login or signup
 
     const [login, { isLoading: isLogginIn }] = useLoginMutation()
     const [signup, { isLoading: isSigningUp }] = useSignupMutation()
@@ -74,6 +76,7 @@ const Auth = () => {
                 {/* noValidate: validateLogin / validateSignup show the errors, not the browser's own bubbles */}
                 <form onSubmit={handleSubmit} noValidate>
                     <div className="pt-4 short:pt-1">
+                        {sessionExpired && !isSignup && <p role="status" className="mb-4 text-center font-mono text-xs leading-relaxed tracking-wide text-ink short:mb-3">Your session expired. Please log in again.</p>}
                         <NameFields show={isSignup} firstName={firstName} setFirstName={setFirstName} lastName={lastName} setLastName={setLastName} />
                         <div className="flex flex-col gap-4 short:gap-3">
                             <Field label="Email" htmlFor="Email">
