@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { Archive, CheckCheck, MessageCircle, Search, UsersRound } from "lucide-react"
 import ChatItem from "./ChatItem"
 import getDateLabel from "../../utils/getDateLabel"
@@ -15,20 +15,26 @@ const EMPTY = {
 }
 
 // Scrollable inbox; presence decides each peer's online dot, activePeerId marks the chat open beside it
-// filter is the active tab, searching picks the "nothing matches" empty state
+// filter is the active tab, searching picks the "nothing matches" empty state.
+// Rows rise in one after another, again whenever the tab changes, like the people list. The list needs its own AnimatePresence:
+// the one around the inbox column skips the first animation of everything inside it
 const ChatList = ({ chats, presence, activePeerId, filter, searching, onOpen }) => {
     return (
-        <motion.div variants={variants} initial="initial" animate="animate" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 @md:px-6 scrollbar-none">
-            {chats.map(chat => (
-                <ChatItem key={chat.chatId} userData={chat.peer}
-                    message={getChatPreviewText(chat)}
-                    time={getDateLabel(chat.messages.at(-1).createdAt, false)}
-                    unread={chat.unread}
-                    isOnline={!chat.peer?.isUnknown && presence[chat.peerId]?.isOnline}
-                    active={chat.peerId === activePeerId}
-                    onClick={() => onOpen(chat.peerId)}
-                />
-            ))}
+        <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 @md:px-6 scrollbar-none">
+            <AnimatePresence mode="popLayout">
+                <motion.div key={filter} variants={variants} initial="initial" animate="animate" className="flex flex-col gap-3">
+                    {chats.map(chat => (
+                        <ChatItem key={chat.chatId} userData={chat.peer}
+                            message={getChatPreviewText(chat)}
+                            time={getDateLabel(chat.messages.at(-1).createdAt, false)}
+                            unread={chat.unread}
+                            isOnline={!chat.peer?.isUnknown && presence[chat.peerId]?.isOnline}
+                            active={chat.peerId === activePeerId}
+                            onClick={() => onOpen(chat.peerId)}
+                        />
+                    ))}
+                </motion.div>
+            </AnimatePresence>
             {chats.length === 0 && (
                 <motion.div key={searching ? "search" : filter} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     {searching
@@ -36,7 +42,7 @@ const ChatList = ({ chats, presence, activePeerId, filter, searching, onOpen }) 
                         : <EmptyState {...EMPTY[filter]} />}
                 </motion.div>
             )}
-        </motion.div>
+        </div>
     )
 }
 

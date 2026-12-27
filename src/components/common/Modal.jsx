@@ -5,14 +5,17 @@ import { X } from "lucide-react";
 import cn from "../../utils/cn";
 import { EASE_OUT, DUR } from "../../utils/animations";
 import useMediaQuery, { COMPACT } from "../../hooks/useMediaQuery";
+import useModalFocus from "../../hooks/useModalFocus";
 import IconButton from "./IconButton";
 
 // Escape / backdrop click closes, content unmounts when closed.
+// Focus goes to the panel, or to the child with autoFocus, stays inside with Tab and returns to the opener
 // On phones the panel is a bottom sheet with a grab handle (drag down to close), from medium up a centred dialog.
 // bare: no panel or close button, children are the whole dialog (e.g. a StatusPanel), always centred
 const Modal = ({ open, onClose, title, description, bare = false, className, children }) => {
     const sheet = useMediaQuery(COMPACT) && !bare;
     const drag = useDragControls();
+    const panelRef = useModalFocus(open);
 
     useEffect(() => {
         if (!open) return;
@@ -37,16 +40,16 @@ const Modal = ({ open, onClose, title, description, bare = false, className, chi
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: DUR.state }} />
 
                     {bare ? (
-                        <motion.div role="dialog" aria-modal="true" aria-label={title}
+                        <motion.div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
                             onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-                            className={cn("relative grid w-full place-items-center", className)}
+                            className={cn("relative grid w-full place-items-center outline-none", className)}
                             initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }}
                             transition={{ duration: 0.22, ease: EASE_OUT }}>
                             {children}
                         </motion.div>
                     ) : (
-                        <motion.div role="dialog" aria-modal="true" aria-label={title}
-                            className={cn("relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-page p-8 shadow-overlay",
+                        <motion.div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
+                            className={cn("relative max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl outline-none bg-page p-8 shadow-overlay",
                                 sheet && "max-w-none rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]", className)}
                             transition={{ duration: sheet ? DUR.enter : 0.22, ease: EASE_OUT }} {...panelMotion}>
 

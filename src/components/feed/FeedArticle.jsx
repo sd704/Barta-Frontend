@@ -12,6 +12,7 @@ import ReadingSurface from "../common/ReadingSurface";
 import Button from "../common/Button";
 import { author } from "../../mockData/journals";
 import useComments from "../../hooks/useComments";
+import useImagePreview from "../../hooks/useImagePreview";
 import { DUR, EASE_OUT } from "../../utils/animations";
 import cn from "../../utils/cn";
 
@@ -20,6 +21,7 @@ const actionCls = "inline-flex min-h-10 items-center gap-2 rounded-full px-3 tex
 // One full entry inside the Feed carousel
 const FeedArticle = ({ journey, entry }) => {
     const { pathname, hash } = useLocation(); // so the journey / entry pages link back to the Feed
+    const { openImage } = useImagePreview();
     const [liked, setLiked] = useState(false);
     const [saved, setSaved] = useState(false);
     const [commentsOpen, setCommentsOpen] = useState(false);
@@ -39,11 +41,11 @@ const FeedArticle = ({ journey, entry }) => {
             </nav>
 
             <div className="grid grid-cols-1 gap-8 large:cols-3-1">
-                <ReadingSurface className="min-w-0">
+                <ReadingSurface className="min-w-0" innerClassName="@container">
                     <EntryHeader entry={entry} by={by} as="h2" animate={false} timeZone="UTC" />
                     <EntryCover src={entry.cover ?? journey.cover} alt={`${entry.title} cover`} />
 
-                    <MarkdownBody>{entry.body}</MarkdownBody>
+                    <MarkdownBody onImageOpen={openImage}>{entry.body}</MarkdownBody>
 
                     <TagList tags={entry.tags} className="mt-12" />
                     <EntryMarginalia compact showTags={false} entry={entry} journey={journey} linkState={{ backTo: pathname + hash }} className="mt-8" />

@@ -6,6 +6,7 @@ import useNetworkStatus from "../hooks/useNetworkStatus"
 import useMediaQuery, { BELOW_EXPANDED, COMPACT } from "../hooks/useMediaQuery"
 import cn from "../utils/cn"
 import SearchField from "../components/common/SearchField"
+import LoadFailed from "../components/common/LoadFailed"
 import LoadingDots from '../components/common/LoadingDots'
 import InboxColumn from "../components/messages/InboxColumn"
 import MessagesHeader from "../components/messages/MessagesHeader"
@@ -28,7 +29,9 @@ const Messages = () => {
     // Show online if network and socket are both connected
     const networkStatus = useNetworkStatus() && !!selfOnline
 
-    const { data: chats = [], isLoading: isInboxLoading } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId })
+    const { data: loadedChats, error: inboxError, isLoading: isInboxLoading, isFetching: isInboxFetching, refetch: refetchInbox } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId })
+    const chats = useMemo(() => loadedChats ?? [], [loadedChats])
+    const inboxFailed = Boolean(inboxError) && loadedChats === undefined // Chats already loaded stay when a refresh fails
     const loading = isInboxLoading
     const navigate = useNavigate()
     const activePeerId = useMatch("/messages/:uid")?.params.uid
@@ -54,7 +57,11 @@ const Messages = () => {
                         <ChatFilterTabs filters={FILTERS} active={activeTab} onChange={setActiveTab} />
                         {loading
                             ? <div className="grid flex-1 place-items-center"><LoadingDots /></div>
-                            : <ChatList chats={filteredChats} presence={presence} activePeerId={activePeerId} filter={activeTab} searching={searchQuery.trim() !== ""} onOpen={(peerId) => navigate(`/messages/${peerId}`)} />}
+                            : inboxFailed
+                                ? <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-3 py-4 @md:px-6 scrollbar-none">
+                                    <LoadFailed title="Couldn't load chats" titleAs="h2" onRetry={refetchInbox} retrying={isInboxFetching} />
+                                </div>
+                                : <ChatList chats={filteredChats} presence={presence} activePeerId={activePeerId} filter={activeTab} searching={searchQuery.trim() !== ""} onOpen={(peerId) => navigate(`/messages/${peerId}`)} />}
                     </InboxColumn>}
                 </AnimatePresence>
 

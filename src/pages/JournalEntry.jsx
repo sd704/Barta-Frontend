@@ -4,12 +4,14 @@ import { backLinkFor } from "../utils/journalMeta";
 import useJourney from "../hooks/useJourney";
 import useJournalAccess from "../hooks/useJournalAccess";
 import useToast from "../hooks/useToast";
+import useImagePreview from "../hooks/useImagePreview";
 import { useGetLoggedInUserQuery } from "../redux/api/userApi";
 import { useGetEntryQuery } from "../redux/api/journalApi";
 import { copyLink } from "../utils/shareLink";
 import PageShell from "../components/common/PageShell";
 import PageLoader from "../components/common/PageLoader";
 import ReadingProgress from "../components/common/ReadingProgress";
+import ImagePreview from "../components/common/ImagePreview";
 import MarkdownBody from "../components/common/MarkdownBody";
 import ReadingSurface from "../components/common/ReadingSurface";
 import JournalNotFound from "../components/common/JournalNotFound";
@@ -60,6 +62,7 @@ const EntryContent = ({ journey, entry }) => {
     const commentsRef = useRef(null);
     const { ToastComponent, triggerToast } = useToast();
     const { data: me } = useGetLoggedInUserQuery();
+    const { openImage } = useImagePreview();
 
     const by = journey.by;
     const { state } = useLocation();
@@ -100,13 +103,14 @@ const EntryContent = ({ journey, entry }) => {
                     onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
                     onShare={() => copyLink(triggerToast, `/journal/${journey.id}/entry/${entry.id}`, "Entry link has been copied!")} />
                 {ToastComponent}
+                <ImagePreview />
             </>}>
 
             <EntryArticle>
                 <EntryBreadcrumb back={back} journey={journey} state={state} />
                 <EntryHeader entry={entry} by={by} actions={ownerActions} />
                 <EntryCover src={entry.cover} />
-                <ReadingSurface className="p-4 medium:p-6 large:p-6" innerClassName="mx-0"><MarkdownBody>{entry.body}</MarkdownBody></ReadingSurface>
+                <ReadingSurface className="p-4 medium:p-6 large:p-6" innerClassName="mx-0"><MarkdownBody onImageOpen={openImage}>{entry.body}</MarkdownBody></ReadingSurface>
                 <EntryMarginalia compact entry={entry} journey={journey} linkState={state} className="mt-12" />
                 <EntryPrevNext prev={prev} next={next} journalId={journey.id} />
                 <EntryComments ref={commentsRef} scope={{ jid: journey.id, eid: entry.id }} canModerate={isOwner} onError={showError} />

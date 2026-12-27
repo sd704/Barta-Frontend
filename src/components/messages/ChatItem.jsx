@@ -12,6 +12,7 @@ const ChatItem = ({ userData, message, time, unread, isOnline, active = false, o
     return (
         <motion.div
             variants={variants}
+            exit={{ opacity: 0, scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
             aria-current={active || undefined}
             className={cn("relative p-4 @md:p-5 bg-page rounded-2xl shadow-raised cursor-pointer group border-l-2", active ? "border-accent" : "border-transparent")}

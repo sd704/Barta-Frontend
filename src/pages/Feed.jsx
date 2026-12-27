@@ -5,6 +5,7 @@ import { Compass, Rss, Search } from "lucide-react";
 import { feedEntries, discoverJourneys } from "../mockData/library";
 import PageShell from "../components/common/PageShell";
 import PageHeader from "../components/common/PageHeader";
+import ImagePreview from "../components/common/ImagePreview";
 import EmptyState from "../components/common/EmptyState";
 import FeedToolbar from "../components/feed/FeedToolbar";
 import FeedCarousel from "../components/feed/FeedCarousel";
@@ -49,7 +50,7 @@ const Feed = () => {
     );
 
     return (
-        <PageShell width="unit-2" lane>
+        <PageShell width="unit-2" lane footer={<ImagePreview />}>
             <PageHeader title="Feed" caption={caption} />
 
             <FeedToolbar tabs={FEED_TABS} tab={tab} onTab={(value) => navigate({ hash: `#${value}` })} query={query} onQuery={setQuery} />

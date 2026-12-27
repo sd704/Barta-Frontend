@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import FeedArticle from "./FeedArticle";
 import IconButton from "../common/IconButton";
+import useImagePreview from "../../hooks/useImagePreview";
 import { DUR, EASE_OUT } from "../../utils/animations";
 import cn from "../../utils/cn";
 
@@ -17,6 +18,7 @@ const FeedCarousel = ({ items }) => {
     const [[index, dir], setPage] = useState([0, 0]);
     const rootRef = useRef(null);
     const touch = useRef(null);
+    const previewing = Boolean(useImagePreview().image); // arrow keys and swipes must not flip the entry behind the image
 
     const go = (step) => {
         const next = index + step;
@@ -29,7 +31,7 @@ const FeedCarousel = ({ items }) => {
 
     useEffect(() => {
         const onKey = (e) => {
-            if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+            if (previewing || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
             if (e.key === "ArrowLeft") go(-1);
             if (e.key === "ArrowRight") go(1);
         };
@@ -42,7 +44,7 @@ const FeedCarousel = ({ items }) => {
     const lastWheel = useRef(0);
     useEffect(() => {
         const onWheel = (e) => {
-            if (e.ctrlKey || e.target.closest?.("input, textarea, select, pre, [contenteditable]")) return;
+            if (previewing || e.ctrlKey || e.target.closest?.("input, textarea, select, pre, [contenteditable]")) return;
             const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
             if (!delta) return;
             e.preventDefault(); // no browser back / forward swipe, no sideways scroll

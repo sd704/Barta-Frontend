@@ -9,9 +9,7 @@ const Big404 = () => {
                     <div key={i} className={`select-none font-mono text-[length:clamp(4.5rem,min(22vw,28dvh),8rem)] font-bold leading-none tracking-tighter text-shadow-emboss ${color}`}>{digit}</div>
                 ))}
             </div>
-            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-page px-6 py-2 shadow-raised">
-                <span className="font-mono text-xs uppercase text-muted">Page Not Found</span>
-            </div>
+            <div className="text-center font-mono text-xs uppercase text-muted">Page Not Found</div>
         </>
     )
 }

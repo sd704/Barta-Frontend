@@ -21,7 +21,7 @@ const MarkdownEditor = ({ value, onChange }) => {
                 <Segmented size="sm" options={MODES} value={mode} onChange={setMode} label="Editor mode" />
             </div>
             {mode === "preview" ? (
-                <div className="min-h-72 p-4">
+                <div className="@container min-h-72 p-4">
                     {value.trim()
                         ? <Suspense fallback={<LoadingDots />}><MarkdownBody>{value}</MarkdownBody></Suspense>
                         : <p className="text-muted">Nothing to preview yet.</p>}
