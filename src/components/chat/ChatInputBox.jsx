@@ -1,4 +1,3 @@
-import { motion } from "motion/react"
 import { useState, useRef } from "react"
 import { Send, Paperclip, Smile, Mic } from "lucide-react"
 import { getSocket } from "../../utils/socket"
@@ -11,7 +10,6 @@ const TYPING_STOP_MS = 1000 // No key for this long means "stopped typing"
 
 const ChatInputBox = ({ onSend, targetUserId }) => {
     const [message, setMessage] = useState("")
-    const [isRecording, setIsRecording] = useState(false)
     const typingTimeoutRef = useRef(null)
     const lastTypingSentRef = useRef(0)
 
@@ -79,25 +77,13 @@ const ChatInputBox = ({ onSend, targetUserId }) => {
                         isMultiline ? "rounded-2xl" : "rounded-full")}
                 />
 
-                {/* Send/Record Button */}
+                {/* Send button; voice messages are not built yet, so the mic is disabled like the buttons on the left */}
                 {message.trim() ? (
                     <IconButton icon={Send} label="Send Message" variant="accent" size="lg" iconClassName="size-4.5"
                         initial={{ scale: 0 }} animate={{ scale: 1 }} whileTap={{ scale: 0.9 }}
                         onClick={handleSend} />
                 ) : (
-                    <IconButton label="Voice Message" size="lg" active={isRecording}
-                        className={isRecording ? "shadow-inset-deep" : undefined}
-                        whileTap={{ scale: 0.9 }}
-                        onPointerDown={() => setIsRecording(true)}
-                        onPointerUp={() => setIsRecording(false)}
-                        onPointerLeave={() => setIsRecording(false)}
-                        onPointerCancel={() => setIsRecording(false)}>
-                        <motion.div
-                            animate={{ scale: isRecording ? [1, 1.2, 1] : 1 }}
-                            transition={{ repeat: isRecording ? Infinity : 0, duration: 1 }}>
-                            <Mic className="size-4.5" aria-hidden="true" />
-                        </motion.div>
-                    </IconButton>
+                    <IconButton icon={Mic} label="Voice Message" size="lg" iconClassName="size-4.5" disabled />
                 )}
             </div>
         </div>

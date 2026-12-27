@@ -35,33 +35,24 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
     const [lname, setLName] = useState(user?.lastName)
     const [about, setAbout] = useState(user?.about)
     const [desc, setDesc] = useState(user?.description)
-    const [age, setAge] = useState(user?.age)
+    const [age, setAge] = useState(user?.age ?? "") // Text while editing, a number (or null) when saved
     const [gender, setGender] = useState(user?.gender)
     const [pfp, setPfp] = useState(user?.pfp)
     const email = user?.email
     const index = useCyclingIndex(isSaving) // dots rotate while saving
 
     const handleImageUpload = async (e) => {
+        const file = e.target.files[0]
+        e.target.value = "" // So picking the same file again still fires onChange
+        if (!file) return
+
         try {
-            const file = e.target.files[0]
-
-            if (file) {
-                const compressedFile = await imageCompression(file, imageOptions)
-
-                // FileReader is a browser API that reads files from the user's computer
-                const reader = new FileReader()
-
-                reader.onloadend = () => {
-                    const base64String = reader.result
-                    setPfp(base64String)
-                }
-
-                // Base64 encoded image -> of compressed file
-                // readAsDataURL -> the result will be something like: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
-                reader.readAsDataURL(compressedFile)
-            }
+            setError(null)
+            const compressedFile = await imageCompression(file, imageOptions)
+            // Base64 data URL of the compressed file: data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...
+            setPfp(await imageCompression.getDataUrlFromFile(compressedFile))
         } catch {
-            console.error("Something went wrong!")
+            setError("This picture could not be used. Try a PNG, JPEG or WebP.")
         }
     }
 
@@ -70,20 +61,22 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
         setLName(user?.lastName)
         setAbout(user?.about)
         setDesc(user?.description)
-        setAge(user?.age)
+        setAge(user?.age ?? "")
         setGender(user?.gender)
         setPfp(user?.pfp)
+        setError(null)
         setIsEditing(false)
     }
 
     // every() checks if all elements satisfy a condition. If any condition fails → it returns false immediately.
-    const compareData = (a, b) => userOptions.every(i => a[i] === b[i])
+    // An empty field is undefined or null, both mean "not set"
+    const compareData = (a, b) => userOptions.every(i => (a[i] ?? null) === (b[i] ?? null))
 
     const handleSave = async () => {
         try {
             setError(null)
 
-            const updatedUserData = { firstName: fname, lastName: lname, about, description: desc, pfp, age, gender: (gender === "null" ? null : gender) }
+            const updatedUserData = { firstName: fname, lastName: lname, about, description: desc, pfp, age: (age === "" ? null : Number(age)), gender: (gender === "null" ? null : gender) }
 
             // If user made no changes and clicked save
             if (compareData(user, updatedUserData)) {
@@ -97,10 +90,10 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
             setIsEditing(false)
             const toastProps = { hasPfp: true, pfp: updatedUserData.pfp, text: "Changes saved successfully!" }
             triggerToast(toastProps)
-        } catch {
+        } catch (err) {
             const toastProps = { hasPfp: true, pfp: pfp, text: "Failed to save changes!" }
             triggerToast(toastProps)
-            setError("Something went wrong!")
+            setError(err?.data?.message || "Something went wrong!")
         }
     }
 
@@ -156,7 +149,8 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
 
                     {isEditing && <div className="grid gap-4 medium:grid-cols-2">
                         <Field label="Age" htmlFor="profile-age">
-                            <Input id="profile-age" type="number" value={age} onChange={(e) => setAge(e.target.value)} placeholder="Age" />
+                            {/* Digits only. A number input reports "" for text like "2e", which would clear the age on save */}
+                            <Input id="profile-age" type="text" inputMode="numeric" maxLength={3} value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))} placeholder="Age" />
                         </Field>
                         <Field label="Gender" htmlFor="profile-gender">
                             <Select id="profile-gender" value={gender ? gender : "null"} options={genderOptions} onChange={(e) => setGender(e.target.value)} />

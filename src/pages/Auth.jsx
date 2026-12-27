@@ -26,7 +26,8 @@ const Auth = () => {
     const isProcessing = isLogginIn || isSigningUp
     const index = useCyclingIndex(isProcessing) // dots rotate while a request is in flight
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (e) => {
+        e.preventDefault()
 
         const validationError = isSignup ? validateSignup(firstName, lastName, email, password)
             : validateLogin(email, password)
@@ -45,12 +46,7 @@ const Auth = () => {
             await mutation(body).unwrap() // unwrap() will throw an error if the mutation fails, so we can catch it in the catch block
             // on success, the cache is updated by the userApi
         } catch (err) {
-            const message = err?.data?.message?.toLowerCase?.() || ''
-            if (message.includes("duplicate key error")) {
-                setError("User already exists!")
-            } else {
-                setError(err?.data?.message || "Something went wrong")
-            }
+            setError(err?.data?.message || "Something went wrong")
         }
     }
 
@@ -75,20 +71,24 @@ const Auth = () => {
             <AuthModeToggle isSignup={isSignup} onToggle={() => setAuthMode(!isSignup)} />
 
             <RaisedPanel className="short:py-5">
-                <div className="pt-4 short:pt-1">
-                    <NameFields show={isSignup} firstName={firstName} setFirstName={setFirstName} lastName={lastName} setLastName={setLastName} />
-                    <div className="flex flex-col gap-4 short:gap-3">
-                        <Field label="Email" htmlFor="Email">
-                            <Input inset={false} id="Email" name="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@domain.com" />
-                        </Field>
-                        <Field label="Password" htmlFor="Password">
-                            <Input inset={false} id="Password" name="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-                        </Field>
-                        {errorMsg && <FieldError>{errorMsg}</FieldError>}
+                {/* noValidate: validateLogin / validateSignup show the errors, not the browser's own bubbles */}
+                <form onSubmit={handleSubmit} noValidate>
+                    <div className="pt-4 short:pt-1">
+                        <NameFields show={isSignup} firstName={firstName} setFirstName={setFirstName} lastName={lastName} setLastName={setLastName} />
+                        <div className="flex flex-col gap-4 short:gap-3">
+                            <Field label="Email" htmlFor="Email">
+                                <Input inset={false} id="Email" name="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="user@domain.com" />
+                            </Field>
+                            <Field label="Password" htmlFor="Password">
+                                <Input inset={false} id="Password" name="Password" type="password" autoComplete={isSignup ? "new-password" : "current-password"}
+                                    value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+                            </Field>
+                            {errorMsg && <FieldError>{errorMsg}</FieldError>}
+                        </div>
                     </div>
-                </div>
 
-                <Button size="lg" full onClick={handleSubmit} className="mt-8 short:mt-5">{isSignup ? "CREATE ACCOUNT" : "LOG IN"}</Button>
+                    <Button type="submit" size="lg" full disabled={isProcessing} className="mt-8 short:mt-5">{isSignup ? "CREATE ACCOUNT" : "LOG IN"}</Button>
+                </form>
 
                 <CardStatusDots active={index} />
             </RaisedPanel>
