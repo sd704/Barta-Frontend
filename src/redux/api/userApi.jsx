@@ -2,6 +2,7 @@ import baseApi from "./baseApi"
 import { GET_USER, LOGIN, SIGNUP, GET_USER_BY_ID, UPDATE_USER, LOGOUT, DELETE_USER } from "../../utils/ApiRoutes"
 import { clearPresence } from "../presenceSlice"
 import { sessionStarted } from "../sessionSlice"
+import { getSocket } from "../../utils/socket"
 
 const transformResData = (res) => res?.data ?? null
 
@@ -11,6 +12,15 @@ const syncLoggedInUser = async (dispatch, queryFulfilled) => {
         dispatch(sessionStarted())
         dispatch(baseApi.util.upsertQueryData('getLoggedInUser', undefined, user))
     } catch (err) { }
+}
+
+// On logout and account deletion the server closes every socket of the session. This tab closes its own first,
+// so it does not treat that as a lost session. Returns a function that opens it again when the request failed.
+const closeOwnSocket = () => {
+    const socket = getSocket()
+    const wasOpen = socket.active
+    socket.disconnect()
+    return () => { if (wasOpen) socket.connect() }
 }
 
 const userApi = baseApi.injectEndpoints({
@@ -60,16 +70,23 @@ const userApi = baseApi.injectEndpoints({
         logout: builder.mutation({
             query: () => LOGOUT(),
             async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+                const reopenSocket = closeOwnSocket()
                 try {
                     await queryFulfilled
                     dispatch(baseApi.util.resetApiState()) // clears all RTK cache
                     dispatch(clearPresence())
-                } catch (err) { }
+                } catch { reopenSocket() }
             }
         }),
         // No cache reset here: the delete page shows an "Account deleted" screen first and clears the session when the user leaves it
         deleteAccount: builder.mutation({
-            query: () => DELETE_USER()
+            query: () => DELETE_USER(),
+            async onQueryStarted(_arg, { queryFulfilled }) {
+                const reopenSocket = closeOwnSocket()
+                try {
+                    await queryFulfilled
+                } catch { reopenSocket() }
+            }
         })
     })
 })

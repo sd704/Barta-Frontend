@@ -39,13 +39,15 @@ const useOfflineFreeze = () => {
 
             if (status === null) return freeze(true)
             if (status === 401) return endSession(dispatch)
+
+            // The server closed the socket, but this browser is still logged in (for example with a newer token)
+            const socket = getSocket()
+            if (!socket.active) socket.connect()
             if (!offlineRef.current) return
 
             freeze(false)
             // Fetch what may have been missed. Any other answer than 401 counts: an API error does not freeze
             dispatch(baseApi.util.invalidateTags(["Chats", "Notifications"]))
-            const socket = getSocket()
-            if (!socket.active) socket.connect()
         })
         return running.current
     }, [dispatch, freeze])

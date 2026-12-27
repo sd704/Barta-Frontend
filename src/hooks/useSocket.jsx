@@ -38,7 +38,7 @@ const useSocket = (loggedInUserId) => {
         }
         socket.on("connect", onConnect)
 
-        // A dropped connection, not our own disconnect on logout
+        // A dropped connection, or the server closed it (logged out or deleted in another tab, or the token expired). Not our own disconnect
         const onDrop = (reason) => { if (reason !== "io client disconnect") reportNoAnswer() }
         socket.on("disconnect", onDrop)
 
