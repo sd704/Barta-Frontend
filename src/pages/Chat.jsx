@@ -12,7 +12,7 @@ import ChatInputBox from "../components/chat/ChatInputBox"
 import ConnectNotice from "../components/chat/ConnectNotice"
 import LoadingDots from '../components/common/LoadingDots'
 import Button from "../components/common/Button"
-import ProfileLoadFailed from "../components/common/ProfileLoadFailed"
+import LoadFailed from "../components/common/LoadFailed"
 import { getSocket } from "../utils/socket"
 import addDateSeparators from '../utils/addDateSeparators'
 import { isNotFound } from "../utils/apiError"
@@ -34,8 +34,10 @@ const Chat = () => {
     const { currentData: chat, isFetching: msgsIsFetching, error: chatError, refetch: refetchChat } = useGetChatsQuery(targetUserId, {
         skip: (!targetUserId || !loggedInUser)
     })
-    // A retry after an error is not "loading", so the messages stay on screen meanwhile
-    const loading = (userIsFetching && !personError) || (msgsIsFetching && !chatError)
+    // A retry or a refresh is not "loading": what is on screen stays meanwhile
+    const loading = (userIsFetching && !loadedPerson && !personError) || (msgsIsFetching && chat === undefined && !chatError)
+    // A 404 only means there is no conversation yet. Messages already loaded stay when a refresh fails
+    const messagesFailed = Boolean(chatError) && !isNotFound(chatError) && chat === undefined
 
     const personMissing = isNotFound(personError)
     const person = personMissing ? undefined : loadedPerson
@@ -49,7 +51,7 @@ const Chat = () => {
     const messages = chat?.messages ?? []
     const hasHistory = messages.length > 0
     const isUnknown = !loading && personMissing && hasHistory // Profile 404 means they blocked us, or the account is gone. History still opens as Unknown User.
-    const userNotFound = !loading && personMissing && !hasHistory
+    const userNotFound = !loading && personMissing && !hasHistory && !messagesFailed
     const isBlocked = Boolean(person?.connectionData?.blockedByMe)
     const isConnected = person?.connectionData?.status === "accepted"
     const isConnectionOk = Boolean(person) && isConnected && !isBlocked
@@ -88,6 +90,7 @@ const Chat = () => {
         profile 404 and history -> Unknown User, messages, no status
         profile failed (not a 404) -> "Couldn't load this profile" with Retry, in place of the messages or of the input when there is history
         I blocked them -> BLOCKED, messages, no input
+        messages failed (not a 404) -> "Couldn't load messages" with Retry, no input
         not accepted, no history -> "start a conversation"
         not accepted, with history -> messages plus "continue this conversation"
         accepted -> messages and the input
@@ -112,11 +115,12 @@ const Chat = () => {
                 {loading ? <div className="grid flex-1 place-items-center"><LoadingDots /></div>
                     : userNotFound ? <ChatUserNotFound />
                         : hasHistory ? <MessageThread timeLine={timeLine} loggedInUserId={loggedInUserId} typingName={typingName} endRef={messagesEndRef} />
-                            : personFailed ? <div className="grid size-full place-items-center"><ProfileLoadFailed onRetry={retryPerson} retrying={userIsFetching} /></div>
-                                : <EmptyChat prompt={connectPrompt} />}
+                            : personFailed ? <div className="grid size-full place-items-center"><LoadFailed title="Couldn't load this profile" onRetry={retryPerson} retrying={userIsFetching} /></div>
+                                : messagesFailed ? <div className="grid size-full place-items-center"><LoadFailed title="Couldn't load messages" onRetry={refetchChat} retrying={msgsIsFetching} /></div>
+                                    : <EmptyChat prompt={connectPrompt} />}
             </MessagesViewport>
 
-            {isConnectionOk && <ChatInputBox onSend={handleSendMessage} targetUserId={targetUserId} />}
+            {isConnectionOk && !messagesFailed && <ChatInputBox onSend={handleSendMessage} targetUserId={targetUserId} />}
             {!loading && hasHistory && connectPrompt && <ConnectNotice text={connectPrompt} />}
             {!loading && hasHistory && personFailed && <div className="flex flex-wrap items-center justify-center gap-3 px-3 py-4 @md:px-6">
                 <p role="status" className="font-mono text-sm tracking-wide text-ink-2">Couldn't load this profile.</p>

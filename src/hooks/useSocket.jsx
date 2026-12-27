@@ -1,4 +1,5 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
+import { reportNoAnswer } from "../utils/connection"
 import { getSocket } from "../utils/socket"
 import { useDispatch, useSelector } from "react-redux"
 import { setPresence } from "../redux/presenceSlice"
@@ -17,15 +18,29 @@ const useSocket = (loggedInUserId) => {
     // We use useSelector instead of useGet.. so that we don't fetch here, useSelector is read-only
     const chats = useSelector(baseApi.endpoints.getAllChats.select(undefined))?.data ?? []
     const userIds = chats.map(c => c.peerId).filter(Boolean) // filter(Boolean) drops falsy values (undefined, null, 0, '')
+    const userIdsRef = useRef([])
 
     useEffect(() => {
         if (!loggedInUserId) { return }
 
         const socket = getSocket()
 
+        let hasConnected = false
         socket.connect()
-        const onConnect = () => { socket.emit("joinRoom") }
+        const onConnect = () => {
+            socket.emit("joinRoom")
+            // On a reconnect: fetch what was missed, and ask for online status again
+            if (hasConnected) {
+                dispatch(baseApi.util.invalidateTags(["Chats", "Notifications"]))
+                if (userIdsRef.current.length) socket.emit("presence:subscribe", { userIds: userIdsRef.current })
+            }
+            hasConnected = true
+        }
         socket.on("connect", onConnect)
+
+        // A dropped connection, not our own disconnect on logout
+        const onDrop = (reason) => { if (reason !== "io client disconnect") reportNoAnswer() }
+        socket.on("disconnect", onDrop)
 
         // Receiving msg from server
         const addMsgHandler = ({ chatId, lastMessage, receiver, connectionData }) => {
@@ -70,6 +85,7 @@ const useSocket = (loggedInUserId) => {
         // When component unloads, disconnect socket
         return () => {
             socket.off("connect", onConnect)
+            socket.off("disconnect", onDrop)
             socket.off("messageReceived", addMsgHandler)
             socket.off("msgSeenSuccess", msgSeenHandler)
             socket.off("connect_error")
@@ -86,6 +102,7 @@ const useSocket = (loggedInUserId) => {
     }, [loggedInUserId])
 
     useEffect(() => {
+        userIdsRef.current = userIds // for the reconnect handler above
         if (!userIds.length) return
 
         const socket = getSocket()

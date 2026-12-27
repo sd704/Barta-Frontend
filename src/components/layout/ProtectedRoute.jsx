@@ -2,6 +2,7 @@ import { useSelector } from "react-redux"
 import { Navigate, Outlet, useLocation } from "react-router-dom"
 import { useGetLoggedInUserQuery } from "../../redux/api/userApi"
 import { isUnauthorized } from "../../utils/apiError"
+import OfflineFreeze from "./OfflineFreeze"
 
 // Nothing below renders until the API has confirmed the user
 const ProtectedRoute = () => {
@@ -10,7 +11,7 @@ const ProtectedRoute = () => {
     const { pathname, search, hash } = useLocation()
 
     // Checked first: a confirmed user stays on the page when a later request fails
-    if (loggedInUser?._id) return <Outlet />
+    if (loggedInUser?._id) return <><Outlet /><OfflineFreeze /></>
     if (isLoading) return null
 
     if (isUnauthorized(error)) {

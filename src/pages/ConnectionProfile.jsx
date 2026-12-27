@@ -10,7 +10,7 @@ import ConnectionProfileActions from '../components/connectionProfile/Connection
 import POSTDATA from "../mockData/posts"
 import PageLoader from '../components/common/PageLoader'
 import CenteredScreen from '../components/common/CenteredScreen'
-import ProfileLoadFailed from '../components/common/ProfileLoadFailed'
+import LoadFailed from '../components/common/LoadFailed'
 import useConnectionActions from '../hooks/useConnectionActions'
 import { CONNECTION_ACTIONS } from '../utils/connectionConfig'
 import useToast from "../hooks/useToast"
@@ -70,7 +70,7 @@ const ConnectionProfile = () => {
     if (loading) return (<PageLoader />)
     // if (notFound || person?.connectionData?.blockedMe) return (<UserNotFound />)
     if (notFound) return (<UserNotFound />)
-    if (failed) return (<CenteredScreen><ProfileLoadFailed onRetry={retry} retrying={retrying} /></CenteredScreen>)
+    if (failed) return (<CenteredScreen><LoadFailed title="Couldn't load this profile" onRetry={retry} retrying={retrying} /></CenteredScreen>)
     return (
         <ProfileLayout>
             <ProfileHeader fullName={person?.fullName} about={person?.about} description={person?.description} pfp={person?.pfp}
