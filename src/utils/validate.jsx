@@ -3,10 +3,13 @@ const validateEmail = (email) => {
     return isEmailValid
 }
 
+const NAME_MAX = 50 // First and last name, each. Same limit as the backend.
+
+// Same rule as the backend: 8-20 characters with a lowercase letter, an uppercase letter, a digit and a symbol. Other characters are allowed too.
+const PASSWORD_SYMBOL = /[-#!$@£%^&*()_+|~=`{}[\]:";'<>?,./\\ ]/
+
 const validatePass = (pass) => {
-    const isPasswordValid = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,20}$/.test(pass)
-    // At least one lowercase letter (a-z), At least one uppercase letter (A-Z), At least one digit (0-9), At least one special character (@$!%*?&#), 8-60 characters total (more secure than 4)
-    return isPasswordValid
+    return pass.length >= 8 && pass.length <= 20 && [/[a-z]/, /[A-Z]/, /[0-9]/, PASSWORD_SYMBOL].every((rule) => rule.test(pass))
 }
 
 const validateLogin = (email, password) => {
@@ -23,9 +26,9 @@ const validateSignup = (firstName, lastName, email, password) => {
     if (!validateEmail(email.trim())) return "Invalid Email!"
     if (!password.trim()) return "Password required!"
     if (!validatePass(password)) {
-        return "Your password must be 8-60 characters and include at least one uppercase letter, one lowercase letter, one number, and one special character."
+        return "Your password must be 8-20 characters and include at least one uppercase letter, one lowercase letter, one number, and one special character."
     }
     return null
 }
 
-export { validateEmail, validatePass, validateSignup, validateLogin }
+export { NAME_MAX, validateEmail, validatePass, validateSignup, validateLogin }

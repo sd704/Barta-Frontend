@@ -11,6 +11,7 @@ import imageCompression from "browser-image-compression"
 import useToast from "../../hooks/useToast"
 import useCyclingIndex from "../../hooks/useCyclingIndex"
 import { panelEnter } from "../../utils/animations"
+import { NAME_MAX } from "../../utils/validate"
 
 const userOptions = ["firstName", "lastName", "about", "description", "age", "gender", "pfp"]
 
@@ -125,10 +126,10 @@ const ProfileInfoForm = ({ user, isEditAllowed }) => {
                 <div className="flex flex-col gap-4">
                     {isEditing && <div className="grid gap-4 medium:grid-cols-2">
                         <Field label="Firstname" htmlFor="profile-first-name">
-                            <Input id="profile-first-name" type="text" value={fname} onChange={(e) => setFName(e.target.value)} placeholder="Firstname" />
+                            <Input id="profile-first-name" type="text" maxLength={NAME_MAX} value={fname} onChange={(e) => setFName(e.target.value)} placeholder="Firstname" />
                         </Field>
                         <Field label="Lastname" htmlFor="profile-last-name">
-                            <Input id="profile-last-name" type="text" value={lname} onChange={(e) => setLName(e.target.value)} placeholder="Lastname" />
+                            <Input id="profile-last-name" type="text" maxLength={NAME_MAX} value={lname} onChange={(e) => setLName(e.target.value)} placeholder="Lastname" />
                         </Field>
                     </div>}
 

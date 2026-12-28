@@ -86,7 +86,8 @@ const Auth = () => {
                                 <Input inset={false} id="Password" name="Password" type="password" autoComplete={isSignup ? "new-password" : "current-password"}
                                     value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
                             </Field>
-                            {errorMsg && <FieldError>{errorMsg}</FieldError>}
+                            {/* The rate limit messages show "Please try again in ..." on its own line */}
+                            {errorMsg && <FieldError className="whitespace-pre-line">{errorMsg.replace(". Please try again", ".\nPlease try again")}</FieldError>}
                         </div>
                     </div>
 
