@@ -23,7 +23,7 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
                         {/* Chapter 01 Planning */}
                         <ChapterDivider chapter={chapter} controls={controls} />
 
-                        <div className={`space-y-8 transition-opacity ${controls?.locked[chapter.id] ? "opacity-60" : ""}`}>
+                        <div className="space-y-8">
                             {access === "hidden" ? (
                                 <HiddenEntries count={hidden} label="Approved followers only" />
                             ) : access === "titles" ? (
@@ -33,7 +33,7 @@ const Timeline = ({ journey, chapters = journey.chapters, controls, access = "fu
                                 </>
                             ) : (
                                 <>
-                                    {entries.map((e) => <TimelineEntry key={e.id} entry={e} journalId={journey.id} compact={controls?.editing} onShare={onShareEntry && (() => onShareEntry(e))} />)}
+                                    {entries.map((e) => <TimelineEntry key={e.id} entry={e} journalId={journey.id} compact={controls?.editing} showVisibility={controls?.isOwner} onShare={onShareEntry && (() => onShareEntry(e))} />)}
                                     <HiddenEntries count={hidden} label="Not shared with you" />
                                 </>
                             )}

@@ -57,7 +57,6 @@ const JourneyView = ({ journey, isFetching }) => {
   const back = backLinkFor(state, journey);
 
   const [editingChapters, setEditingChapters] = useState(false);
-  const [locked, setLocked] = useState({}); // { [chapterId]: true } -> demo only, not saved (API item 9)
 
   // Local copy for live renaming, re-synced whenever the saved chapters change
   const [chapters, setChapters] = useState(journey.chapters);
@@ -90,9 +89,7 @@ const JourneyView = ({ journey, isFetching }) => {
   const controls = {
     editing: editingChapters,
     isOwner,
-    locked,
     onRename: (id, title) => setChapters((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c))),
-    onToggleLock: (id) => setLocked((l) => ({ ...l, [id]: !l[id] })),
   };
 
   useEffect(() => {
@@ -134,7 +131,7 @@ const JourneyView = ({ journey, isFetching }) => {
         stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers} isOwner={isOwner} />}
         sidebar={journey.aiSummary ? <AiSummary text={journey.aiSummary} /> : null}
       >
-        <ChapterNav chapters={chapters} locked={locked} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
+        <ChapterNav chapters={chapters} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
           isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
 
         <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}

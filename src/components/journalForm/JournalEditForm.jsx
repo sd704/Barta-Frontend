@@ -28,7 +28,6 @@ const JournalEditForm = ({ journey, close }) => {
     const [status, setStatus] = useState(journey.status);
     const [visibility, setVisibility] = useState(journey.visibility);
     const [cover, setCover] = useState(journey.cover || null);
-    const [tags, setTags] = useState((journey.tags ?? []).join(", ")); // not saved, the API has no journal tags (the field goes in item 8)
     const [comments, setComments] = useState(journey.commentsAllowed ?? true);
     const [progress, setProgress] = useState(journey.progress);
     const [chapters, setChapters] = useState(journey.chapters.map((c) => ({ ...c })));
@@ -71,7 +70,6 @@ const JournalEditForm = ({ journey, close }) => {
                     <VisibilityField value={visibility} onChange={setVisibility} />
                     <CommentsField value={comments && visibility !== "private"} onChange={setComments} />
                 </div>
-                <TextField label="Tags (comma separated)" value={tags} onChange={setTags} />
                 <ChapterListEditor chapters={chapters} onChange={setChapters} original={journey.chapters} />
                 <ProgressField value={progress} onChange={setProgress} />
                 <FormError message={error} />

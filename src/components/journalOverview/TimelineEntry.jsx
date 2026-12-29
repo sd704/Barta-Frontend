@@ -1,11 +1,13 @@
 import { Link, useLocation } from "react-router-dom";
 import { Heart, MessageCircle, Share2, ArrowUpRight, Lock } from "lucide-react";
 import cn from "../../utils/cn";
-import { typeMeta, fmtDateTime } from "../../utils/journalMeta";
+import { typeMeta, visibilityMeta, fmtDateTime } from "../../utils/journalMeta";
 
 // compact -> collapsed to title while editing chapters, titleOnly -> locked preview of a paid journey
 // onShare -> makes the share icon a button (copies the entry link); without it the icon is just decoration
-const TimelineEntry = ({ entry, journalId, compact = false, titleOnly = false, onShare }) => {
+// showVisibility -> icon after the date, so the author sees who can read the entry
+const TimelineEntry = ({ entry, journalId, compact = false, titleOnly = false, showVisibility = false, onShare }) => {
+    const visibility = showVisibility ? visibilityMeta[entry.visibility] : null;
     const meta = typeMeta[entry.type] ?? typeMeta.journal; // a teaser title comes without type and date
     const { date, time } = entry.date ? fmtDateTime(entry.date) : {};
     const Icon = meta.Icon;
@@ -36,6 +38,13 @@ const TimelineEntry = ({ entry, journalId, compact = false, titleOnly = false, o
                         {date && <>
                             <span className="size-0.5 rounded-full bg-muted/50 shrink-0" />
                             <span className="micro truncate">{date} · {time}</span>
+                        </>}
+                        {visibility && <>
+                            <span className="size-0.5 rounded-full bg-muted/50 shrink-0" />
+                            <span className="shrink-0 text-muted" title={visibility.label}>
+                                <visibility.Icon className="size-3" aria-hidden="true" />
+                                <span className="sr-only">{visibility.label}</span>
+                            </span>
                         </>}
                     </div>
                     <ArrowUpRight className="size-4 text-muted opacity-0 group-hover:text-accent group-hover:opacity-100 pointer-coarse:opacity-100 transition-[color,opacity] shrink-0" aria-hidden="true" />

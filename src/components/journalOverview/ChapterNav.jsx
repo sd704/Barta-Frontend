@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { Check, Lock, Pencil } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import { chapterWheelOffset } from "../../utils/journalEdits";
 import cn from "../../utils/cn";
 
 // Sticky chapter bar: links scroll to "#c<chapter no>", owner gets an "Edit chapters" / "Done" toggle
-const ChapterNav = ({ chapters, locked, anchorFor, onChapterClick, isOwner, editing, onToggleEditing }) => {
+const ChapterNav = ({ chapters, anchorFor, onChapterClick, isOwner, editing, onToggleEditing }) => {
     const navRef = useRef(null);
 
     // Vertical mouse wheel scrolls the chapter bar sideways
@@ -30,7 +30,6 @@ const ChapterNav = ({ chapters, locked, anchorFor, onChapterClick, isOwner, edit
                     <a key={ch.id} href={`#${anchorFor(ch)}`} onClick={(e) => onChapterClick(e, ch)}
                         className="micro inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors hover:text-accent pointer-coarse:min-h-11">
                         {ch.number} · {ch.title}
-                        {locked[ch.id] && <Lock className="size-3" aria-hidden="true" />}
                     </a>
                 ))}
                 {isOwner && (

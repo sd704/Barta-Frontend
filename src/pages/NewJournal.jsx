@@ -26,7 +26,6 @@ const NewJournal = () => {
     const [category, setCategory] = useState(CATEGORIES[0]);
     const [custom, setCustom] = useState("");
     const [visibility, setVisibility] = useState("public");
-    const [tags, setTags] = useState(""); // not saved, the API has no journal tags (the field goes in item 8)
     const [cover, setCover] = useState(null);
     const [comments, setComments] = useState(true);
     const [useChapters, setUseChapters] = useState(false);
@@ -75,7 +74,6 @@ const NewJournal = () => {
                 <TextAreaField label="Description" required maxLength={500} value={desc} onChange={setDesc} placeholder="What are you working toward?" />
                 <CategoryField category={category} onCategory={setCategory} custom={custom} onCustom={setCustom} autoFocusCustom />
                 <VisibilityField value={visibility} onChange={setVisibility} />
-                <TextField label="Tags (comma separated)" value={tags} onChange={setTags} placeholder="audio, design" />
                 <CommentsField value={comments && visibility !== "private"} onChange={setComments} />
                 <ChapterSetup enabled={useChapters} onEnabled={setUseChapters} chapters={chapters} onChapters={setChapters} />
                 <FormError message={error} />
