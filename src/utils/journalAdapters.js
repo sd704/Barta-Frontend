@@ -3,11 +3,8 @@ import getLastSeenTime from "./getLastSeenTime";
 // API view -> UI access: "full" | "titles" (teaser of a subscribed journal) | "hidden" (preview of a selected journal)
 const ACCESS_BY_VIEW = { full: "full", teaser: "titles", preview: "hidden" };
 
-// Bookmark cards until the API sends their author (Phase 14), and a journal whose author account is gone
+// A journal whose author account is gone
 export const UNKNOWN_AUTHOR = { fullName: "Journal author", initials: "JA" };
-
-// Shown on bookmark cards until the API sends the journal's category (API item 4)
-const PLACEHOLDER_CATEGORY = "Journey";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -30,7 +27,7 @@ export const toEntry = (e) => ({
     type: e.type ?? null, // null on a teaser title
     title: e.title,
     preview: e.preview,
-    body: e.body,
+    body: e.body, // single entry only, lists come without it
     date: e.createdAt ?? null,
     readingTime: e.readingTime,
     mood: e.mood,
@@ -98,16 +95,16 @@ export const toLibraryJourney = (j) => {
     return { ...journey, owner: author, by: author };
 };
 
-// A bookmark (Library). The API sends only the parent journal's id, title and visibility: category and cover are
-// placeholders and the author is unknown until API item 4. A bookmark is never on the reader's own entry, so owner is always set.
+// A bookmark (Library). The API sends a small card of the parent journal, not the whole journal.
+// A bookmark is never on the reader's own entry, so owner is always set.
 export const toSavedEntry = (b) => ({
     journey: {
         id: b.journal._id,
         title: b.journal.title,
         visibility: b.journal.visibility,
-        category: PLACEHOLDER_CATEGORY,
-        cover: null,
-        owner: UNKNOWN_AUTHOR,
+        category: b.journal.category,
+        cover: coverOf(b.journal),
+        owner: b.journal.author ? authorCardOf(b.journal.author) : UNKNOWN_AUTHOR,
     },
     entry: toEntry(b),
 });
