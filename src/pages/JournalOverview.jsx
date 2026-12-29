@@ -4,6 +4,7 @@ import { backLinkFor } from "../utils/journalMeta";
 import { apiErrorMessage } from "../utils/apiError";
 import useJourney from "../hooks/useJourney";
 import useJournalAccess from "../hooks/useJournalAccess";
+import useFollowJournal from "../hooks/useFollowJournal";
 import useToast from "../hooks/useToast";
 import { useUpdateJournalMutation } from "../redux/api/journalApi";
 import { copyLink } from "../utils/shareLink";
@@ -31,29 +32,30 @@ const toast = (triggerToast, text) => triggerToast({ showPfp: false, text }, 250
 
 const JournalOverview = () => {
   const { jid } = useParams()
-  const { journey, isLoading, error } = useJourney(jid);
+  const { journey, isLoading, isFetching, error } = useJourney(jid);
   if (isLoading) return <PageLoader />;
   if (error) return <JournalNotFound error={error} />;
-  // key resets local state (chapter edits, follow) when moving between journeys
-  return <JourneyView key={journey.id} journey={journey} />;
+  // key resets local state (chapter edits) when moving between journeys
+  return <JourneyView key={journey.id} journey={journey} isFetching={isFetching} />;
 }
 
 // Chapter anchors are "#c<chapter no>", e.g. /journal/<jid>#c2 scrolls to chapter 2
 const chapterAnchor = (ch) => `c${Number(ch.number)}`;
 
-const JourneyView = ({ journey }) => {
+const JourneyView = ({ journey, isFetching }) => {
   const navigate = useNavigate();
   const { hash, state } = useLocation();
-  const { relation, access, requestFollow, cancelRequest } = useJournalAccess(journey);
+  const { relation, access } = useJournalAccess(journey);
   const [updateJournal, { isLoading: savingChapters }] = useUpdateJournalMutation();
   const scrollRef = useRef(null);
   const { ToastComponent, triggerToast } = useToast();
+  const { follow, unfollow, busy } = useFollowJournal(journey.id, (text) => toast(triggerToast, text));
+  const followBusy = busy || isFetching; // until the reloaded journal shows the new status
 
   const isOwner = !journey.owner;
   const by = journey.by;
   const back = backLinkFor(state, journey);
 
-  const [following, setFollowing] = useState(false);
   const [editingChapters, setEditingChapters] = useState(false);
   const [locked, setLocked] = useState({}); // { [chapterId]: true } -> demo only, not saved (API item 9)
 
@@ -111,8 +113,7 @@ const JourneyView = ({ journey }) => {
   const actions = (
     <>
       {isOwner ? <AddEntryButton journalId={journey.id} /> : (
-        <FollowControl journalId={journey.id} relation={relation} following={following} setFollowing={setFollowing}
-          requestFollow={requestFollow} cancelRequest={cancelRequest} />
+        <FollowControl journey={journey} relation={relation} follow={follow} unfollow={unfollow} busy={followBusy} />
       )}
       <ShareButton onShare={() => copyLink(triggerToast, `/journal/${journey.id}`, "Journal link has been copied!")} />
       <JournalEditDialog journey={journey} />
@@ -137,7 +138,7 @@ const JourneyView = ({ journey }) => {
           isOwner={isOwner} editing={editingChapters} onToggleEditing={toggleChapterEditing} />
 
         <TimelineSection journey={journey} chapters={chapters} controls={controls} access={access}
-          relation={relation} ownerName={by.fullName} requestFollow={requestFollow}
+          relation={relation} ownerName={by.fullName} requestFollow={follow} busy={followBusy}
           onShareEntry={(entry) => copyLink(triggerToast, `/journal/${journey.id}/entry/${entry.id}`, "Entry link has been copied!")} />
 
         {showDiscussion && <JournalDiscussion journey={journey} isOwner={isOwner} onError={(text) => toast(triggerToast, text)} />}

@@ -3,7 +3,7 @@ import getLastSeenTime from "./getLastSeenTime";
 // API view -> UI access: "full" | "titles" (teaser of a subscribed journal) | "hidden" (preview of a selected journal)
 const ACCESS_BY_VIEW = { full: "full", teaser: "titles", preview: "hidden" };
 
-// Other people's journals until the API sends the author card (API item 3)
+// Bookmark cards until the API sends their author (Phase 14), and a journal whose author account is gone
 export const UNKNOWN_AUTHOR = { fullName: "Journal author", initials: "JA" };
 
 // Shown on bookmark cards until the API sends the journal's category (API item 4)
@@ -53,6 +53,8 @@ export const toJourney = (j) => {
     return {
         id: j._id,
         authorId: j.authorId,
+        author: j.author ? authorCardOf(j.author) : null, // single journal view and Library only
+        followStatus: j.viewer?.followStatus ?? null, // "active" | "pending" | null, single journal view only
         title: j.title,
         description: j.about,
         category: j.category,
@@ -89,8 +91,9 @@ export const toJourney = (j) => {
 
 // A followed journal (Library). The API populates the author, and a followed journal is never the reader's own.
 export const toLibraryJourney = (j) => {
-    const author = j.author ? authorCardOf(j.author) : UNKNOWN_AUTHOR;
-    return { ...toJourney(j), owner: author, by: author };
+    const journey = toJourney(j);
+    const author = journey.author ?? UNKNOWN_AUTHOR;
+    return { ...journey, owner: author, by: author };
 };
 
 // A bookmark (Library). The API sends only the parent journal's id, title and visibility: category and cover are
@@ -111,7 +114,8 @@ export const toSavedEntry = (b) => ({
 export const withViewer = (journey, me) => {
     if (!journey || !me) return journey;
     const mine = String(journey.authorId) === String(me._id);
-    return { ...journey, owner: mine ? undefined : UNKNOWN_AUTHOR, by: mine ? authorCardOf(me) : UNKNOWN_AUTHOR };
+    const author = journey.author ?? UNKNOWN_AUTHOR;
+    return { ...journey, owner: mine ? undefined : author, by: mine ? authorCardOf(me) : author };
 };
 
 export const toComment = (c, meId) => ({

@@ -2,7 +2,7 @@ import { BadgeDollarSign, Lock, Clock } from "lucide-react";
 import Button from "../common/Button";
 
 // Shown above the timeline when the viewer has "titles" or "hidden" access
-const AccessBanner = ({ journalId, relation, owner, requestFollow }) => {
+const AccessBanner = ({ journalId, relation, owner, requestFollow, busy }) => {
     const paid = relation === "not-subscribed";
     return (
         <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-dashed border-faint bg-card p-5 medium:flex-row medium:items-center medium:justify-between">
@@ -27,7 +27,7 @@ const AccessBanner = ({ journalId, relation, owner, requestFollow }) => {
             {paid ? (
                 <Button to={`/journal/${journalId}/subscribe`} className="px-4">Subscribe · $5</Button>
             ) : relation === "not-selected" ? (
-                <Button onClick={requestFollow} className="px-4">Request to follow</Button>
+                <Button onClick={requestFollow} disabled={busy} className="px-4">Request to follow</Button>
             ) : (
                 <span className="micro flex shrink-0 items-center gap-1.5 text-warning">
                     <Clock className="size-3" aria-hidden="true" /> Pending approval

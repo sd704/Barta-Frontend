@@ -52,6 +52,8 @@ export const GET_LIBRARY_JOURNALS = () => ({ url: `/library/journals`, method: '
 export const GET_LIBRARY_BOOKMARKS = () => ({ url: `/library/bookmarks`, method: 'GET' })
 
 // FOLLOWERS
+export const FOLLOW_JOURNAL = (jid) => ({ url: `/journals/${jid}/follow`, method: 'POST' })
+export const UNFOLLOW_JOURNAL = (jid) => ({ url: `/journals/${jid}/follow`, method: 'DELETE' })
 export const GET_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/followers`, method: 'GET' })
 export const REVIEW_FOLLOWER = (jid, uid) => ({ url: `/journals/${jid}/followers/${uid}`, method: 'PATCH' })
 

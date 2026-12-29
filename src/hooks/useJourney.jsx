@@ -6,9 +6,9 @@ import { withViewer } from "../utils/journalAdapters"
 // One journal as the logged-in user may see it, with owner / by set for that user
 const useJourney = (jid) => {
     const { data: me } = useGetLoggedInUserQuery()
-    const { data, isLoading, error } = useGetJournalQuery(jid)
+    const { data, isLoading, isFetching, error } = useGetJournalQuery(jid)
     const journey = useMemo(() => withViewer(data, me), [data, me])
-    return { journey, isLoading: isLoading || !me, error }
+    return { journey, isLoading: isLoading || !me, isFetching, error }
 }
 
 // The logged-in user's own journals. args: { status, sort }

@@ -3,6 +3,7 @@ import { matchesFilter } from "../../utils/notificationAdapters"
 
 const COUNTS = { type: 'Notifications', id: 'COUNTS' }
 const SUMMARY = { type: 'Notifications', id: 'SUMMARY' }
+const ACCESS_TYPES = ["follow_approved", "follow_removed", "journal_access_changed"]
 
 // Runs recipe(draft, filter) on every cached notification list ("all", "unread", "journals"...).
 // draft is the infinite query cache: { pages: [{ rows, nextCursor }], pageParams }
@@ -32,6 +33,8 @@ const notificationUpserted = (row) => (dispatch, getState) => {
         if (matchesFilter(row, filter) && draft.pages[0]) draft.pages[0].rows.unshift(row)
     })
     dispatch(baseApi.util.invalidateTags([COUNTS, SUMMARY]))
+    // What this user may open has changed, so an open journal page and the Library load again
+    if (ACCESS_TYPES.includes(row.type)) dispatch(baseApi.util.invalidateTags(['Journal', 'Followers', 'Library']))
 }
 
 // notification:remove. The rows were deleted (an unfollow, a removed comment, a deleted journal...)

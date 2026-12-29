@@ -1,13 +1,18 @@
 import baseApi from "./baseApi"
 import {
     GET_MY_JOURNALS, CREATE_JOURNAL, GET_JOURNAL, UPDATE_JOURNAL, DELETE_JOURNAL, DELETE_CHAPTER,
-    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER
+    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
 } from "../../utils/ApiRoutes"
+import { isNoAnswer } from "../../utils/apiError"
 import { toJourney, toEntry, toFollower } from "../../utils/journalAdapters"
 
 const PAGE_LIMIT = 50 // The API sends 10 without a limit, and never more than 50
 
 const LIST = { type: 'Journal', id: 'LIST' }
+
+// After a follow or unfollow. A refusal (already following, journal gone) means this page is out of date, so it is loaded again too.
+const followTags = (result, error, jid) => isNoAnswer(error) ? []
+    : [{ type: 'Journal', id: jid }, { type: 'Followers', id: jid }, { type: 'Library', id: 'LIST' }]
 
 const journalApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -66,6 +71,16 @@ const journalApi = baseApi.injectEndpoints({
             invalidatesTags: (result, error, { jid }) => error ? [] : [{ type: 'Journal', id: jid }, LIST]
         }),
 
+        // Follows, or sends a request when the author approves followers
+        followJournal: builder.mutation({
+            query: (jid) => FOLLOW_JOURNAL(jid),
+            invalidatesTags: followTags
+        }),
+        // Unfollows, or withdraws a pending request
+        unfollowJournal: builder.mutation({
+            query: (jid) => UNFOLLOW_JOURNAL(jid),
+            invalidatesTags: followTags
+        }),
         // status: "active" | "pending" (author only). followers is null when the reader has no full access.
         getFollowers: builder.query({
             query: ({ jid, status }) => ({ ...GET_FOLLOWERS(jid), params: { status, limit: PAGE_LIMIT } }),
@@ -93,6 +108,8 @@ export const {
     useCreateEntryMutation,
     useUpdateEntryMutation,
     useDeleteEntryMutation,
+    useFollowJournalMutation,
+    useUnfollowJournalMutation,
     useGetFollowersQuery,
     useReviewFollowerMutation
 } = journalApi
