@@ -75,9 +75,10 @@ const TimelineEntry = ({ entry, journalId, compact = false, titleOnly = false, o
 
                             {/* Likes, Comments, Share */}
                             <div className="flex items-center gap-4 text-muted">
-                                <span className="flex items-center gap-1.5 text-xs">
-                                    <Heart className="size-3.5" aria-hidden="true" />
+                                <span className={cn("flex items-center gap-1.5 text-xs", entry.liked && "text-accent")} title={entry.liked ? "You liked this" : undefined}>
+                                    <Heart className={cn("size-3.5", entry.liked && "fill-current")} aria-hidden="true" />
                                     <span className="font-mono tabular-nums">{entry.likes}</span>
+                                    {entry.liked && <span className="sr-only">You liked this</span>}
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs">
                                     <MessageCircle className="size-3.5" aria-hidden="true" />

@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { useParams, useLocation } from 'react-router-dom'
 import { backLinkFor } from "../utils/journalMeta";
 import useJourney from "../hooks/useJourney";
 import useJournalAccess from "../hooks/useJournalAccess";
+import useEntryReactions from "../hooks/useEntryReactions";
 import useToast from "../hooks/useToast";
 import useImagePreview from "../hooks/useImagePreview";
 import { useGetLoggedInUserQuery } from "../redux/api/userApi";
@@ -71,9 +72,7 @@ const EntryContent = ({ journey, entry }) => {
     const isAuthor = String(entry.authorId) === String(me?._id);
     const showError = (text) => triggerToast({ showPfp: false, text }, 2500);
 
-    // Local only for other readers until the like and bookmark calls are wired (API item 2)
-    const [liked, setLiked] = useState(false);
-    const [saved, setSaved] = useState(false);
+    const { toggleLike, toggleSave } = useEntryReactions(entry, showError);
 
     const flatEntries = useMemo(() =>
         journey.chapters
@@ -99,7 +98,7 @@ const EntryContent = ({ journey, entry }) => {
             top={<ReadingProgress containerRef={scrollRef} />}
             footer={<>
                 <FloatingDock entry={entry} commentCount={entry.commentCount} isAuthor={isAuthor}
-                    liked={liked} setLiked={setLiked} saved={saved} setSaved={setSaved}
+                    onLike={toggleLike} onSave={toggleSave}
                     onComments={() => commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
                     onShare={() => copyLink(triggerToast, `/journal/${journey.id}/entry/${entry.id}`, "Entry link has been copied!")} />
                 {ToastComponent}

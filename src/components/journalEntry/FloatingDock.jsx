@@ -15,7 +15,7 @@ const FloatingDockButton = ({ Icon, children, active, onClick, activeColor, hove
 
 // commentCount comes from the API, onComments scrolls to the discussion, onShare copies the entry's link.
 // isAuthor: the author cannot like or bookmark their own entry, so both only show their counts
-const FloatingDock = ({ entry, commentCount, onComments, onShare, liked, setLiked, saved, setSaved, isAuthor = false }) => {
+const FloatingDock = ({ entry, commentCount, onComments, onShare, onLike, onSave, isAuthor = false }) => {
     return (
         <div className="fixed above-strip left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full border border-divider bg-card px-2 py-1.5 shadow-overlay backdrop-blur">
             {isAuthor ? (
@@ -23,8 +23,8 @@ const FloatingDock = ({ entry, commentCount, onComments, onShare, liked, setLike
                     <span className="font-mono text-xs tabular-nums">{entry.likes}</span>
                 </FloatingDockButton>
             ) : (
-                <FloatingDockButton label="Like" active={liked} onClick={() => setLiked((v) => !v)} Icon={Heart} activeColor="text-accent" hoverColor="hover:text-accent">
-                    <span className="font-mono text-xs tabular-nums">{entry.likes + (liked ? 1 : 0)}</span>
+                <FloatingDockButton label="Like" active={entry.liked} onClick={onLike} Icon={Heart} activeColor="text-accent" hoverColor="hover:text-accent">
+                    <span className="font-mono text-xs tabular-nums">{entry.likes}</span>
                 </FloatingDockButton>
             )}
             <span className="h-4 w-px bg-divider" />
@@ -37,7 +37,7 @@ const FloatingDock = ({ entry, commentCount, onComments, onShare, liked, setLike
                     <span className="font-mono text-xs tabular-nums">{entry.bookmarks}</span>
                 </FloatingDockButton>
             ) : (
-                <FloatingDockButton label="Bookmark" active={saved} onClick={() => setSaved((v) => !v)} Icon={Bookmark} activeColor="text-info" hoverColor="hover:text-info" />
+                <FloatingDockButton label="Bookmark" active={entry.saved} onClick={onSave} Icon={Bookmark} activeColor="text-info" hoverColor="hover:text-info" />
             )}
             <span className="h-4 w-px bg-divider" />
             <FloatingDockButton label="Share Entry" Icon={Share2} onClick={onShare} hoverColor="hover:text-ink" />

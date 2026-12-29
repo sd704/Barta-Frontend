@@ -1,7 +1,7 @@
 import baseApi from "./baseApi"
 import {
     GET_MY_JOURNALS, CREATE_JOURNAL, GET_JOURNAL, UPDATE_JOURNAL, DELETE_JOURNAL, DELETE_CHAPTER,
-    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
+    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, LIKE_ENTRY, UNLIKE_ENTRY, SAVE_ENTRY, UNSAVE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
 } from "../../utils/ApiRoutes"
 import { isNoAnswer } from "../../utils/apiError"
 import { toJourney, toEntry, toFollower } from "../../utils/journalAdapters"
@@ -13,6 +13,39 @@ const LIST = { type: 'Journal', id: 'LIST' }
 // After a follow or unfollow. A refusal (already following, journal gone) means this page is out of date, so it is loaded again too.
 const followTags = (result, error, jid) => isNoAnswer(error) ? []
     : [{ type: 'Journal', id: jid }, { type: 'Followers', id: jid }, { type: 'Library', id: 'LIST' }]
+
+const LIKE = { flag: "liked", count: "likes", apiCount: "likeCount" }
+const SAVE = { flag: "saved", count: "bookmarks", apiCount: "bookmarkCount" }
+
+// A like, unlike, bookmark or bookmark removal. on: the state after it.
+// The button changes at once, on the entry page and in the journal's timeline. The API's count replaces ours when it answers, and a failure puts it back.
+const reaction = (route, { flag, count, apiCount }, on) => ({
+    query: ({ eid }) => route(eid),
+    onQueryStarted: async ({ jid, eid }, { dispatch, queryFulfilled }) => {
+        const change = (recipe) => {
+            dispatch(baseApi.util.updateQueryData('getEntry', eid, recipe))
+            dispatch(baseApi.util.updateQueryData('getJournal', jid, (journey) => {
+                const entry = journey.entries.find(e => e.id === eid)
+                if (entry) recipe(entry)
+            }))
+        }
+        const step = on ? 1 : -1
+
+        change((entry) => { entry[flag] = on; entry[count] += step })
+        try {
+            const { data } = await queryFulfilled
+            change((entry) => { entry[flag] = on; entry[count] = data.data[apiCount] })
+        } catch {
+            change((entry) => { entry[flag] = !on; entry[count] -= step })
+        }
+    },
+    // A refusal (already liked in another tab, entry gone) means this page is out of date, so it is loaded again.
+    invalidatesTags: (result, error, { jid, eid }) => {
+        if (isNoAnswer(error)) return []
+        const library = flag === SAVE.flag ? [{ type: 'Library', id: 'LIST' }] : []
+        return error ? [{ type: 'Entry', id: eid }, { type: 'Journal', id: jid }, ...library] : library
+    }
+})
 
 const journalApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -71,6 +104,12 @@ const journalApi = baseApi.injectEndpoints({
             invalidatesTags: (result, error, { jid }) => error ? [] : [{ type: 'Journal', id: jid }, LIST]
         }),
 
+        // Argument: { jid, eid }
+        likeEntry: builder.mutation(reaction(LIKE_ENTRY, LIKE, true)),
+        unlikeEntry: builder.mutation(reaction(UNLIKE_ENTRY, LIKE, false)),
+        saveEntry: builder.mutation(reaction(SAVE_ENTRY, SAVE, true)),
+        unsaveEntry: builder.mutation(reaction(UNSAVE_ENTRY, SAVE, false)),
+
         // Follows, or sends a request when the author approves followers
         followJournal: builder.mutation({
             query: (jid) => FOLLOW_JOURNAL(jid),
@@ -108,6 +147,10 @@ export const {
     useCreateEntryMutation,
     useUpdateEntryMutation,
     useDeleteEntryMutation,
+    useLikeEntryMutation,
+    useUnlikeEntryMutation,
+    useSaveEntryMutation,
+    useUnsaveEntryMutation,
     useFollowJournalMutation,
     useUnfollowJournalMutation,
     useGetFollowersQuery,

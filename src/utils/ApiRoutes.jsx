@@ -46,6 +46,10 @@ export const CREATE_ENTRY = (jid) => ({ url: `/journals/${jid}/entries`, method:
 export const GET_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'GET' })
 export const UPDATE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'PATCH' })
 export const DELETE_ENTRY = (eid) => ({ url: `/entries/${eid}`, method: 'DELETE' })
+export const LIKE_ENTRY = (eid) => ({ url: `/entries/${eid}/like`, method: 'POST' })
+export const UNLIKE_ENTRY = (eid) => ({ url: `/entries/${eid}/like`, method: 'DELETE' })
+export const SAVE_ENTRY = (eid) => ({ url: `/entries/${eid}/save`, method: 'POST' })
+export const UNSAVE_ENTRY = (eid) => ({ url: `/entries/${eid}/save`, method: 'DELETE' })
 
 // LIBRARY
 export const GET_LIBRARY_JOURNALS = () => ({ url: `/library/journals`, method: 'GET' })

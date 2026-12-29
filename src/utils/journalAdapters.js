@@ -40,6 +40,8 @@ export const toEntry = (e) => ({
     commentsAllowed: e.commentsAllowed,
     likes: e.likeCount ?? 0,
     bookmarks: e.bookmarkCount ?? 0,
+    liked: Boolean(e.isLiked), // by the logged-in user, same for saved
+    saved: Boolean(e.isSaved),
     commentCount: e.commentCount ?? 0,
 });
 
