@@ -18,6 +18,10 @@ const lockPageScroll = () => {
     }
 }
 
+// Panels of the open popups, the last one is on top. Only that one answers Tab and Escape
+const stack = []
+export const isTopModal = (panel) => stack.at(-1) === panel
+
 // Not when something outside the popup has taken the focus on purpose
 const returnFocus = (panel, opener) => {
     const current = document.activeElement
@@ -43,9 +47,10 @@ const useModalFocus = (open) => {
         // autoFocus may have chosen a button already
         if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true })
         const unlock = lockPageScroll()
+        stack.push(panel)
 
         const keepTabInside = (e) => {
-            if (e.key !== "Tab") return
+            if (e.key !== "Tab" || !isTopModal(panel)) return
             const items = focusableIn(panel)
             const current = document.activeElement
             const side = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING
@@ -58,6 +63,7 @@ const useModalFocus = (open) => {
 
         return () => {
             window.removeEventListener("keydown", keepTabInside)
+            stack.splice(stack.indexOf(panel), 1)
             unlock()
             returnFocus(panel, openerRef.current) // for a popup removed while open. On a normal close React undoes this, so it is done again above
         }

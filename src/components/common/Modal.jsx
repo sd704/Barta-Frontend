@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import cn from "../../utils/cn";
 import { EASE_OUT, DUR } from "../../utils/animations";
 import useMediaQuery, { COMPACT } from "../../hooks/useMediaQuery";
-import useModalFocus from "../../hooks/useModalFocus";
+import useModalFocus, { isTopModal } from "../../hooks/useModalFocus";
 import IconButton from "./IconButton";
 
 // Escape / backdrop click closes, content unmounts when closed.
@@ -19,10 +19,15 @@ const Modal = ({ open, onClose, title, description, bare = false, className, chi
 
     useEffect(() => {
         if (!open) return;
-        const onKey = (e) => { if (e.key === "Escape") onClose(); };
+        // preventDefault marks the key as used, so a popup underneath does not close on the same press
+        const onKey = (e) => {
+            if (e.key !== "Escape" || e.defaultPrevented || !isTopModal(panelRef.current)) return;
+            e.preventDefault();
+            onClose();
+        };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [open, onClose]);
+    }, [open, onClose, panelRef]);
 
     const panelMotion = sheet
         ? {
@@ -50,7 +55,7 @@ const Modal = ({ open, onClose, title, description, bare = false, className, chi
                     ) : (
                         <motion.div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title}
                             className={cn("relative max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl outline-none bg-page p-8 shadow-overlay",
-                                sheet && "max-w-none rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]", className)}
+                                className, sheet && "max-w-none rounded-b-none p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]")} // A sheet is always the screen's width
                             transition={{ duration: sheet ? DUR.enter : 0.22, ease: EASE_OUT }} {...panelMotion}>
 
                             {/* Only the handle starts the drag, so the sheet's content still scrolls */}

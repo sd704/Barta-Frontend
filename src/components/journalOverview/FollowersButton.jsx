@@ -20,6 +20,13 @@ const TABS = [
 // The dialog lives in the URL hash: /journal/jid#followers (approved) and /journal/jid#followers-pending
 const HASH = { approved: "#followers", pending: "#followers-pending" };
 
+const useHashNavigate = () => {
+    const navigate = useNavigate();
+    const { hash, state } = useLocation();
+    const go = (nextHash) => navigate({ hash: nextHash }, { replace: true, state }); // keep state so the back link survives
+    return { hash, go };
+};
+
 // Rows stagger in lightly when a list appears
 const Person = ({ name, initials, note, action, index }) => (
     <motion.li initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
@@ -36,15 +43,15 @@ const Person = ({ name, initials, note, action, index }) => (
 
 const Empty = ({ children }) => <p className="py-8 text-center text-sm text-muted">{children}</p>;
 
+// Rendered once by the page, apart from the button: the button sits in the stats card, which small screens only show in a popup,
+// and a link with #followers must open the list without it.
 // isOwner: only the journal owner sees (and can approve or reject) pending requests
-const FollowersButton = ({ journey, isOwner = false }) => {
-    const navigate = useNavigate();
-    const { hash, state } = useLocation();
+export const FollowersDialog = ({ journey, isOwner = false }) => {
+    const { hash, go } = useHashNavigate();
     const [error, setError] = useState("");
 
     const open = hash === HASH.approved || hash === HASH.pending;
     const tab = isOwner && hash === HASH.pending ? "pending" : "approved";
-    const go = (nextHash) => navigate({ hash: nextHash }, { replace: true, state }); // keep state so the back link survives
 
     const jid = journey.id;
     const active = useGetFollowersQuery({ jid, status: "active" }, { skip: !open });
@@ -69,62 +76,66 @@ const FollowersButton = ({ journey, isOwner = false }) => {
     const list = tab === "approved" ? active : pending;
 
     return (
-        <>
-            <button type="button" onClick={() => go(HASH.approved)}
-                className="micro inline-flex items-center gap-1 transition-colors hover:text-accent pointer-coarse:min-h-11">
-                <Users className="size-3" aria-hidden="true" /> Followers · View
-            </button>
+        <Modal open={open} onClose={() => go("")} title={`Followers · ${total.toLocaleString()}`} className="max-w-md">
 
-            <Modal open={open} onClose={() => go("")} title={`Followers · ${total.toLocaleString()}`} className="max-w-md">
+            {/* Approved <-> Pending (owner only), same toggle as Following / Bookmarks in Library */}
+            {isOwner && (
+                <Segmented value={tab} onChange={(value) => go(HASH[value])} label="Followers" className="mb-6"
+                    options={TABS.map((t) => ({ ...t, badge: t.value === "pending" ? pendingCount : total.toLocaleString() }))} />
+            )}
 
-                {/* Approved <-> Pending (owner only), same toggle as Following / Bookmarks in Library */}
-                {isOwner && (
-                    <Segmented value={tab} onChange={(value) => go(HASH[value])} label="Followers" className="mb-6"
-                        options={TABS.map((t) => ({ ...t, badge: t.value === "pending" ? pendingCount : total.toLocaleString() }))} />
-                )}
+            {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
 
-                {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
-
-                {/* The list fades and slides a little when the tab changes; the old one leaves first */}
-                <AnimatePresence mode="wait" initial={false}>
-                    <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: DUR.state, ease: EASE_OUT }}>
-                        {list.isLoading ? (
-                            <ListLoader className="min-h-40" />
-                        ) : list.error ? (
-                            <Empty>{apiErrorMessage(list.error)}</Empty>
-                        ) : tab === "approved" ? (
-                            approved === null ? (
-                                <Empty>Follower profiles are available after access is approved.</Empty>
-                            ) : !approved?.length ? (
-                                <Empty>No followers yet.</Empty>
-                            ) : (
-                                <>
-                                    {/* Approved followers have no button beside the name */}
-                                    <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                                        {approved.map((f, i) => <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Following since ${fmtDateTime(f.since).date}`} />)}
-                                    </ul>
-                                    {more > 0 && <p className="micro mt-3">+ {more.toLocaleString()} more</p>}
-                                </>
-                            )
-                        ) : requests.length === 0 ? (
-                            <Empty>No pending requests.</Empty>
+            {/* The list fades and slides a little when the tab changes; the old one leaves first */}
+            <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: DUR.state, ease: EASE_OUT }}>
+                    {list.isLoading ? (
+                        <ListLoader className="min-h-40" />
+                    ) : list.error ? (
+                        <Empty>{apiErrorMessage(list.error)}</Empty>
+                    ) : tab === "approved" ? (
+                        approved === null ? (
+                            <Empty>Follower profiles are available after access is approved.</Empty>
+                        ) : !approved?.length ? (
+                            <Empty>No followers yet.</Empty>
                         ) : (
-                            <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                                {requests.map((f, i) => (
-                                    <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
-                                        <span className="flex shrink-0 gap-1">
-                                            <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => review(f.id, "rejected")}>Reject</Button>
-                                            <Button size="sm" disabled={reviewing} onClick={() => review(f.id, "active")} className="shadow-ink-edge">Approve</Button>
-                                        </span>
-                                    } />
-                                ))}
-                            </ul>
-                        )}
-                    </motion.div>
-                </AnimatePresence>
-            </Modal>
-        </>
+                            <>
+                                {/* Approved followers have no button beside the name */}
+                                <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
+                                    {approved.map((f, i) => <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Following since ${fmtDateTime(f.since).date}`} />)}
+                                </ul>
+                                {more > 0 && <p className="micro mt-3">+ {more.toLocaleString()} more</p>}
+                            </>
+                        )
+                    ) : requests.length === 0 ? (
+                        <Empty>No pending requests.</Empty>
+                    ) : (
+                        <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
+                            {requests.map((f, i) => (
+                                <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
+                                    <span className="flex shrink-0 gap-1">
+                                        <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => review(f.id, "rejected")}>Reject</Button>
+                                        <Button size="sm" disabled={reviewing} onClick={() => review(f.id, "active")} className="shadow-ink-edge">Approve</Button>
+                                    </span>
+                                } />
+                            ))}
+                        </ul>
+                    )}
+                </motion.div>
+            </AnimatePresence>
+        </Modal>
+    );
+}
+
+const FollowersButton = () => {
+    const { go } = useHashNavigate();
+
+    return (
+        <button type="button" onClick={() => go(HASH.approved)}
+            className="micro inline-flex items-center gap-1 transition-colors hover:text-accent pointer-coarse:min-h-11">
+            <Users className="size-3" aria-hidden="true" /> Followers · View
+        </button>
     );
 }
 

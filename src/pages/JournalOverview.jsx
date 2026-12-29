@@ -23,6 +23,7 @@ import ShareButton from "../components/journalOverview/ShareButton";
 import DeleteJournalDialog from "../components/journalOverview/DeleteJournalDialog";
 import StatsMonitor from "../components/journalOverview/StatsMonitor";
 import AiSummary from "../components/journalOverview/AiSummary";
+import { FollowersDialog } from "../components/journalOverview/FollowersButton";
 import ChapterNav from "../components/journalOverview/ChapterNav";
 import TimelineSection from "../components/journalOverview/TimelineSection";
 import JournalDiscussion from "../components/journalOverview/JournalDiscussion";
@@ -128,7 +129,7 @@ const JourneyView = ({ journey, isFetching }) => {
 
       <JournalHero
         intro={<JournalIntro journey={journey} by={by} isOwner={isOwner} actions={actions} />}
-        stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers} isOwner={isOwner} />}
+        stats={<StatsMonitor journey={journey} access={access} followerCount={journey.followers} />}
         sidebar={journey.aiSummary ? <AiSummary text={journey.aiSummary} /> : null}
       >
         <ChapterNav chapters={chapters} anchorFor={chapterAnchor} onChapterClick={scrollToChapter}
@@ -141,6 +142,7 @@ const JourneyView = ({ journey, isFetching }) => {
         {showDiscussion && <JournalDiscussion journey={journey} isOwner={isOwner} onError={(text) => toast(triggerToast, text)} />}
       </JournalHero>
 
+      <FollowersDialog journey={journey} isOwner={isOwner} />
       <ShareCard journey={journey} authorName={by.fullName} showProgress={access === "full"} />
     </PageShell>
   );
