@@ -1,7 +1,7 @@
 import { initialsOf } from "./journalAdapters";
 
 // Types behind each API filter, the same lists as NOTIFICATION_FILTERS in the API.
-// "comments" leaves replies out: they have their own "replies" filter in the API (item 14 is still open)
+// "comments" includes replies. "replies" is the same rows alone, the page has no pill for it.
 export const FILTER_TYPES = {
     connections: ["connection_request", "connection_accepted"],
     journals: [
@@ -9,7 +9,7 @@ export const FILTER_TYPES = {
         "journal_access_changed", "journal_deleted", "journal_created", "journey_entry", "journey_completed", "journal_comment",
     ],
     posts: ["post_likes", "post_comment"],
-    comments: ["post_comment", "journal_comment"],
+    comments: ["post_comment", "journal_comment", "comment_reply"],
     replies: ["comment_reply"],
 };
 
@@ -103,6 +103,7 @@ export const toNotification = (row, now = new Date()) => {
         from: person(row.actor) ?? author ?? DELETED_USER, // journal_deleted has no actor, only the author's name
         people: (row.actors ?? []).map(person).filter(Boolean),
         totalCount: row.actorCount ?? 0,
+        mutuals: row.mutualCount ?? 0, // connection_request only
         journalId: row.journal?._id ? String(row.journal._id) : null,
         entryId: row.entry?._id ? String(row.entry._id) : null,
         journeyTitle: row.journal?.title ?? row.journalTitle ?? "",

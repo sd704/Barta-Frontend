@@ -1,7 +1,7 @@
 import baseApi from "./baseApi"
 import {
     GET_MY_JOURNALS, CREATE_JOURNAL, GET_JOURNAL, UPDATE_JOURNAL, DELETE_JOURNAL, DELETE_CHAPTER,
-    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, LIKE_ENTRY, UNLIKE_ENTRY, SAVE_ENTRY, UNSAVE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
+    CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, LIKE_ENTRY, UNLIKE_ENTRY, SAVE_ENTRY, UNSAVE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, APPROVE_ALL_FOLLOWERS, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
 } from "../../utils/ApiRoutes"
 import { isNoAnswer } from "../../utils/apiError"
 import { toJourney, toEntry, toFollower } from "../../utils/journalAdapters"
@@ -132,6 +132,11 @@ const journalApi = baseApi.injectEndpoints({
         reviewFollower: builder.mutation({
             query: ({ jid, uid, status }) => ({ ...REVIEW_FOLLOWER(jid, uid), body: { status } }),
             invalidatesTags: (result, error, { jid }) => error ? [] : [{ type: 'Followers', id: jid }, { type: 'Journal', id: jid }, LIST]
+        }),
+        // Approves everyone who is waiting
+        approveAllFollowers: builder.mutation({
+            query: (jid) => APPROVE_ALL_FOLLOWERS(jid),
+            invalidatesTags: (result, error, jid) => error ? [] : [{ type: 'Followers', id: jid }, { type: 'Journal', id: jid }, LIST]
         })
     })
 })
@@ -154,6 +159,7 @@ export const {
     useFollowJournalMutation,
     useUnfollowJournalMutation,
     useGetFollowersQuery,
-    useReviewFollowerMutation
+    useReviewFollowerMutation,
+    useApproveAllFollowersMutation
 } = journalApi
 export default journalApi

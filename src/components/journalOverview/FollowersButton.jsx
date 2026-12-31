@@ -6,7 +6,7 @@ import Modal from "../common/Modal";
 import Segmented from "../common/Segmented";
 import Button from "../common/Button";
 import ListLoader from "../common/ListLoader";
-import { useGetFollowersQuery, useReviewFollowerMutation } from "../../redux/api/journalApi";
+import { useApproveAllFollowersMutation, useGetFollowersQuery, useReviewFollowerMutation } from "../../redux/api/journalApi";
 import getLastSeenTime from "../../utils/getLastSeenTime";
 import { fmtDateTime } from "../../utils/journalMeta";
 import { apiErrorMessage } from "../../utils/apiError";
@@ -56,7 +56,9 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
     const jid = journey.id;
     const active = useGetFollowersQuery({ jid, status: "active" }, { skip: !open });
     const pending = useGetFollowersQuery({ jid, status: "pending" }, { skip: !open || !isOwner });
-    const [reviewFollower, { isLoading: reviewing }] = useReviewFollowerMutation();
+    const [reviewFollower, { isLoading: reviewingOne }] = useReviewFollowerMutation();
+    const [approveAllFollowers, { isLoading: approvingAll }] = useApproveAllFollowersMutation();
+    const reviewing = reviewingOne || approvingAll;
 
     const approved = active.data?.followers;
     const requests = pending.data?.followers ?? [];
@@ -70,6 +72,15 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
             await reviewFollower({ jid, uid, status }).unwrap();
         } catch (err) {
             setError(apiErrorMessage(err, "Unable to update this request."));
+        }
+    };
+
+    const approveAll = async () => {
+        setError("");
+        try {
+            await approveAllFollowers(jid).unwrap();
+        } catch (err) {
+            setError(apiErrorMessage(err, "Unable to approve these requests."));
         }
     };
 
@@ -111,16 +122,23 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
                     ) : requests.length === 0 ? (
                         <Empty>No pending requests.</Empty>
                     ) : (
-                        <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                            {requests.map((f, i) => (
-                                <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
-                                    <span className="flex shrink-0 gap-1">
-                                        <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => review(f.id, "rejected")}>Reject</Button>
-                                        <Button size="sm" disabled={reviewing} onClick={() => review(f.id, "active")} className="shadow-ink-edge">Approve</Button>
-                                    </span>
-                                } />
-                            ))}
-                        </ul>
+                        <>
+                            {requests.length > 1 && (
+                                <div className="mb-3 flex justify-end">
+                                    <Button size="sm" variant="accent" disabled={reviewing} onClick={approveAll}>{approvingAll ? "Approving…" : "Approve all"}</Button>
+                                </div>
+                            )}
+                            <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
+                                {requests.map((f, i) => (
+                                    <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
+                                        <span className="flex shrink-0 gap-1">
+                                            <Button size="sm" variant="ghost" disabled={reviewing} onClick={() => review(f.id, "rejected")}>Reject</Button>
+                                            <Button size="sm" disabled={reviewing} onClick={() => review(f.id, "active")} className="shadow-ink-edge">Approve</Button>
+                                        </span>
+                                    } />
+                                ))}
+                            </ul>
+                        </>
                     )}
                 </motion.div>
             </AnimatePresence>

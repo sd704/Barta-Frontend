@@ -35,6 +35,8 @@ const notificationUpserted = (row) => (dispatch, getState) => {
     dispatch(baseApi.util.invalidateTags([COUNTS, SUMMARY]))
     // What this user may open has changed, so an open journal page and the Library load again
     if (ACCESS_TYPES.includes(row.type)) dispatch(baseApi.util.invalidateTags(['Journal', 'Followers', 'Library']))
+    // An open Pending list shows who is waiting now, since "Approve all" approves all of them
+    if (row.type === "follow_request" && row.journal) dispatch(baseApi.util.invalidateTags([{ type: 'Followers', id: String(row.journal._id) }]))
 }
 
 // notification:remove. The rows were deleted (an unfollow, a removed comment, a deleted journal...)

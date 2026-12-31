@@ -60,6 +60,7 @@ export const FOLLOW_JOURNAL = (jid) => ({ url: `/journals/${jid}/follow`, method
 export const UNFOLLOW_JOURNAL = (jid) => ({ url: `/journals/${jid}/follow`, method: 'DELETE' })
 export const GET_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/followers`, method: 'GET' })
 export const REVIEW_FOLLOWER = (jid, uid) => ({ url: `/journals/${jid}/followers/${uid}`, method: 'PATCH' })
+export const APPROVE_ALL_FOLLOWERS = (jid) => ({ url: `/journals/${jid}/approveAll`, method: 'PATCH' })
 
 // NOTIFICATIONS
 export const GET_NOTIFICATIONS = () => ({ url: `/notifications`, method: 'GET' })

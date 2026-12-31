@@ -3,13 +3,15 @@ import { Clock } from "lucide-react";
 import NotifRowFrame from "./NotifRowFrame";
 import AvatarStack from "./AvatarStack";
 import Button from "../../common/Button";
-import { useReviewFollowerMutation } from "../../../redux/api/journalApi";
+import { useApproveAllFollowersMutation, useReviewFollowerMutation } from "../../../redux/api/journalApi";
 import { apiErrorMessage } from "../../../utils/apiError";
 
 // follow_request: grouped row for the journal owner, people asked to follow an approved-only journal.
-// One request: Approve answers it. Several: "Approve all" stays inert until API item 11. Review opens the pending followers.
+// One request: Approve answers it. Several: "Approve all" approves everyone waiting. The API then removes the row. Review opens the pending followers.
 const NotifRowFollowRequest = ({ n }) => {
-    const [reviewFollower, { isLoading }] = useReviewFollowerMutation();
+    const [reviewFollower, { isLoading: approvingOne }] = useReviewFollowerMutation();
+    const [approveAllFollowers, { isLoading: approvingAll }] = useApproveAllFollowersMutation();
+    const isLoading = approvingOne || approvingAll;
     const [error, setError] = useState("");
     const first = n.people[0];
     const others = n.totalCount - 1;
@@ -20,6 +22,15 @@ const NotifRowFollowRequest = ({ n }) => {
             await reviewFollower({ jid: n.journalId, uid: first.id, status: "active" }).unwrap();
         } catch (err) {
             setError(apiErrorMessage(err, "Unable to approve this request."));
+        }
+    };
+
+    const approveAll = async () => {
+        setError("");
+        try {
+            await approveAllFollowers(n.journalId).unwrap();
+        } catch (err) {
+            setError(apiErrorMessage(err, "Unable to approve these requests."));
         }
     };
 
@@ -35,7 +46,7 @@ const NotifRowFollowRequest = ({ n }) => {
             {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
             <div className="mt-4 flex flex-wrap items-center gap-3">
                 {others > 0
-                    ? <Button variant="accent" size="sm">Approve all</Button>
+                    ? <Button variant="accent" size="sm" onClick={approveAll} disabled={isLoading || !n.journalId}>{isLoading ? "Approving…" : "Approve all"}</Button>
                     : <Button variant="accent" size="sm" onClick={approve} disabled={isLoading || !first}>{isLoading ? "Approving…" : "Approve"}</Button>}
                 {n.journalId && <Button variant="ghost" size="sm" to={`/journal/${n.journalId}#followers-pending`} state={{ backTo: "/notification" }}>Review</Button>}
             </div>

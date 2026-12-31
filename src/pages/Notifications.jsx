@@ -27,6 +27,10 @@ const Notifications = () => {
     const mentions = filter === "mentions";
 
     const list = useGetNotificationsInfiniteQuery(filter, { skip: mentions });
+    // While a new filter loads, the old rows stay on screen. This is the filter of the rows shown, so the list animates in when its own rows arrive.
+    const [shownFilter, setShownFilter] = useState(filter);
+    if (list.currentData && shownFilter !== filter) setShownFilter(filter);
+
     const { data: counts } = useGetNotificationCountsQuery();
     const [markRead] = useMarkNotificationReadMutation();
     const [markAllRead] = useMarkAllNotificationsReadMutation();
@@ -50,7 +54,7 @@ const Notifications = () => {
         return GROUP_ORDER.filter((g) => (map.get(g) ?? []).length > 0).map((g) => [g, map.get(g)]);
     }, [filtered]);
 
-    // Each pill shows how many rows that filter holds. Comments leaves out replies (item 14), Mentions is 0 (item 10).
+    // Each pill shows how many rows that filter holds. Mentions is 0 (item 10).
     const pillCounts = counts ? {
         all: counts.all.total,
         unread: counts.unread.total,
@@ -68,7 +72,7 @@ const Notifications = () => {
     else results = (
         <>
             <FetchOverlay active={list.isFetching && !list.isFetchingNextPage}>
-                <NotificationGroups groups={grouped} onRead={(id) => markRead(id)} />
+                <NotificationGroups key={shownFilter} groups={grouped} onRead={(id) => markRead(id)} />
             </FetchOverlay>
             <LoadMore hasMore={list.hasNextPage} loading={list.isFetchingNextPage} onLoad={list.fetchNextPage} />
         </>
