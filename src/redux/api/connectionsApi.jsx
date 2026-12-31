@@ -1,51 +1,39 @@
 import baseApi from "./baseApi"
-import { DISCOVER, RECEIVED, PENDING, CONNECTED, BLOCKED } from "../../utils/ApiRoutes"
-import { CONNECTION_TABS } from "../../utils/connectionConfig"
+import { DISCOVER, RECEIVED, PENDING, CONNECTED, BLOCKED, CONNECTION_COUNTS } from "../../utils/ApiRoutes"
 
-// Just calculating and adding connectionData
-const transformTabResponse = (res, tab, loggedInUserId) => {
-    const users = res?.data ?? []
-    return users.map(user => ({
-        ...user,
-        connectionData: CONNECTION_TABS[tab].connectionData(user, loggedInUserId)
-    }))
-}
+const PAGE_LIMIT = 20
+
+// Tabs of the People page and their routes
+const TAB_ROUTES = { discover: DISCOVER, received: RECEIVED, pending: PENDING, connected: CONNECTED, blocked: BLOCKED }
 
 const connectionsApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getDiscover: builder.query({
-            query: () => DISCOVER(),
-            transformResponse: (res, _meta, { loggedInUserId }) => transformTabResponse(res, 'discover', loggedInUserId),
-            providesTags: [{ type: 'Connections', id: 'DISCOVER' }]
+        // tab: discover | received | pending | connected | blocked. In name order. Each page asks for the people after nextCursor.
+        getPeople: builder.infiniteQuery({
+            infiniteQueryOptions: {
+                initialPageParam: null,
+                getNextPageParam: (lastPage) => lastPage.nextCursor // null when there is nothing more
+            },
+            query: ({ queryArg: tab, pageParam }) => ({
+                ...TAB_ROUTES[tab](),
+                params: { limit: PAGE_LIMIT, ...(pageParam ? { before: pageParam } : {}) }
+            }),
+            transformResponse: (res) => ({ people: res?.data ?? [], nextCursor: res?.nextCursor ?? null }),
+            providesTags: (result, error, tab) => [{ type: 'Connections', id: tab.toUpperCase() }]
         }),
-        getReceived: builder.query({
-            query: () => RECEIVED(),
-            transformResponse: (res, _meta, { loggedInUserId }) => transformTabResponse(res, 'received', loggedInUserId),
-            providesTags: [{ type: 'Connections', id: 'RECEIVED' }]
-        }),
-        getPending: builder.query({
-            query: () => PENDING(),
-            transformResponse: (res, _meta, { loggedInUserId }) => transformTabResponse(res, 'pending', loggedInUserId),
-            providesTags: [{ type: 'Connections', id: 'PENDING' }]
-        }),
-        getConnected: builder.query({
-            query: () => CONNECTED(),
-            transformResponse: (res, _meta, { loggedInUserId }) => transformTabResponse(res, 'connected', loggedInUserId),
-            providesTags: [{ type: 'Connections', id: 'CONNECTED' }]
-        }),
-        getBlocked: builder.query({
-            query: () => BLOCKED(),
-            transformResponse: (res, _meta, { loggedInUserId }) => transformTabResponse(res, 'blocked', loggedInUserId),
-            providesTags: [{ type: 'Connections', id: 'BLOCKED' }]
+        // How many people each tab holds, by tab name
+        getPeopleCounts: builder.query({
+            query: () => CONNECTION_COUNTS(),
+            transformResponse: ({ data }) => ({
+                discover: data.feed, received: data.received, pending: data.sent, connected: data.accepted, blocked: data.blocked
+            }),
+            providesTags: [{ type: 'Connections', id: 'COUNTS' }]
         })
     })
 })
 
 export const {
-    useGetDiscoverQuery,
-    useGetReceivedQuery,
-    useGetPendingQuery,
-    useGetConnectedQuery,
-    useGetBlockedQuery
+    useGetPeopleInfiniteQuery,
+    useGetPeopleCountsQuery
 } = connectionsApi
 export default connectionsApi

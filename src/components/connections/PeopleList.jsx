@@ -13,8 +13,9 @@ const EMPTY = {
     blocked: { icon: Ban, title: "No one blocked", message: "People you block will be listed here." },
 }
 
-// Cards fade in again whenever the tab changes; searching picks the "nothing matches" empty state
-const PeopleList = ({ activeTab, people, searching, connectionActions }) => {
+// Cards fade in again whenever the tab changes; searching picks the "nothing matches" empty state.
+// hasMore: another page follows, so an empty list is not the end yet
+const PeopleList = ({ activeTab, people, searching, hasMore, connectionActions }) => {
     return (
         <div>
             <AnimatePresence mode="popLayout">
@@ -24,7 +25,7 @@ const PeopleList = ({ activeTab, people, searching, connectionActions }) => {
                     ))}
                 </motion.div>
             </AnimatePresence>
-            {people.length === 0 && (
+            {people.length === 0 && !hasMore && (
                 <motion.div key={searching ? "search" : activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     {searching
                         ? <EmptyState icon={Search} title="Nothing matches" message="Try another search." />

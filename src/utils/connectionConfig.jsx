@@ -63,32 +63,27 @@ export const CONNECTION_TABS = {
     discover: {
         label: "Discover",
         actions: ["connect", "ignore"],
-        filter: (user, myUid) => ([null, '', 'withdraw', 'rejected', 'remove'].includes(user.connectionData.status) && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: false, } }
+        filter: (user, myUid) => ([null, '', 'withdraw', 'rejected', 'remove'].includes(user.connectionData.status) && !user.connectionData.blockedByMe)
     },
     received: {
         label: "Received",
         actions: ["accept", "reject"],
-        filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId !== myUid && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'interested', senderId: user._id, blockedByMe: false, } }
+        filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId !== myUid && !user.connectionData.blockedByMe)
     },
     pending: {
         label: "Pending",
         actions: ["withdraw"],
-        filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId === myUid && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'interested', senderId: myUid, blockedByMe: false, } }
+        filter: (user, myUid) => (user.connectionData.status === 'interested' && user.connectionData.senderId === myUid && !user.connectionData.blockedByMe)
     },
     connected: {
         label: "Connected",
         actions: ["remove", "block"],
-        filter: (user, myUid) => (user.connectionData.status === 'accepted' && !user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: 'accepted', senderId: null, blockedByMe: false, } }
+        filter: (user, myUid) => (user.connectionData.status === 'accepted' && !user.connectionData.blockedByMe)
     },
     blocked: {
         label: "Blocked",
         actions: ["unblock"],
-        filter: (user, myUid) => (user.connectionData.blockedByMe),
-        connectionData: (user, myUid) => { return { status: null, senderId: null, blockedByMe: true, } }
+        filter: (user, myUid) => (user.connectionData.blockedByMe)
     }
 }
 

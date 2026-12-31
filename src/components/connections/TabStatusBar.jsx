@@ -5,7 +5,7 @@ const TabStatusBar = ({ label, resultCount, tabCount, activeIndex }) => {
     return (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span className="font-mono text-xs uppercase tracking-widest text-muted">
-                {label} · {resultCount} results
+                {label}{resultCount !== undefined && ` · ${resultCount} results`}
             </span>
             <IndicatorDots count={tabCount} active={activeIndex} />
         </div>

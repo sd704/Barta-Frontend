@@ -15,6 +15,7 @@ export const RECEIVED = () => ({ url: `/connections/received`, method: 'GET' })
 export const PENDING = () => ({ url: `/connections/sent`, method: 'GET' })
 export const CONNECTED = () => ({ url: `/connections/accepted`, method: 'GET' })
 export const BLOCKED = () => ({ url: `/connections/blocked`, method: 'GET' })
+export const CONNECTION_COUNTS = () => ({ url: `/connections/counts`, method: 'GET' })
 
 // SEND REQUESTS API
 export const CONNECT = (uid) => ({ url: `/requests/${uid}/interested`, method: 'POST' })

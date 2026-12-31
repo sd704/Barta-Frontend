@@ -11,7 +11,7 @@ import FilterBar from "../components/notifications/FilterBar";
 import NotificationGroups from "../components/notifications/NotificationGroups";
 import NotificationSidebar from "../components/notifications/NotificationSidebar";
 import NotifEmptyState from "../components/notifications/NotifEmptyState";
-import LoadMore from "../components/notifications/LoadMore";
+import LoadMore from "../components/common/LoadMore";
 import EmptyState from "../components/common/EmptyState";
 import ListLoader from "../components/common/ListLoader";
 import FetchOverlay from "../components/common/FetchOverlay";
