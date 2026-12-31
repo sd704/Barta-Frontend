@@ -1,15 +1,19 @@
 import { motion, AnimatePresence } from "motion/react"
 import cn from "../../utils/cn"
+import UnreadDot from "../common/UnreadDot"
 
 // Nav key; while the rail is hovered or focused its label slides in to the right, plain text on the page
-const SideNavbarButton = ({ icon: Icon, label, isActive, showLabel, index = 0 }) => {
+const SideNavbarButton = ({ icon: Icon, label, isActive, showLabel, unread = false, index = 0 }) => {
     return (
         <div className="relative flex items-center">
             <motion.div className={cn("grid size-12 place-items-center rounded-xl shadow-key transition-colors duration-200 short:size-10 xshort:size-9",
                 isActive ? "bg-accent text-on-accent" : "bg-page text-muted hover:text-accent")}
                 whileTap={{ scale: 0.90 }}
                 whileHover={{ x: 2 }}>
-                <Icon className="size-5" aria-hidden="true" />
+                <span className="relative">
+                    <Icon className="size-5" aria-hidden="true" />
+                    {unread && <UnreadDot onAccent={isActive} />}
+                </span>
             </motion.div>
 
             <NavLabel label={label} isActive={isActive} show={showLabel} index={index} />

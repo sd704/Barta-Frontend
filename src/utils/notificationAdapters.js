@@ -58,6 +58,37 @@ const replyContext = (row) => {
     return row.parentComment?.isYours ? `your comment on “${where}”` : `a thread you replied to on “${where}”`;
 };
 
+// The people of a grouped row: "Aria Chen" or "Aria Chen and 2 others"
+const groupName = ({ people, totalCount }) => {
+    const others = totalCount - 1;
+    const first = people[0]?.fullName ?? "Someone";
+    return others > 0 ? `${first} and ${others} ${others === 1 ? "other" : "others"}` : first;
+};
+
+// Adapted row -> the one line of its toast. The wording follows the notification rows.
+const TOAST_TEXT = {
+    connection_request: (n) => `${n.from.fullName} sent you a connection request`,
+    connection_accepted: (n) => `${n.from.fullName} accepted your connection`,
+    journey_followed: (n) => `${groupName(n)} started following “${n.journeyTitle}”`,
+    follow_request: (n) => `${groupName(n)} asked to follow “${n.journeyTitle}”`,
+    follow_approved: (n) => `${n.from.fullName} approved your request to follow “${n.journeyTitle}”`,
+    follow_approved_summary: (n) => `“${n.journeyTitle}” is now public, so its pending follow requests were approved`,
+    follow_removed: (n) => `${n.from.fullName} changed who can see “${n.journeyTitle}”. You no longer follow it`,
+    journal_access_changed: (n) => n.change?.access === "regained"
+        ? `${n.from.fullName} reopened “${n.journeyTitle}”`
+        : `${n.from.fullName} moved “${n.journeyTitle}” behind a subscription`,
+    journal_deleted: (n) => `${n.from.fullName} deleted “${n.journeyTitle}”`,
+    journal_created: (n) => `${n.from.fullName} started a new journal, “${n.journeyTitle}”`,
+    journey_entry: (n) => `${n.from.fullName} added a new entry to “${n.journeyTitle}”`,
+    journey_completed: (n) => `${n.from.fullName} finished “${n.journeyTitle}”`,
+    post_likes: (n) => `${groupName(n)} responded to “${n.postTitle}”`,
+    post_comment: (n) => `${n.from.fullName} commented on your entry “${n.postTitle}”`,
+    journal_comment: (n) => `${n.from.fullName} commented on your journal “${n.journeyTitle}”`,
+    comment_reply: (n) => `${n.from.fullName} replied to ${n.context}`,
+};
+
+export const toastText = (n) => TOAST_TEXT[n.type]?.(n) ?? "You have a new notification";
+
 // API notification row -> the shape the notification rows render. Time labels depend on now, so rows are adapted when shown.
 // Covers come with the image routes (API item 7): cover stays null and the rows show their placeholder.
 export const toNotification = (row, now = new Date()) => {

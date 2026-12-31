@@ -29,7 +29,8 @@ const Messages = () => {
     // Show online if network and socket are both connected
     const networkStatus = useNetworkStatus() && !!selfOnline
 
-    const { data: loadedChats, error: inboxError, isLoading: isInboxLoading, isFetching: isInboxFetching, refetch: refetchInbox } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId })
+    // The nav bar keeps this list for its unread dot, so ask again on each visit: the socket does not report a changed name, picture or block
+    const { data: loadedChats, error: inboxError, isLoading: isInboxLoading, isFetching: isInboxFetching, refetch: refetchInbox } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId, refetchOnMountOrArgChange: true })
     const chats = useMemo(() => loadedChats ?? [], [loadedChats])
     const inboxFailed = Boolean(inboxError) && loadedChats === undefined // Chats already loaded stay when a refresh fails
     const loading = isInboxLoading

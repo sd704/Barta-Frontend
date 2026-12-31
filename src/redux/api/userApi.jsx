@@ -67,6 +67,18 @@ const userApi = baseApi.injectEndpoints({
                 } catch (err) { }
             }
         }),
+        // The switch moves at once, and goes back if saving fails
+        setNotificationToasts: builder.mutation({
+            query: (notificationToasts) => ({ ...UPDATE_USER(), body: { notificationToasts } }),
+            async onQueryStarted(on, { dispatch, queryFulfilled }) {
+                const patch = dispatch(baseApi.util.updateQueryData('getLoggedInUser', undefined, (draft) => { draft.notificationToasts = on }))
+                try {
+                    await queryFulfilled
+                } catch ({ error }) {
+                    if (error?.status !== 400) patch.undo() // 400: it already has this value, set from another tab
+                }
+            }
+        }),
         logout: builder.mutation({
             query: () => LOGOUT(),
             async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
@@ -97,6 +109,7 @@ export const {
     useSignupMutation,
     useGetUserByIdQuery,
     useUpdateUserMutation,
+    useSetNotificationToastsMutation,
     useLogoutMutation,
     useDeleteAccountMutation
 } = userApi

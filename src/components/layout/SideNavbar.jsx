@@ -4,8 +4,12 @@ import { motion } from "motion/react"
 import { Newspaper, NotebookPen, Library, Users, MessageCircle, Bell, User } from "lucide-react"
 import SideNavbarButton, { NavLabel } from './SideNavbarButton'
 import GridBackground from '../common/GridBackground'
+import UnreadDot from '../common/UnreadDot'
+import NotificationToasts from './NotificationToasts'
 import useSocket from '../../hooks/useSocket'
 import { useGetLoggedInUserQuery } from "../../redux/api/userApi"
+import { useGetNotificationCountsQuery } from "../../redux/api/notificationApi"
+import { useGetAllChatsQuery } from "../../redux/api/chatApi"
 import cn from '../../utils/cn'
 
 const navItems = [
@@ -30,9 +34,20 @@ const SideNavbar = () => {
     const pfp = loggedInUser?.pfp
     const [hovered, setHovered] = useState(false)
     const [focused, setFocused] = useState(false)
-    const chatOpen = !!useMatch("/messages/:uid")
+    const openPeerId = useMatch("/messages/:uid")?.params.uid
+    const chatOpen = !!openPeerId
 
     useSocket(loggedInUserId)
+
+    // Which keys get the unread dot. Both lists are kept up to date by the socket.
+    // The open chat is being read, so it doesn't light the dot for a message that arrives in it.
+    const { data: counts } = useGetNotificationCountsQuery(undefined, { skip: !loggedInUserId })
+    const { data: chats } = useGetAllChatsQuery(undefined, { skip: !loggedInUserId })
+    const unread = {
+        notification: counts?.unread.total > 0,
+        messages: Boolean(chats?.some(c => c.unread > 0 && c.peerId !== openPeerId)),
+    }
+    const keyLabel = ({ route, label }) => unread[route] ? `${label}, unread` : label
 
     // tokens.css drops --tabbar-h to 0 while a chat is open, the strip itself hides below
     useEffect(() => {
@@ -69,10 +84,10 @@ const SideNavbar = () => {
                     )}
                 </NavLink>
 
-                {navItems.map((i, index) => <NavLink key={i.route} to={`/${i.route}`} aria-label={i.label}
+                {navItems.map((i, index) => <NavLink key={i.route} to={`/${i.route}`} aria-label={keyLabel(i)}
                     className={cn("shrink-0 rounded-xl", i.route === "profile" && "hidden xshort:block")}>
                     {({ isActive }) => (
-                        <SideNavbarButton icon={i.icon} label={i.label} isActive={isActive} showLabel={hovered || focused} index={index} />
+                        <SideNavbarButton icon={i.icon} label={i.label} isActive={isActive} showLabel={hovered || focused} unread={unread[i.route]} index={index} />
                     )}
                 </NavLink>)}
             </nav>
@@ -82,27 +97,31 @@ const SideNavbar = () => {
                 {STRIP.map(route => {
                     const i = navItems.find(n => n.route === route)
                     return (
-                        <NavLink key={route} to={`/${route}`} aria-label={i.label} title={i.label} className="rounded-xl">
+                        <NavLink key={route} to={`/${route}`} aria-label={keyLabel(i)} title={i.label} className="rounded-xl">
                             {({ isActive }) => route === "profile"
                                 ? <StripAvatar pfp={pfp} isActive={isActive} />
-                                : <StripKey icon={i.icon} isActive={isActive} />}
+                                : <StripKey icon={i.icon} isActive={isActive} unread={unread[route]} />}
                         </NavLink>
                     )
                 })}
             </nav>}
 
             <Outlet />
+            <NotificationToasts enabled={loggedInUser?.notificationToasts !== false} />
         </GridBackground>
     )
 }
 
 // Strip key: the rail key at touch size
-const StripKey = ({ icon: Icon, isActive }) => {
+const StripKey = ({ icon: Icon, isActive, unread }) => {
     return (
         <motion.span className={cn("grid size-11 place-items-center rounded-xl shadow-key transition-colors duration-200",
             isActive ? "bg-accent text-on-accent" : "bg-page text-muted")}
             whileTap={{ scale: 0.90 }}>
-            <Icon className="size-5" aria-hidden="true" />
+            <span className="relative">
+                <Icon className="size-5" aria-hidden="true" />
+                {unread && <UnreadDot onAccent={isActive} />}
+            </span>
         </motion.span>
     )
 }

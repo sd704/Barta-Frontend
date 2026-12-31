@@ -58,6 +58,11 @@ const useSocket = (loggedInUserId) => {
             // we sent reference of the obj, so modifying it will modify that obj
             dispatch(markMsgsSeen({ peerId, chatId, msgIds, msgReceiverId, loggedInUserId, counter }))
             dispatch(markInboxItemSeen({ peerId, chatId, msgIds, msgReceiverId, loggedInUserId, readCount: counter.readCount }))
+
+            // Read in another tab or device: without that chat loaded here, the inbox can't tell how many, so it loads again
+            if (msgReceiverId === loggedInUserId && counter.readCount < msgIds.length) {
+                dispatch(baseApi.util.invalidateTags([{ type: 'Chats', id: 'LIST' }]))
+            }
         }
         socket.on("msgSeenSuccess", msgSeenHandler)
 
