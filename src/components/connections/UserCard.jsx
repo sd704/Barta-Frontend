@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
 import TactileButton from "./TactileButton"
-import { CONNECTION_ACTIONS, CONNECTION_TABS } from "../../utils/connectionConfig"
+import { CONNECTION_ACTIONS } from "../../utils/connectionConfig"
 import { User } from "lucide-react"
 import cn from "../../utils/cn"
 
-const UserCard = ({ activeTab, userObj, connectionActions }) => {
+// actions: the buttons, keys of CONNECTION_ACTIONS
+const UserCard = ({ userObj, actions, connectionActions }) => {
     const navigate = useNavigate()
 
     const id = userObj._id
@@ -39,7 +40,7 @@ const UserCard = ({ activeTab, userObj, connectionActions }) => {
 
             <div className="ml-auto flex shrink-0 gap-2">
                 <>
-                    {CONNECTION_TABS[activeTab].actions.map(a => {
+                    {actions.map(a => {
                         const action = CONNECTION_ACTIONS[a]
                         return <TactileButton
                             key={a}

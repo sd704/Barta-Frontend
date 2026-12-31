@@ -28,6 +28,8 @@ export const BLOCK = (uid) => ({ url: `/blocks/${uid}`, method: 'POST' })
 export const UNBLOCK = (uid) => ({ url: `/blocks/${uid}`, method: 'DELETE' })
 
 // SEARCH
+export const SEARCH_PEOPLE = () => ({ url: '/search/username', method: 'GET' })
+export const SEARCH_SUGGESTIONS = () => ({ url: '/search/suggestions', method: 'GET' })
 export const GET_USER_BY_ID = (uid) => ({ url: `/search/id?id=${uid}`, method: 'GET' })
 
 // CHAT

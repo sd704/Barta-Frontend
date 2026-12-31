@@ -88,3 +88,11 @@ export const CONNECTION_TABS = {
 }
 
 // CONNECTION_TABS -> filter() to identify which tab the user belongs to from mixed list
+
+// Buttons of a card in search results, from how the two are connected.
+// Someone ignored (by either of the two) can only be connected to: ignoring again is refused.
+export const searchCardActions = (user, myUid) => {
+    const { status, blockedByMe } = user.connectionData
+    if (!blockedByMe && (status === 'ignored' || status === 'rejected')) return ['connect']
+    return Object.values(CONNECTION_TABS).find(tab => tab.filter(user, myUid))?.actions ?? []
+}

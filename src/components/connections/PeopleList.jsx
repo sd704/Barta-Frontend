@@ -11,25 +11,24 @@ const EMPTY = {
     pending: { icon: Hourglass, title: "Nothing pending", message: "Requests you send wait here until they're answered." },
     connected: { icon: Users, title: "No connections yet", message: "People you connect with will show up here." },
     blocked: { icon: Ban, title: "No one blocked", message: "People you block will be listed here." },
+    search: { icon: Search, title: "Nothing matches", message: "Try another search." },
 }
 
-// Cards fade in again whenever the tab changes; searching picks the "nothing matches" empty state.
+// Cards fade in again whenever listKey changes (another tab, search or filter).
 // hasMore: another page follows, so an empty list is not the end yet
-const PeopleList = ({ activeTab, people, searching, hasMore, connectionActions }) => {
+const PeopleList = ({ listKey, emptyKey, people, hasMore, actionsOf, connectionActions }) => {
     return (
         <div>
             <AnimatePresence mode="popLayout">
-                <motion.div key={activeTab} variants={variants} initial="initial" animate="animate" className="flex flex-col gap-3">
+                <motion.div key={listKey} variants={variants} initial="initial" animate="animate" className="flex flex-col gap-3">
                     {people.map(person => (
-                        <UserCard key={person?._id} activeTab={activeTab} userObj={person} connectionActions={connectionActions} />
+                        <UserCard key={person?._id} userObj={person} actions={actionsOf(person)} connectionActions={connectionActions} />
                     ))}
                 </motion.div>
             </AnimatePresence>
             {people.length === 0 && !hasMore && (
-                <motion.div key={searching ? "search" : activeTab} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                    {searching
-                        ? <EmptyState icon={Search} title="Nothing matches" message="Try another search." />
-                        : <EmptyState {...EMPTY[activeTab]} />}
+                <motion.div key={listKey} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                    <EmptyState {...EMPTY[emptyKey]} />
                 </motion.div>
             )}
         </div>
