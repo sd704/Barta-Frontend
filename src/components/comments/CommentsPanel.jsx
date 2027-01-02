@@ -5,7 +5,8 @@ import cn from "../../utils/cn";
 // Heading, comment box and the list. renderThread(comment) draws one top-level comment with its replies.
 // onPost(text) may return false to keep the draft (the request failed).
 // canPost: false hides the box and shows closedNote, existing comments stay readable
-const CommentsPanel = ({ comments, total, onPost, renderThread, canPost = true, closedNote = "New comments are turned off.",
+// footer: shown under the comments, inside their box
+const CommentsPanel = ({ comments, total, onPost, renderThread, footer, canPost = true, closedNote = "New comments are turned off.",
     heading = "Responses", emptyHint = "No responses yet. Be the first to share a thought.", compact = false, busy = false }) => {
     const [draft, setDraft] = useState("");
 
@@ -56,6 +57,7 @@ const CommentsPanel = ({ comments, total, onPost, renderThread, canPost = true, 
                 ) : (
                     comments.map(renderThread)
                 )}
+                {footer}
             </div>
         </section>
     );

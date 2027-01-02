@@ -13,7 +13,7 @@ const LibraryControls = ({ bookmarks, count, query, onQuery, filters, filter, on
             {/* Search takes its own row when the column is narrow */}
             <div className="@container mb-8">
                 <div className="flex flex-wrap items-center gap-3">
-                    <SearchField value={query} onChange={onQuery} label="Search library" className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1"
+                    <SearchField value={query} onChange={onQuery} label="Search library" maxLength={100} className="w-full @2xl:w-auto @2xl:min-w-64 @2xl:flex-1"
                         placeholder={bookmarks ? "Search bookmarked entries…" : "Search followed journeys…"} />
                     <Segmented options={filters} value={filter} onChange={onFilter} label={bookmarks ? "Filter by entry type" : "Filter by status"} className="min-w-0" />
                     <SortSelect options={sorts} value={sort} onChange={onSort} className="max-w-full [&_select]:min-w-0" />

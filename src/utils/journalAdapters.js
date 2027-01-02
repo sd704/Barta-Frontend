@@ -95,18 +95,29 @@ export const toLibraryJourney = (j) => {
     return { ...journey, owner: author, by: author };
 };
 
-// A bookmark (Library). The API sends a small card of the parent journal, not the whole journal.
+// The small card of a parent journal that comes with bookmarks.
 // A bookmark is never on the reader's own entry, so owner is always set.
+const toJournalCard = (j) => ({
+    id: j._id,
+    title: j.title,
+    visibility: j.visibility,
+    category: j.category,
+    cover: coverOf(j),
+    owner: j.author ? authorCardOf(j.author) : UNKNOWN_AUTHOR,
+});
+
+// A bookmark (Library). The API sends a small card of the parent journal, not the whole journal.
 export const toSavedEntry = (b) => ({
-    journey: {
-        id: b.journal._id,
-        title: b.journal.title,
-        visibility: b.journal.visibility,
-        category: b.journal.category,
-        cover: coverOf(b.journal),
-        owner: b.journal.author ? authorCardOf(b.journal.author) : UNKNOWN_AUTHOR,
-    },
+    journey: toJournalCard(b.journal),
     entry: toEntry(b),
+});
+
+// The bookmarks of one journal. items are its newest, count is all of them, nextCursor loads the rest.
+export const toFolder = (f) => ({
+    journey: toJournalCard(f.journal),
+    count: f.count,
+    items: f.entries.map(toSavedEntry),
+    nextCursor: f.nextCursor,
 });
 
 // owner is unset on the logged-in user's own journals, the way the components tell the author apart

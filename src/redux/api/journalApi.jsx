@@ -1,12 +1,14 @@
 import baseApi from "./baseApi"
 import {
-    GET_MY_JOURNALS, CREATE_JOURNAL, GET_JOURNAL, UPDATE_JOURNAL, DELETE_JOURNAL, DELETE_CHAPTER,
+    GET_MY_JOURNALS, GET_JOURNAL_COUNTS, CREATE_JOURNAL, GET_JOURNAL, UPDATE_JOURNAL, DELETE_JOURNAL, DELETE_CHAPTER,
     CREATE_ENTRY, GET_ENTRY, UPDATE_ENTRY, DELETE_ENTRY, LIKE_ENTRY, UNLIKE_ENTRY, SAVE_ENTRY, UNSAVE_ENTRY, GET_FOLLOWERS, REVIEW_FOLLOWER, APPROVE_ALL_FOLLOWERS, FOLLOW_JOURNAL, UNFOLLOW_JOURNAL
 } from "../../utils/ApiRoutes"
 import { isNoAnswer } from "../../utils/apiError"
 import { toJourney, toEntry, toFollower } from "../../utils/journalAdapters"
+import { cursorPages } from "../../utils/cursorPages"
 
-const PAGE_LIMIT = 50 // The API sends 10 without a limit, and never more than 50
+const JOURNAL_PAGE = 12
+const FOLLOWER_PAGE = 20
 
 const LIST = { type: 'Journal', id: 'LIST' }
 
@@ -49,14 +51,21 @@ const reaction = (route, { flag, count, apiCount }, on) => ({
 
 const journalApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        // status: "all" or a journal status. sort: updated | alpha | created | manual
-        getMyJournals: builder.query({
-            query: ({ status = "all", sort = "updated" } = {}) => ({
+        // status: "all" or a journal status. sort: updated | alpha | created | manual. Pinned journals come first.
+        getMyJournals: builder.infiniteQuery({
+            infiniteQueryOptions: cursorPages,
+            query: ({ queryArg: { status, sort, search }, pageParam }) => ({
                 ...GET_MY_JOURNALS(),
-                params: { ...(status !== "all" ? { status } : {}), sort, limit: PAGE_LIMIT }
+                params: { status: status === "all" ? undefined : status, sort, search: search || undefined, limit: JOURNAL_PAGE, before: pageParam ?? undefined }
             }),
-            transformResponse: (res) => ({ journeys: (res?.data ?? []).map(toJourney), total: res?.pagination?.total ?? 0 }),
-            providesTags: (result) => [LIST, ...(result?.journeys ?? []).map(j => ({ type: 'Journal', id: j.id }))]
+            transformResponse: (res) => ({ journeys: (res?.data ?? []).map(toJourney), nextCursor: res?.nextCursor ?? null }),
+            providesTags: (result) => [LIST, ...(result?.pages ?? []).flatMap(p => p.journeys).map(j => ({ type: 'Journal', id: j.id }))]
+        }),
+        // Totals over all of the user's journals: { journals, entries, active }
+        getJournalCounts: builder.query({
+            query: () => GET_JOURNAL_COUNTS(),
+            transformResponse: (res) => res?.data,
+            providesTags: [LIST]
         }),
         getJournal: builder.query({
             query: (jid) => GET_JOURNAL(jid),
@@ -121,11 +130,16 @@ const journalApi = baseApi.injectEndpoints({
             invalidatesTags: followTags
         }),
         // status: "active" | "pending" (author only). followers is null when the reader has no full access.
-        getFollowers: builder.query({
-            query: ({ jid, status }) => ({ ...GET_FOLLOWERS(jid), params: { status, limit: PAGE_LIMIT } }),
+        // pendingCount comes with the first page
+        getFollowers: builder.infiniteQuery({
+            infiniteQueryOptions: cursorPages,
+            query: ({ queryArg: { jid, status }, pageParam }) => ({
+                ...GET_FOLLOWERS(jid),
+                params: { status, limit: FOLLOWER_PAGE, before: pageParam ?? undefined }
+            }),
             transformResponse: (res) => Array.isArray(res?.data)
-                ? { followers: res.data.map(toFollower), total: res.pagination?.total ?? res.data.length, pendingCount: res.pendingCount }
-                : { followers: null, total: res?.data?.followerCount ?? 0 },
+                ? { followers: res.data.map(toFollower), pendingCount: res.pendingCount, nextCursor: res.nextCursor ?? null }
+                : { followers: null, nextCursor: null },
             providesTags: (result, error, { jid }) => [{ type: 'Followers', id: jid }]
         }),
         // status: "active" approves a request, "rejected" declines it or removes a follower
@@ -142,7 +156,8 @@ const journalApi = baseApi.injectEndpoints({
 })
 
 export const {
-    useGetMyJournalsQuery,
+    useGetMyJournalsInfiniteQuery,
+    useGetJournalCountsQuery,
     useGetJournalQuery,
     useCreateJournalMutation,
     useUpdateJournalMutation,
@@ -158,7 +173,7 @@ export const {
     useUnsaveEntryMutation,
     useFollowJournalMutation,
     useUnfollowJournalMutation,
-    useGetFollowersQuery,
+    useGetFollowersInfiniteQuery,
     useReviewFollowerMutation,
     useApproveAllFollowersMutation
 } = journalApi

@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { CloudOff } from "lucide-react";
-import { useGetLibraryJournalsQuery, useGetLibraryBookmarksQuery } from "../redux/api/libraryApi";
+import {
+    useGetLibraryJournalsInfiniteQuery, useGetLibraryBookmarksInfiniteQuery, useGetBookmarkFoldersInfiniteQuery, useGetLibraryCountsQuery
+} from "../redux/api/libraryApi";
+import useDebouncedValue from "../hooks/useDebouncedValue";
 import { apiErrorMessage } from "../utils/apiError";
 import { ENTRY_TYPES, STATUS_FILTERS, typeMeta } from "../utils/journalMeta";
 import PageShell from "../components/common/PageShell";
@@ -9,6 +12,7 @@ import PageHeader from "../components/common/PageHeader";
 import JournalGrid from "../components/common/JournalGrid";
 import EmptyState from "../components/common/EmptyState";
 import ListLoader from "../components/common/ListLoader";
+import LoadMore from "../components/common/LoadMore";
 import FetchOverlay from "../components/common/FetchOverlay";
 import LibraryViewTabs from "../components/library/LibraryViewTabs";
 import LibraryControls from "../components/library/LibraryControls";
@@ -33,9 +37,7 @@ const E_SORTS = [
     { value: "folders", label: "By journey (folders)" },
 ];
 
-// Status and type filters run on the API. Search and sort run on the first 50 results the API sends.
-const NONE = []; // stable empty list, so the memos above don't rerun on every render
-
+// Filters, sort and search all run on the API, a page at a time
 const Library = () => {
     // The active view lives in the URL hash: /library#following (default) or /library#bookmarks
     const { hash } = useLocation();
@@ -47,63 +49,42 @@ const Library = () => {
     const [eSort, setESort] = useState("newest");
     const [status, setStatus] = useState("all");
     const [type, setType] = useState("all");
-    const search = query.trim().toLowerCase();
+    const search = useDebouncedValue(query.trim(), 300);
+    const inFolders = bookmarks && eSort === "folders";
 
-    // Unfiltered queries give the header counts, and are the list when no filter is set (same cache entry)
-    const allJournals = useGetLibraryJournalsQuery({});
-    const allBookmarks = useGetLibraryBookmarksQuery({});
-    const statusJournals = useGetLibraryJournalsQuery({ status }, { skip: bookmarks || status === "all" });
-    const typeBookmarks = useGetLibraryBookmarksQuery({ type }, { skip: !bookmarks || type === "all" });
+    // Only the list on screen is asked for
+    const journalList = useGetLibraryJournalsInfiniteQuery({ status, sort: jSort, search }, { skip: bookmarks });
+    const entryList = useGetLibraryBookmarksInfiniteQuery({ type, sort: eSort, search }, { skip: !bookmarks || inFolders });
+    const folderList = useGetBookmarkFoldersInfiniteQuery({ type, search }, { skip: !inFolders });
+    const list = !bookmarks ? journalList : inFolders ? folderList : entryList;
 
-    const journalsQuery = status === "all" ? allJournals : statusJournals;
-    const bookmarksQuery = type === "all" ? allBookmarks : typeBookmarks;
-    const listQuery = bookmarks ? bookmarksQuery : journalsQuery;
+    const items = useMemo(() => (list.data?.pages ?? []).flatMap((p) => p.items), [list.data]);
+    const total = list.data?.pages[0].total ?? 0; // of the filtered list, loaded or not
 
-    const fetchedJourneys = journalsQuery.data?.journeys ?? NONE;
-    const fetchedItems = bookmarksQuery.data?.items ?? NONE;
+    // Header counts: totals of every followed journey and bookmark, not of the filtered list. Empty until they have loaded.
+    const { data: counts } = useGetLibraryCountsQuery();
+    const caption = counts ? `${counts.journals} followed journeys · ${counts.bookmarks} bookmarked entries` : null;
 
-    // Search and sort on the loaded list
-    const followed = useMemo(() => fetchedJourneys
-        .filter((j) => `${j.title} ${j.description} ${j.category}`.toLowerCase().includes(search))
-        .sort((a, b) => jSort === "alpha" ? a.title.localeCompare(b.title) : jSort === "created" ? b.startedAt.localeCompare(a.startedAt) : b.lastUpdated.localeCompare(a.lastUpdated)),
-        [fetchedJourneys, search, jSort]);
-
-    const saved = useMemo(() => fetchedItems
-        .filter(({ journey, entry }) => `${journey.title} ${entry.title} ${entry.preview} ${entry.tags.join(" ")}`.toLowerCase().includes(search))
-        .sort((a, b) => eSort === "alpha" ? a.entry.title.localeCompare(b.entry.title) : eSort === "oldest" ? a.entry.date.localeCompare(b.entry.date) : b.entry.date.localeCompare(a.entry.date)),
-        [fetchedItems, search, eSort]);
-
-    // Bookmarks grouped by journey for the "folders" view
-    const folders = useMemo(() => Object.values(
-        saved.reduce((acc, item) => {
-            (acc[item.journey.id] ??= { journey: item.journey, items: [] }).items.push(item);
-            return acc;
-        }, {}),
-    ).sort((a, b) => a.journey.title.localeCompare(b.journey.title)), [saved]);
-
-    // Header counts: totals of every followed journey and bookmark, not of the filtered list. Empty until both have loaded.
-    const caption = allJournals.data && allBookmarks.data
-        ? `${allJournals.data.total} followed journeys · ${allBookmarks.data.total} bookmarked entries`
-        : null;
-
-    const count = bookmarks ? saved.length : followed.length;
     const activeFilter = bookmarks ? type : status;
     const setActiveFilter = bookmarks ? setType : setStatus;
 
     let results;
-    if (listQuery.isLoading) {
+    if (list.isLoading) {
         results = <ListLoader />;
-    } else if (listQuery.error) {
-        results = <EmptyState icon={CloudOff} title="Couldn't load your library" message={apiErrorMessage(listQuery.error)} />;
-    } else if (count === 0) {
-        results = <LibraryEmptyState bookmarks={bookmarks} filter={activeFilter} onShowAll={() => setActiveFilter("all")} />;
+    } else if (list.error && !list.currentData) {
+        results = <EmptyState icon={CloudOff} title="Couldn't load your library" message={apiErrorMessage(list.error)} />;
     } else {
+        // A failed next page keeps the list, LoadMore offers the retry
         results = (
-            <FetchOverlay active={listQuery.isFetching}>
-                {bookmarks && eSort === "folders" ? <BookmarkFolders folders={folders} />
-                    : bookmarks ? <BookmarkedEntries items={saved} />
-                        : <JournalGrid journeys={followed} showAuthor />}
-            </FetchOverlay>
+            <>
+                <FetchOverlay active={list.isFetching && !list.isFetchingNextPage}>
+                    {items.length === 0 ? <LibraryEmptyState bookmarks={bookmarks} filter={activeFilter} onShowAll={() => setActiveFilter("all")} />
+                        : inFolders ? <BookmarkFolders folders={items} type={type} search={search} />
+                            : bookmarks ? <BookmarkedEntries items={items} />
+                                : <JournalGrid journeys={items} showAuthor />}
+                </FetchOverlay>
+                <LoadMore hasMore={list.hasNextPage} loading={list.hasNextPage && list.isFetching} failed={list.isError} onLoad={list.fetchNextPage} />
+            </>
         );
     }
 
@@ -113,7 +94,7 @@ const Library = () => {
 
             <LibraryViewTabs view={bookmarks ? "bookmarks" : "following"} onChange={setView} />
 
-            <LibraryControls bookmarks={bookmarks} count={count} query={query} onQuery={setQuery}
+            <LibraryControls bookmarks={bookmarks} count={total} query={query} onQuery={setQuery}
                 filters={bookmarks ? TYPE_FILTERS : STATUS_FILTERS} filter={activeFilter} onFilter={setActiveFilter}
                 sorts={bookmarks ? E_SORTS : J_SORTS} sort={bookmarks ? eSort : jSort} onSort={bookmarks ? setESort : setJSort} />
 

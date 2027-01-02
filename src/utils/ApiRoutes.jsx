@@ -38,6 +38,7 @@ export const GET_ALL_CHATS = () => ({ url: `/chats`, method: 'GET' })
 
 // JOURNALS
 export const GET_MY_JOURNALS = () => ({ url: `/journals`, method: 'GET' })
+export const GET_JOURNAL_COUNTS = () => ({ url: `/journals/counts`, method: 'GET' })
 export const CREATE_JOURNAL = () => ({ url: `/journals`, method: 'POST' })
 export const GET_JOURNAL = (jid) => ({ url: `/journals/${jid}`, method: 'GET' })
 export const UPDATE_JOURNAL = (jid) => ({ url: `/journals/${jid}`, method: 'PATCH' })
@@ -57,6 +58,7 @@ export const UNSAVE_ENTRY = (eid) => ({ url: `/entries/${eid}/save`, method: 'DE
 // LIBRARY
 export const GET_LIBRARY_JOURNALS = () => ({ url: `/library/journals`, method: 'GET' })
 export const GET_LIBRARY_BOOKMARKS = () => ({ url: `/library/bookmarks`, method: 'GET' })
+export const GET_LIBRARY_COUNTS = () => ({ url: `/library/counts`, method: 'GET' })
 
 // FOLLOWERS
 export const FOLLOW_JOURNAL = (jid) => ({ url: `/journals/${jid}/follow`, method: 'POST' })

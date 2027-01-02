@@ -6,7 +6,8 @@ import Modal from "../common/Modal";
 import Segmented from "../common/Segmented";
 import Button from "../common/Button";
 import ListLoader from "../common/ListLoader";
-import { useApproveAllFollowersMutation, useGetFollowersQuery, useReviewFollowerMutation } from "../../redux/api/journalApi";
+import LoadMore from "../common/LoadMore";
+import { useApproveAllFollowersMutation, useGetFollowersInfiniteQuery, useReviewFollowerMutation } from "../../redux/api/journalApi";
 import getLastSeenTime from "../../utils/getLastSeenTime";
 import { fmtDateTime } from "../../utils/journalMeta";
 import { apiErrorMessage } from "../../utils/apiError";
@@ -43,6 +44,14 @@ const Person = ({ name, initials, note, action, index }) => (
 
 const Empty = ({ children }) => <p className="py-8 text-center text-sm text-muted">{children}</p>;
 
+// The scrolling box of a follower list, it loads the next page near its end. list: the infinite query
+const Rows = ({ list, children }) => (
+    <div className="-mx-2 max-h-96 overflow-y-auto">
+        <ul className="divide-y divide-divider">{children}</ul>
+        <LoadMore hasMore={list.hasNextPage} loading={list.hasNextPage && list.isFetching} failed={list.isError} onLoad={list.fetchNextPage} />
+    </div>
+);
+
 // Rendered once by the page, apart from the button: the button sits in the stats card, which small screens only show in a popup,
 // and a link with #followers must open the list without it.
 // isOwner: only the journal owner sees (and can approve or reject) pending requests
@@ -54,17 +63,17 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
     const tab = isOwner && hash === HASH.pending ? "pending" : "approved";
 
     const jid = journey.id;
-    const active = useGetFollowersQuery({ jid, status: "active" }, { skip: !open });
-    const pending = useGetFollowersQuery({ jid, status: "pending" }, { skip: !open || !isOwner });
+    const active = useGetFollowersInfiniteQuery({ jid, status: "active" }, { skip: !open });
+    const pending = useGetFollowersInfiniteQuery({ jid, status: "pending" }, { skip: !open || !isOwner });
     const [reviewFollower, { isLoading: reviewingOne }] = useReviewFollowerMutation();
     const [approveAllFollowers, { isLoading: approvingAll }] = useApproveAllFollowersMutation();
     const reviewing = reviewingOne || approvingAll;
 
-    const approved = active.data?.followers;
-    const requests = pending.data?.followers ?? [];
-    const pendingCount = active.data?.pendingCount ?? requests.length;
+    // null: the reader has no full access and gets no profiles
+    const approved = active.data && (active.data.pages[0].followers === null ? null : active.data.pages.flatMap((p) => p.followers ?? []));
+    const requests = pending.data?.pages.flatMap((p) => p.followers ?? []) ?? [];
+    const pendingCount = active.data?.pages[0].pendingCount ?? requests.length;
     const total = journey.followers;
-    const more = approved ? (active.data.total - approved.length) : 0;
 
     const review = async (uid, status) => {
         setError("");
@@ -103,7 +112,7 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
                     transition={{ duration: DUR.state, ease: EASE_OUT }}>
                     {list.isLoading ? (
                         <ListLoader className="min-h-40" />
-                    ) : list.error ? (
+                    ) : list.error && !list.currentData ? (
                         <Empty>{apiErrorMessage(list.error)}</Empty>
                     ) : tab === "approved" ? (
                         approved === null ? (
@@ -111,24 +120,21 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
                         ) : !approved?.length ? (
                             <Empty>No followers yet.</Empty>
                         ) : (
-                            <>
-                                {/* Approved followers have no button beside the name */}
-                                <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
-                                    {approved.map((f, i) => <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Following since ${fmtDateTime(f.since).date}`} />)}
-                                </ul>
-                                {more > 0 && <p className="micro mt-3">+ {more.toLocaleString()} more</p>}
-                            </>
+                            // Approved followers have no button beside the name
+                            <Rows list={active}>
+                                {approved.map((f, i) => <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Following since ${fmtDateTime(f.since).date}`} />)}
+                            </Rows>
                         )
                     ) : requests.length === 0 ? (
                         <Empty>No pending requests.</Empty>
                     ) : (
                         <>
-                            {requests.length > 1 && (
+                            {pendingCount > 1 && (
                                 <div className="mb-3 flex justify-end">
                                     <Button size="sm" variant="accent" disabled={reviewing} onClick={approveAll}>{approvingAll ? "Approving…" : "Approve all"}</Button>
                                 </div>
                             )}
-                            <ul className="-mx-2 max-h-96 divide-y divide-divider overflow-y-auto">
+                            <Rows list={pending}>
                                 {requests.map((f, i) => (
                                     <Person key={f.id} index={i} name={f.name} initials={f.initials} note={`Requested ${getLastSeenTime(f.since)}`} action={
                                         <span className="flex shrink-0 gap-1">
@@ -137,7 +143,7 @@ export const FollowersDialog = ({ journey, isOwner = false }) => {
                                         </span>
                                     } />
                                 ))}
-                            </ul>
+                            </Rows>
                         </>
                     )}
                 </motion.div>
